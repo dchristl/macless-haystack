@@ -5,7 +5,7 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/christld/macless-haystack)](https://hub.docker.com/r/christld/macless-haystack)
 
 
-This project tries to unify several projects for an easy-to-use and easy-to-setup custom FindMy network. The goal is to run a FindMy network without the need to own a real Mac or virtual Mac. Also you don't have to install the mail plugin or openhaystack itself. (As needed by the original OpenHaystack project).
+This project tries to unify several projects for an easy-to-use and easy-to-setup custom Find My network. The goal is to run a Find My network without owning a real or virtual Mac. You also do not need to install the mail plug-in or OpenHaystack itself.
 
 <img src="images/dashboard_web.png" width="500" />
 
@@ -28,8 +28,8 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
 
 ## Prerequisites
 
-- [Docker](https://www.docker.com/) installed
-- [Python3](https://www.python.org/) and [pip3](https://pypi.org/project/pip/) installed
+- [Docker](https://www.docker.com/) installed for the container-based endpoint setup
+- [Python 3](https://www.python.org/) and [pip](https://pypi.org/project/pip/) installed for key generation
 - Apple-ID with 2FA enabled. Only sms/text message as second factor is supported!
 
 ---
@@ -40,13 +40,21 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
 
 ## Hardware setup
 
-1. Head over to the [releases](https://github.com/dchristl/macless-haystack/releases/latest) section and download `generate_keys.py` and your needed firmware (ESP32 or NRF5x) zip file.
+1. Head over to the [latest release](https://github.com/dchristl/macless-haystack/releases/latest) and download `generate_keys.py` and the firmware for your device (ESP32 or nRF5x).
 
-2. Execute the `generate_keys.py` script to generate your keypair. (Note: dependency `cryptography` is needed. Install it with `pip install cryptography`)
+2. Execute `python3 generate_keys.py` to generate the key material. Install
+   its dependency first with `pip install cryptography`. Files are written to
+   the `output/` directory; use `--prefix` to choose their prefix.
 
-3. Unzip the firmware and flash it to your device (see [Install ESP32-firmware with your key](firmware/ESP32/README.md) or [Install NRF5x-firmware with your key](firmware/nrf5x/README.md))
+3. Keep `output/PREFIX_devices.json` for importing into the Android or web
+   application. Copy `output/PREFIX_keyfile` next to the firmware and flash
+   the device (see [ESP32 firmware instructions](firmware/ESP32/README.md) or
+   [nRF5x firmware instructions](firmware/nrf5x/README.md)).
 
-###### Note: In general, any OpenHaystack-compatible device or its firmware is also compatible with Macless-Haystack (i.e. [the ST17H66](https://github.com/biemster/FindMy/tree/main/Lenze_ST17H66)). Typically, only the Base64-encoded advertisement key is required, which can be found in the .keys file after key generation
+> Original Apple AirTags are not supported: their private advertisement keys
+> cannot be exported for import into this project. Compatible OpenHaystack
+> devices can be used when their advertisement key can be generated or
+> exported, but firmware support still depends on the target chip.
 
 ---
 
@@ -62,19 +70,33 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
 docker network create mh-network
 ```
 
-2. Install [Anisette Server](https://github.com/Dadoum/anisette-v3-server):
+2. Install the Anisette server. The Windows-backed server is recommended
+   because Apple's current GrandSlam service rejects the Android-backed server:
 
 ```bash
-docker run -d --restart always --name anisette -p 6969:6969 --volume anisette-v3_data:/home/Alcoholic/.config/anisette-v3 --network mh-network dadoum/anisette-v3-server
+docker run -d --restart unless-stopped --name anisette \
+  -p 6969:6969 \
+  --mount source=anisette-rs-data,target=/data \
+  --network mh-network \
+  ghcr.io/fdkevin0/anisette-server-rs:latest \
+  --backend windows
 ```
 
-3. Start and set up your Macless Haystack endpoint in interactive mode:
+Verify that Anisette is ready:
+
+```bash
+curl -fsS http://127.0.0.1:6969/
+```
+
+3. Start and set up the Macless Haystack endpoint in interactive mode:
 
 ```bash
 docker run -it --restart unless-stopped --name macless-haystack -p 6176:6176 --volume mh_data:/app/endpoint/data --network mh-network christld/macless-haystack
 ```
 
-###### You will be asked for your Apple-ID, password and your 2FA. If you see `serving at port 6176 over HTTP` you have all set up correctly
+You will be asked for your Apple ID, password and SMS 2FA code. If the log
+shows `serving at :6176 over HTTP`, the endpoint is running. The endpoint data,
+including `auth.json`, is stored in the `mh_data` volume.
 
 4. Restart your server now in background by restarting it in an other terminal
 
@@ -90,12 +112,17 @@ docker restart macless-haystack
 
 ## Frontend setup
 
-You can either use the frontend provided by GitHub, host the webserver for yourself or use the Android application
+You can use the frontend provided by GitHub or the Android application. The
+web build can also be downloaded, but self-hosting requires configuring the
+Flutter base path and is not supported by the project.
 
-- *Optional*: Mobile: Install application
-- *Optional*: Host: Browse to [Github Page](https://dchristl.github.io/macless-haystack/) (s. [Notes on SSL usage](FAQ.md#how-can-i-use-ssl-if-the-endpoint-runs-on-another-machine-than-the-ui))
-- Import PREFIX_devices.json to your application
-- If you run the frontend not on the same machine as your endpoint, you have to configure your Url in the settings
+- **Web:** Open the [GitHub Pages frontend](https://dchristl.github.io/macless-haystack/).
+- **Android:** Install the APK from the latest release and import `PREFIX_devices.json`.
+- **Remote endpoint:** Set the endpoint URL in the application settings. Use
+  HTTPS and configure endpoint authentication when the endpoint is reachable
+  from an untrusted network; see the [FAQ](FAQ.md).
+
+The application stores only the most recent seven days of location history.
 
 ---
 

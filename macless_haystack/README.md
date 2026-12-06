@@ -1,52 +1,76 @@
-# OpenHaystack Mobile
-Porting OpenHaystack to Mobile
+# Macless Haystack application
 
-# About OpenHaystack
-OpenHaystack is a project that allows location tracking of Bluetooth Low Energy (BLE) devices over Apples Find My Network.
+The Flutter application provides the Android, Linux and web clients for
+Macless Haystack. It imports generated accessory keys, requests encrypted
+reports from a configured Macless Haystack endpoint and decrypts them locally.
 
-# Development
-This project is written in [Dart](https://dart.dev/), using the cross platform development framework [Flutter](https://flutter.dev/). This allows the creation of apps for all major platforms using a single code base.
+## Development
 
-## Requisites
-To develop and build the project the following tools are needed and should be installed.
+This project is written in [Dart](https://dart.dev/) with
+[Flutter](https://flutter.dev/).
+
+### Requirements
 
 - [Flutter SDK](https://docs.flutter.dev/get-started/install)
-- [Xcode](https://developer.apple.com/xcode/) (for iOS)
-- [Android SDK / Studio](https://developer.android.com/studio/) (for Android)
-- (optional) IDE Plugin (e.g. for [VS Code](https://marketplace.visualstudio.com/items?itemName=Dart-Code.flutter))
+- Android SDK / Android Studio for Android builds
+- A Linux desktop toolchain for Linux builds
+- An optional IDE plugin such as
+  [VS Code](https://marketplace.visualstudio.com/items?itemName=Dart-Code.flutter)
 
-To check the installation run `flutter doctor`. Before continuing review all displayed errors.
+Run `flutter doctor` and resolve any reported errors before continuing.
 
+### Getting started
 
-## Getting Started
-First the necessary dependencies need to be installed. The IDE plugin may take care of this automatically.
+Install dependencies from this directory:
+
 ```bash
-$ flutter pub get
+flutter pub get
 ```
 
-Then set the location proxy server URL in [reports_fetcher.dart](lib/findMy/reports_fetcher.dart) (replace `https://add-your-proxy-server-here/getLocationReports` with your custom URL).
+The endpoint URL is configured at runtime in the application settings. For a
+local endpoint, the default is `http://localhost:6176`; for a remote endpoint,
+use its HTTPS URL and configure the optional endpoint credentials.
 
-To run the debug version of the app start a supported emulator and run
+Run a supported device or emulator and start the debug version:
+
 ```bash
-$ flutter run
+flutter run
 ```
 
-When the app is running a new key pair can be created / imported in the app.
+Keys can be generated or imported from the running application.
 
-## Project Structure
-The project follows the default structure for flutter applications. The `android`, `linux` and `web` folders contain native projects for the specified platform. Native code can be added here for example to access special APIs.
+### Project structure
 
-The business logic and UI can be found in the `lib` folder. This folder is furthermore separated into modules containing code regarding a common aspect.
-The business logic for accessing and decrypting the location reports is separated in the `findMy` folder for easier reuse.
+- `lib/`: UI, preferences, endpoint requests, decryption and storage
+- `android/`, `linux/`, `web/`: platform-specific Flutter projects
+- `test/`: unit and widget tests
+- `assets/`: application icons and other bundled assets
 
-## Building
-This project currently supports Android, Linux and web targets.
-If you are building the project for the first time, you need to run
+### Building
+
+The project currently supports Android, Linux and web targets. iOS is not
+configured in this repository.
+
+Run the test suite:
+
 ```bash
-$ flutter pub run flutter_launcher_icons:main 
+flutter test
 ```
-to create the icons and then, to create a distributable application package run
+
+Build a distributable artifact:
+
 ```bash
-$ flutter build [linux|apk|web]
+flutter build apk
+flutter build linux
+flutter build web
 ```
-The resulting build artifacts can be found in the `build` folder. To deploy the artifacts to a device consult the platform specific documentation.
+
+For a web deployment below a sub-path, pass a base href with leading and
+trailing slashes:
+
+```bash
+flutter build web --base-href "/macless-haystack/"
+```
+
+Build artifacts are written below `build/`. The CI workflow also publishes the
+Android APK, web artifact and firmware artifacts for releases.

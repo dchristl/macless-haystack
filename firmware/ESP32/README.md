@@ -1,6 +1,8 @@
 ## Macless Haystack Firmware for ESP32
 
-This project contains a battery-optimzed PoC firmware for Espressif ESP32 chips (like ESP32-WROOM or ESP32-WROVER, but _not_ ESP32-S2).
+This project contains a battery-optimized proof-of-concept firmware for the
+classic Espressif ESP32 target (`esp32dev`), such as ESP32-WROOM or
+ESP32-WROVER. ESP32-S2, ESP32-C3 and ESP32-C6 are not targets of this build.
 After flashing our firmware, the device sends out Bluetooth Low Energy advertisements such that it can be found by [Apple's Find My network](https://developer.apple.com/find-my/).
 This firmware consumes slightly more power when more than 1 key is used. The controller wakes up every 30 minutes and switches the key.
 
@@ -9,7 +11,7 @@ This firmware consumes slightly more power when more than 1 key is used. The con
 - [Esptool](https://docs.espressif.com/projects/esptool/en/latest/esp32/installation.html) installed *or*
 - [Espressif's Flash Download Tools](https://www.espressif.com/en/support/download/other-tools) installed if you prefer a graphical way
 
-### Deploy the Firmware
+### Deploy the firmware
 
 - Download and unpack the firmware
 - Copy your previously generated PREFIX_keyfile in the same folder 
@@ -27,5 +29,7 @@ If any problem occurs, erase flash manually before flashing:
 esptool.py erase_flash
 ```
 
-> [!NOTE]  
-> You might need to reset your device after running the script before it starts sending advertisements.
+> [!NOTE]
+> You might need to reset your device after flashing before it starts sending
+> advertisements. This firmware is not a generic binary for every ESP32
+> variant.

@@ -1,13 +1,17 @@
 ## Macless Haystack Firmware for NRF51 and NRF52
 
-This project contains an battery-optimized firmware for the Nordic NRF5x chips from [acalatrava](https://github.com/acalatrava/openhaystack-firmware). So all credits goes to him. 
+This project contains a battery-optimized firmware for Nordic nRF5x chips,
+based on [acalatrava's OpenHaystack firmware](https://github.com/acalatrava/openhaystack-firmware).
 After flashing our firmware, the device sends out Bluetooth Low Energy advertisements such that it can be found by [Apple's Find My network](https://developer.apple.com/find-my/).
 This firmware consumes more power when more than 1 key is used. The controller wakes up every 30 minutes and switches the key.
 
 > [!WARNING]  
-> Currently, only the NRF51 build has been tested, and the NRF52 build has not been tested yet, but it should work. Feedback on this is welcome. It has been tested with [this](https://www.aliexpress.com/item/1005003671695188.html?spm=a2g0o.order_list.order_list_main.55.72491802ZTaXKp) or [this](https://de.aliexpress.com/item/32860266105.html?spm=a2g0o.order_list.order_list_main.50.72491802ZTaXKp&gatewayAdapt=glo2deu) beacon from Aliexpress.
+> Currently, only the nRF51 build has been tested. The nRF52 build is
+> produced by CI but has not been tested as thoroughly. The firmware is not a
+> generic binary for every nRF51/nRF52 board; verify the board, programmer and
+> pinout before flashing.
 
-### Deploy the Firmware
+### Deploy the firmware
 
 - Download firmware for your device
 - Copy your previously generated PREFIX_keyfile in the same folder 
@@ -37,7 +41,7 @@ The output should be something like this, depending on the count of your keys (i
 84 bytes copied, 0.00024581 s, 346 kB/s
 ```
 
-- Patch the changed firmware file your firmware, i.e with openocd:
+- Flash the patched firmware, for example with OpenOCD:
 
 ```bash
 openocd -f openocd.cfg -c "init; halt; nrf51 mass_erase; program nrf51_firmware.bin; reset; exit"

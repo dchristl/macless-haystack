@@ -258,6 +258,37 @@ void main() {
     expect(locationHistory.elementAt(3).start, DateTime(2024, 1, 2, 8, 0, 0));
     expect(locationHistory.elementAt(3).end, DateTime(2024, 1, 2, 8, 0, 0));
   });
+test('Reports with invalid/anomaly coordinates (out of range) are skipped',
+      () async {
+    List<FindMyLocationReport> reports = [];
+    // Valid report with boundary coordinates
+    reports.add(FindMyLocationReport.withHash(
+        90,
+        180,
+        DateTime(2024, 1, 1, 8, 0, 0),
+        DateTime.now().microsecondsSinceEpoch.toString()));
+    // Invalid report: latitude out of range (>90)
+    reports.add(FindMyLocationReport.withHash(
+        90.5,
+        20,
+        DateTime(2024, 1, 1, 9, 0, 0),
+        DateTime.now().microsecondsSinceEpoch.toString()));
+    // Invalid report: longitude out of range (>180)
+    reports.add(FindMyLocationReport.withHash(
+        10,
+        181,
+        DateTime(2024, 1, 1, 10, 0, 0),
+        DateTime.now().microsecondsSinceEpoch.toString()));
+
+    await registry.fillLocationHistory(reports, accessory);
+    var locationHistory = accessory.getSortedLocationHistory();
+
+    // Only the valid boundary report is added, the anomalies are skipped
+    expect(1, locationHistory.length);
+    expect(locationHistory.elementAt(0).location.latitude, 90);
+    expect(locationHistory.elementAt(0).location.longitude, 180);
+    expect(locationHistory.elementAt(0).start, DateTime(2024, 1, 1, 8, 0, 0));
+  });
 }
 
 ///

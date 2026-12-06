@@ -29,10 +29,19 @@ docker stop macless-haystack
 docker start -ai macless-haystack
 ```
 
-#### What is the config.ini used for?
+#### What is `config.ini` used for?
 
-This is where specific settings can be configured, for example, if another/existing Anisette server is to be used or if
-you want to provide a username and password. Normally, no adjustments should be necessary here.
+This file is stored in the `mh_data` volume and controls the endpoint. The
+most commonly used settings are:
+
+- `anisette_url`: Anisette server URL (`http://anisette:6969` on the Docker
+  network, or `http://127.0.0.1:6969` for a local endpoint)
+- `port`: endpoint port, normally `6176`
+- `binding_address`: listening address, normally `0.0.0.0`
+- `endpoint_user` and `endpoint_pass`: optional HTTP Basic Authentication
+- `cert` and `priv_key`: optional TLS certificate and private-key filenames
+
+Do not commit Apple credentials, authentication tokens or private keys.
 
 #### Error during registration/ problems with registration
 
@@ -62,7 +71,7 @@ your [Apple account](https://account.apple.com/account/manage/section/devices) a
 device is created each time you try to log in). If there are too many devices here, the login will no longer work.
 
 As a further alternative to logging in via macless haystack, you can also try logging in via [FindMy](https://github.com/biemster/FindMy). This also generates
-an auth.json that is compatible with macless-haystack. You can then place this in the [Docker folder](#where-and-what-data-is-stored-on-the-host) and restart
+an auth.json that is compatible with macless-haystack. You can then place this in the `mh_data` volume described above and restart
 macless-haystack. If everything has worked, the registration will be skipped.
 
 #### How can I secure the endpoint?
@@ -73,21 +82,20 @@ the log output should indicate a successful authentication.
 
 The data must, of course, also be entered into the configuration of the frontend.
 
-#### How can I host my own web-frontend?
+#### How can I host my own web frontend?
 
-You shouldn't do that because there's no reason for it. It's better to use the web frontend
-on [Github](https://dchristl.github.io/macless-haystack/).
-The frontend is always up to date and runs stable. Security concerns regarding data are also not an issue here because
-GitHub only delivers the empty page. All data such as location, keys, request frequency, etc. are not transmitted to
-GitHub. All communication then occurs only between your system (browser) and the endpoint. Theoretically, after the page
-has been loaded, GitHub could be blocked in the firewall, and the application would still work.
+The recommended option is the web frontend on
+[GitHub Pages](https://dchristl.github.io/macless-haystack/). It contains the
+application shell; location data, keys and endpoint requests are sent between
+your browser and your configured endpoint.
 
-The front end can be downloaded separately from
-the [build artefacts](https://github.com/dchristl/macless-haystack/actions/workflows/build.yaml). However, I do not
-provide any support for this, as it does not run without adjustments (at least the base-href probably needs to be
-adjusted) and every setup is different.
+The frontend can be downloaded from the
+[build artifacts](https://github.com/dchristl/macless-haystack/actions/workflows/build.yaml).
+When serving it below a sub-path, build it with Flutter's `--base-href
+"/your/path/"` option. You must also configure HTTPS and CORS so the browser
+can reach the endpoint. Self-hosted frontend deployments are not supported.
 
-#### How do I update the Docker container
+#### How do I update the Docker endpoint?
 
 An update of the container should generally not be necessary, as it automatically updates when restarted. This can be
 achieved by using
@@ -119,22 +127,25 @@ sudo rm /var/lib/docker/volumes/mh_data/_data/auth.json #adjust folder, if neede
 docker start macless-haystack
 ```
 
-#### How can I reset everything and start over? How can i completely uninstall Macless Haystack?
+#### How can I reset everything and start over?
 
-You can start completely from scratch by deleting the container and the data. After that, you can begin the guide from
-the beginning:
+The following removes the Macless Haystack container and its data. It also
+removes the Anisette container and its persistent state. Back up `mh_data` and
+`anisette-rs-data` first if you may need them later:
 
 ```bash
 docker rm -f macless-haystack
 docker rmi christld/macless-haystack
 docker volume rm mh_data
 docker rm -f anisette
-docker rmi dadoum/anisette-v3-server
-docker volume rm anisette-v3_data
-docker volume prune
+docker rmi ghcr.io/fdkevin0/anisette-server-rs:latest
+docker volume rm anisette-rs-data
 docker network rm mh-network
-docker network prune
 ```
+
+If a container, image, volume or network does not exist, Docker reports an
+error for that individual command. Avoid `docker volume prune` and
+`docker network prune`, because they can remove unrelated resources.
 
 #### How can I access a running container with a shell
 
@@ -146,9 +157,10 @@ docker exec -it  macless-haystack /bin/bash -c "export TERM=xterm; exec bash"
 
 #### How can I use SSL if the endpoint runs on another machine than the UI?
 
-If you want to use Macless Haystack not on the same machine your browser is running or you want to use SSL, some extra
-steps are needed. You need a valid certificate, called certificate.pem in the server's folder or you can rename the file
-rename_me.pem as root to certificate.pem and use my self signed one. After that restart the container:
+If you want to use Macless Haystack from another machine, use HTTPS. You need
+either a trusted certificate or the bundled self-signed certificate. The
+certificate files are read from the `mh_data` volume. To use the bundled
+certificate:
 
 ```bash
 sudo su
@@ -157,12 +169,12 @@ mv rename_me.pem certificate.pem
 docker restart macless-haystack
 ```
 
-If you used a self signed certificate go to your client where you want to run Macless Haystack and point your browser to
-your endpoint (i.e. <https://myserver:6176>). You should see something like that:
+If you use a self-signed certificate, open your endpoint (for example
+<https://myserver:6176>) on the client and explicitly trust the certificate.
+The browser may show a certificate warning:
 ![Certificate error](images/firefox_cert.png)
 
-Go to 'Advanced' and 'Accept the Risk and continue'. You should see a directory listing now. Use Macless Haystack now
-normally, but change the endpoint server setting, according to your needs. Use now https instead!
+After accepting it, set the HTTPS endpoint URL in the application settings.
 
 #### How can I use my own certificate with private and public key (i.e. [Let's Encrypt](https://letsencrypt.org/) )
 
