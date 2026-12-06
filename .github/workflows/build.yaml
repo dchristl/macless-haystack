@@ -4,6 +4,9 @@ on: [ push ]
 permissions:
   contents: write
   actions: write
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -58,6 +61,8 @@ jobs:
           push: true
           file: ./endpoint/Dockerfile_dev
           tags: christld/macless-haystack:latest-dev,christld/macless-haystack:v${{ env.VERSION }}-${{ github.sha }},
+          cache-from: type=gha,scope=macless-haystack-dev
+          cache-to: type=gha,mode=max,scope=macless-haystack-dev
       - name: Build and push docker main image
         if: github.ref == 'refs/heads/main'
         uses: docker/build-push-action@v6
@@ -66,6 +71,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: christld/macless-haystack:latest,christld/macless-haystack:v${{ env.VERSION }},
+          cache-from: type=gha,scope=macless-haystack-main
+          cache-to: type=gha,mode=max,scope=macless-haystack-main
       - name: Install ARM Toolchain
         uses: carlosperate/arm-none-eabi-gcc-action@v1
         with:
@@ -80,20 +87,31 @@ jobs:
         uses: android-actions/setup-android@v3
       - name: Install Android SDK components
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
+          sdk_root="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          missing=()
+          [ -d "$sdk_root/platforms/android-36" ] || missing+=("platforms;android-36")
+          [ -d "$sdk_root/build-tools/36.0.0" ] || missing+=("build-tools;36.0.0")
+          [ -d "$sdk_root/ndk/27.0.12077973" ] || missing+=("ndk;27.0.12077973")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            sdkmanager "${missing[@]}"
+          else
+            echo "Required Android SDK components are already installed."
+          fi
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.38.5'
           cache: true
           channel: stable
+      - name: Get Flutter dependencies
+        working-directory: ./macless_haystack
+        run: flutter pub get
       - name: Android Build
         working-directory: ./macless_haystack
         env:
           GRADLE_OPTS: "-Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true"
         run: |
-          flutter pub get
-          flutter test
-          flutter build apk --release --build-name=${{ env.VERSION }}
+          flutter test --no-pub
+          flutter build apk --release --no-pub --build-name=${{ env.VERSION }}
           mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/android-application.apk
       - name: Upload Android Artifacts
         uses: actions/upload-artifact@v6
@@ -103,8 +121,7 @@ jobs:
       - name: GH-Page Build
         working-directory: ./macless_haystack
         run: |
-          flutter pub get
-          flutter build web --profile --base-href "/macless-haystack/"
+          flutter build web --profile --no-pub --base-href "/macless-haystack/"
       - name: Deploy to Github Pages
         if: github.ref == 'refs/heads/dev'
         uses: JamesIves/github-pages-deploy-action@v4
@@ -114,8 +131,7 @@ jobs:
       - name: Web Build
         working-directory: ./macless_haystack
         run: |
-          flutter pub get
-          flutter build web --release
+          flutter build web --release --no-pub
       - name: Copy files to web application
         run: |
           mkdir -p ./macless_haystack/build/webapplication
@@ -163,6 +179,13 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
+      - name: Cache PlatformIO
+        uses: actions/cache@v5
+        with:
+          path: ~/.platformio
+          key: platformio-${{ runner.os }}-${{ hashFiles('firmware/ESP32/platformio.ini') }}
+          restore-keys: |
+            platformio-${{ runner.os }}-
       - name: Install PlatformIO Core
         run: | 
           pip install --upgrade platformio
