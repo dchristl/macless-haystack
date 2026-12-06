@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:macless_haystack/item_management/item_creation.dart';
 import 'package:macless_haystack/item_management/item_file_import.dart';
 import 'package:macless_haystack/item_management/item_import.dart';
-import 'dart:io';
 
 class NewKeyAction extends StatelessWidget {
   /// If the action button is small.
@@ -42,37 +41,23 @@ class NewKeyAction extends StatelessWidget {
                   title: const Text('Import from JSON File'),
                   leading: const Icon(Icons.description),
                   onTap: () async {
-                    FilePickerResult? result =
-                        await FilePicker.platform.pickFiles(
-                      allowMultiple: false,
+                    final result = await FilePicker.pickFile(
                       type: FileType.custom,
                       allowedExtensions: ['json'],
                       dialogTitle: 'Select accessory configuration',
                     );
 
-                    if (result != null) {
-                      var uploadfile = result.files.single.bytes;
-                      if (uploadfile != null && context.mounted) {
-                        Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  ItemFileImport(bytes: uploadfile),
-                            ));
-                      } else if (result.paths.isNotEmpty) {
-                        String? filePath = result.paths[0];
-                        if (filePath != null) {
-                          var fileAsBytes = await File(filePath).readAsBytes();
-                          if (context.mounted) {
-                            Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      ItemFileImport(bytes: fileAsBytes),
-                                ));
-                          }
-                        }
+                    if (result != null && context.mounted) {
+                      final fileBytes = await result.readAsBytes();
+                      if (!context.mounted) {
+                        return;
                       }
+                      Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                ItemFileImport(bytes: fileBytes),
+                          ));
                     }
                   },
                 ),

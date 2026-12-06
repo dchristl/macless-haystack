@@ -49,23 +49,23 @@ dependencies:
 
   # Location
   flutter_map: ^8.2.2
-  location: ^8.0.1
-  geocoding: ^4.0.0
+  location: ^10.0.2
+  geocoding: ^5.0.1
 
   # Storage
   shared_preferences: ^2.5.4
-  flutter_secure_storage: ^10.0.0
-  file_picker: ^10.3.10
+  flutter_secure_storage: ^11.2.0
+  file_picker: ^13.5.0
 
   # Sharing
-  share_plus: ^12.0.1
+  share_plus: ^13.3.1
   url_launcher: ^6.3.2
   path_provider: ^2.1.5
   maps_launcher: ^3.0.0+1
 
 
   flutter_settings_screens: ^0.3.4
-  latlong2: ^0.9.1
+  latlong2: ^0.10.1
   intl: ^0.20.2
   logger: ^2.6.2
 
