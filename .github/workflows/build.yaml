@@ -1,7 +1,9 @@
 name: Build, Release and Deploy
 
 on: [ push ]
-permissions: write-all
+permissions:
+  contents: write
+  actions: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -58,7 +60,7 @@ jobs:
           tags: christld/macless-haystack:latest-dev,christld/macless-haystack:v${{ env.VERSION }}-${{ github.sha }},
       - name: Build and push docker main image
         if: github.ref == 'refs/heads/main'
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: "{{defaultContext}}:endpoint"
           platforms: linux/amd64,linux/arm64
@@ -69,33 +71,27 @@ jobs:
         with:
           release: '10-2020-q4'
 
-      - uses: actions/setup-java@v3
+      - uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '17'
           cache: 'gradle'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.38.5'
           cache: true
           channel: stable
-      - name: Cache Flutter
-        uses: actions/cache@v5
-        id: flutter-cache
-        with:
-          path: |
-            ~/.pub-cache
-            ~/.gradle/caches
-            ./macless_haystack/.dart_tool
-            ./macless_haystack/build/web
-          key: flutter-${{ runner.os }}-${{ hashFiles('macless_haystack/pubspec.lock') }}
       - name: Android Build
         working-directory: ./macless_haystack
         env:
           GRADLE_OPTS: "-Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true"
         run: |
-          if [ "${{ steps.flutter-cache.outputs.cache-hit }}" != "true" ]; then
-            flutter pub get
-          fi
+          flutter pub get
           flutter test
           flutter build apk --release --build-name=${{ env.VERSION }}
           mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/android-application.apk
@@ -107,9 +103,7 @@ jobs:
       - name: GH-Page Build
         working-directory: ./macless_haystack
         run: |
-          if [ "${{ steps.flutter-cache.outputs.cache-hit }}" != "true" ]; then
-            flutter pub get
-          fi
+          flutter pub get
           flutter build web --profile --base-href "/macless-haystack/"
       - name: Deploy to Github Pages
         if: github.ref == 'refs/heads/dev'
@@ -120,9 +114,7 @@ jobs:
       - name: Web Build
         working-directory: ./macless_haystack
         run: |
-          if [ "${{ steps.flutter-cache.outputs.cache-hit }}" != "true" ]; then
-            flutter pub get
-          fi
+          flutter pub get
           flutter build web --release
       - name: Copy files to web application
         run: |
