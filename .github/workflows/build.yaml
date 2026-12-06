@@ -93,7 +93,7 @@ jobs:
           missing=()
           [ -d "$sdk_root/platforms/android-36" ] || missing+=("platforms;android-36")
           [ -d "$sdk_root/build-tools/36.0.0" ] || missing+=("build-tools;36.0.0")
-          [ -d "$sdk_root/ndk/27.0.12077973" ] || missing+=("ndk;27.0.12077973")
+          [ -d "$sdk_root/ndk/28.2.13676358" ] || missing+=("ndk;28.2.13676358")
           if [ "${#missing[@]}" -gt 0 ]; then
             sdkmanager "${missing[@]}"
           else
