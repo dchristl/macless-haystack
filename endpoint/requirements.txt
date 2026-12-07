@@ -1,6 +1,4 @@
 requests
 cryptography
-pbkdf2
-srp
-pycryptodome
-configparser
+unicorn>=2.1.4
+-e ./endpoint/external/FindMy

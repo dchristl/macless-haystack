@@ -30,7 +30,11 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
 
 - [Docker](https://www.docker.com/) installed for the container-based endpoint setup
 - [Python 3](https://www.python.org/) and [pip](https://pypi.org/project/pip/) installed for key generation
-- Apple-ID with 2FA enabled. Only sms/text message as second factor is supported!
+- The x86_64 `CoreADI` library extracted from iTunes; the required
+  [os-findmy-e](https://github.com/sacca97/os-findmy-e) runtime is included
+  under `endpoint/external/os-findmy-e`
+- Apple-ID with 2FA enabled and a trusted Apple device available for the
+  verification code
 
 ---
 
@@ -64,44 +68,56 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
 
 ## Server setup
 
-1. Create a new docker network
+1. Download and extract the proprietary `CoreADI.x86_64` library as described
+   in the [FAQ](FAQ.md#how-do-i-install-coreadi). The persistent `mh_data`
+   volume stores the configuration, CoreADI state and authentication files.
+
+The container includes the os-findmy-e and FindMy runtime. No Anisette
+container, OSX-KVM or separate checkout is required for new registrations.
+During a new registration, the endpoint asks for the second-factor method.
+Press Enter for `sms` (the default), or enter `trusteddevice` to use a
+trusted device instead. Existing legacy `auth.json` files additionally
+require the optional Anisette setup described in the
+[FAQ](FAQ.md#how-do-i-use-a-legacy-authjson).
+
+Copy the extracted CoreADI library into the host directory of `mh_data`:
 
 ```bash
-docker network create mh-network
+docker volume create mh_data
+docker volume inspect mh_data
+sudo cp /path/to/CoreADI.x86_64 \
+  /var/lib/docker/volumes/mh_data/_data/CoreADI.x86_64
 ```
 
-2. Install the Anisette server. The Windows-backed server is recommended
-   because Apple's current GrandSlam service rejects the Android-backed server:
+Start the Docker Hub container with:
 
 ```bash
-docker run -d --restart unless-stopped --name anisette \
-  -p 6969:6969 \
-  --mount source=anisette-rs-data,target=/data \
-  --network mh-network \
-  ghcr.io/fdkevin0/anisette-server-rs:latest \
-  --backend windows
+docker run -it --restart unless-stopped --name macless-haystack \
+  -p 6176:6176 \
+  --volume mh_data:/app/endpoint/data \
+  christld/macless-haystack
 ```
 
-Verify that Anisette is ready:
+For a new volume, Docker initializes the default `config.ini` from the image.
+The endpoint then asks for the Apple ID, password, second-factor method
+(`sms` by default or `trusteddevice`) and initial 2FA code.
+After successful registration, `auth_adi.json` is stored in the `mh_data`
+volume.
+
+To attach to an existing container interactively again, for example after
+choosing the wrong second factor, stop it and start it with attached stdin:
 
 ```bash
-curl -fsS http://127.0.0.1:6969/
+docker stop macless-haystack
+docker start -ai macless-haystack
 ```
 
-3. Start and set up the Macless Haystack endpoint in interactive mode:
+If `auth_adi.json` was already created, remove it from the `mh_data` volume
+before restarting to force a new registration:
 
 ```bash
-docker run -it --restart unless-stopped --name macless-haystack -p 6176:6176 --volume mh_data:/app/endpoint/data --network mh-network christld/macless-haystack
-```
-
-You will be asked for your Apple ID, password and SMS 2FA code. If the log
-shows `serving at :6176 over HTTP`, the endpoint is running. The endpoint data,
-including `auth.json`, is stored in the `mh_data` volume.
-
-4. Restart your server now in background by restarting it in an other terminal
-
-```bash
-docker restart macless-haystack
+sudo rm /var/lib/docker/volumes/mh_data/_data/auth_adi.json
+docker start -ai macless-haystack
 ```
 
 ---

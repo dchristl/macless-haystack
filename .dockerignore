@@ -1,0 +1,12 @@
+**
+!.dockerignore
+!endpoint/
+!endpoint/**
+endpoint/data/*
+!endpoint/data/config.ini
+endpoint/data/CoreADI.x86_64
+endpoint/data/auth*.json
+endpoint/data/macos-adi*/
+endpoint/data/*-session.json
+endpoint/data/*.pem
+endpoint/data/*.key

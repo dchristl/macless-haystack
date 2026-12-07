@@ -5,21 +5,102 @@ import json
 import logging
 import os
 import ssl
+import subprocess
 import sys
 import time
 from collections import OrderedDict
 from datetime import datetime,  timezone
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import requests
 
 import mh_config
-from register import apple_cryptography, pypush_gsa_icloud
+from register import apple_cryptography, legacy_anisette, macos_findmy
 
 logger = logging.getLogger()
 
 
+def get_git_info():
+    repository = Path(__file__).resolve().parents[1]
+    try:
+        commit = subprocess.run(
+            ["git", "-C", str(repository), "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            check=True,
+            text=True,
+            timeout=2,
+        ).stdout.strip()
+        branch = subprocess.run(
+            ["git", "-C", str(repository), "branch", "--show-current"],
+            capture_output=True,
+            check=True,
+            text=True,
+            timeout=2,
+        ).stdout.strip() or "HEAD"
+        return commit or "unknown", branch
+    except (
+        OSError,
+        subprocess.CalledProcessError,
+        subprocess.TimeoutExpired,
+    ) as error:
+        logger.warning("Unable to read Git metadata: %s", error)
+        return "unknown", "unknown"
+
+
+def get_authentication_backend():
+    adi_auth = os.path.exists(mh_config.getConfigFile())
+    legacy_auth = os.path.exists(mh_config.getLegacyConfigFile())
+    if adi_auth:
+        return "CoreADI (auth_adi.json)"
+    if legacy_auth:
+        return "Legacy Anisette (auth.json)"
+    return "CoreADI registration pending"
+
+
+def get_status_response():
+    authentication_backend = get_authentication_backend()
+    git_commit, git_branch = get_git_info()
+    adi_mode = authentication_backend.startswith("CoreADI")
+    coreadi_path = Path(mh_config.getConfigPath()) / "CoreADI.x86_64"
+    coreadi_status = "present" if coreadi_path.is_file() else "missing"
+    endpoint_auth = (
+        mh_config.getEndpointUser() not in (None, "")
+        or mh_config.getEndpointPass() not in (None, "")
+    )
+    tls = os.path.isfile(mh_config.getCertFile())
+    binding_address = mh_config.getBindingAddress() or "0.0.0.0 (all interfaces)"
+
+    lines = [
+        "Macless-Haystack endpoint is running.",
+        "",
+        f"Git commit: {git_commit}",
+        f"Git branch: {git_branch}",
+        f"Authentication backend: {authentication_backend}",
+        f"CoreADI library: {coreadi_status if adi_mode else 'not required (legacy mode)'}",
+        "",
+        "Settings:",
+        f"Binding address: {binding_address}",
+        f"Port: {mh_config.getPort()}",
+        f"TLS: {'enabled' if tls else 'disabled'}",
+        f"Endpoint authentication: {'enabled' if endpoint_auth else 'disabled'}",
+        "",
+        "API:",
+        "GET /  status information",
+        "POST / Find My reports",
+        "",
+        "No credentials or authentication tokens are displayed.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 class ServerHandler(BaseHTTPRequestHandler):
+    request_timeout = 120
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(self.request_timeout)
 
     def addCORSHeaders(self):
         self.send_header('Access-Control-Allow-Origin', '*')
@@ -60,9 +141,11 @@ class ServerHandler(BaseHTTPRequestHandler):
             return
         self.send_response(200)
         self.addCORSHeaders()
-        self.send_header('Content-type', 'text/plain')
+        response = get_status_response()
+        self.send_header('Content-type', 'text/plain; charset=utf-8')
+        self.send_header('Content-Length', str(len(response.encode('utf-8'))))
         self.end_headers()
-        self.wfile.write(b"Nothing to see here")
+        self.wfile.write(response.encode('utf-8'))
 
     def do_POST(self):
         if not self.authenticate():
@@ -95,9 +178,13 @@ class ServerHandler(BaseHTTPRequestHandler):
             {"startDate": 1, "ids": list(body['ids'])}]}
 
         try:
-            with requests.post("https://gateway.icloud.com/acsnservice/fetch",  auth=getAuth(regenerate=False, second_factor='sms'),
-                              headers=pypush_gsa_icloud.generate_anisette_headers(),
-                              json=data) as r:
+            with requests.post(
+                "https://gateway.icloud.com/acsnservice/fetch",
+                auth=getAuth(regenerate=False),
+                headers=generate_headers(),
+                json=data,
+                timeout=(10, 60),
+            ) as r:
                 r.raise_for_status()
 
             logger.debug('Return from fetch service:')
@@ -124,13 +211,16 @@ class ServerHandler(BaseHTTPRequestHandler):
             # send the body of the response
             responseBody = json.dumps(result)
             self.wfile.write(responseBody.encode())
-        except requests.exceptions.ConnectTimeout:
-            logger.error("Timeout to " + mh_config.getAnisetteServer() +
-                         ", is your anisette running and accepting Connections?")
+        except requests.exceptions.Timeout:
+            logger.error("Timeout while contacting Apple's Find My service")
             self.send_response(504)
+            self.addCORSHeaders()
+            self.end_headers()
         except Exception as e:
             logger.error(f"Unknown error occurred {e}", exc_info=True)
             self.send_response(501)
+            self.addCORSHeaders()
+            self.end_headers()
 
     def getCurrentTimes(self):
         clientTime = datetime.now(timezone.utc).replace(microsecond=0).isoformat() + 'Z'
@@ -138,47 +228,43 @@ class ServerHandler(BaseHTTPRequestHandler):
         return clientTime, time.tzname[1], clientTimestamp
 
 
-def getAuth(regenerate=False, second_factor='sms'):
-    if os.path.exists(mh_config.getConfigFile()) and not regenerate:
-        with open(mh_config.getConfigFile(), "r") as f:
-            j = json.load(f)
-    else:
-        mobileme = pypush_gsa_icloud.icloud_login_mobileme(username=mh_config.USER, password=mh_config.PASS)
-        logger.debug('Mobileme result: ' + mobileme)
-        j = {'dsid': mobileme['dsid'], 'searchPartyToken': mobileme['delegates']
-             ['com.apple.mobileme']['service-data']['tokens']['searchPartyToken']}
-        with open(mh_config.getConfigFile(), "w") as f:
-            json.dump(j, f)
-    return j['dsid'], j['searchPartyToken']
+def getAuth(regenerate=False):
+    if os.path.exists(mh_config.getConfigFile()) or not os.path.exists(
+        mh_config.getLegacyConfigFile()
+    ):
+        return apple_cryptography.getAuth(regenerate=regenerate)
+
+    with open(mh_config.getLegacyConfigFile(), "r") as stream:
+        value = json.load(stream)
+    return value["dsid"], value["searchPartyToken"]
 
 
+def generate_headers():
+    if os.path.exists(mh_config.getConfigFile()) or not os.path.exists(
+        mh_config.getLegacyConfigFile()
+    ):
+        return macos_findmy.generate_headers()
+    return legacy_anisette.generate_headers()
 
-def check_if_anisette_is_reachable(max_retries=3, retry_delay=10):
-    server_url = mh_config.getAnisetteServer()
-    logging.info(f'Checking if Anisette {server_url} is reachable')
-    for attempt in range(max_retries):
-        try:
-            response = requests.get(server_url, timeout=5)
-            response.raise_for_status()
-            return
-        except (requests.RequestException, requests.HTTPError) as e:
-            logger.error(f"Attempt {attempt + 1} failed: {str(e)}")
-            if attempt < max_retries - 1:
-                logger.error(f"Retrying in {retry_delay} seconds...")
-                time.sleep(retry_delay)
-    logger.error(f"Max retries reached. Program will exit. Make sure your Anisette is reachable and start again with 'docker start -ai macless-haystack'")
-    sys.exit()
+
 
 if __name__ == "__main__":
-    check_if_anisette_is_reachable()
-    logging.info(f'Searching for token at ' + mh_config.getConfigFile())
-    if not os.path.exists(mh_config.getConfigFile()):
-        logging.info(f'No auth-token found.')
+    adi_auth = os.path.exists(mh_config.getConfigFile())
+    legacy_auth = os.path.exists(mh_config.getLegacyConfigFile())
+    if adi_auth:
+        logging.info("Using macOS CoreADI authentication")
+    elif legacy_auth:
+        logging.info("Using legacy auth.json with legacy Anisette headers")
+    else:
+        logging.info("No auth-token found; registering with macOS CoreADI")
         apple_cryptography.registerDevice()
 
     Handler = ServerHandler
 
-    httpd = HTTPServer((mh_config.getBindingAddress(), mh_config.getPort()), Handler)
+    httpd = ThreadingHTTPServer(
+        (mh_config.getBindingAddress(), mh_config.getPort()),
+        Handler,
+    )
     httpd.timeout = 30
     address = mh_config.getBindingAddress() + ":" + str(mh_config.getPort())
     if os.path.isfile(mh_config.getCertFile()):

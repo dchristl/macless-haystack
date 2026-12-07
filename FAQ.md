@@ -2,8 +2,11 @@
 
 #### Where and what data is stored on the host?
 
-During the installation, a Docker volume (*mh_data*) is created, which is located in the default folder. This is
-normally under `/var/lib/docker/volumes/mh_data/_data`, but you can check, if your location is different, with:
+During the installation, the endpoint data is stored in the mounted data
+directory (or in a Docker volume if one is used). For a named `mh_data`
+volume, the default location is normally
+`/var/lib/docker/volumes/mh_data/_data`; you can check the actual location
+with:
 
 ```bash
 docker inspect macless-haystack | grep mh_data
@@ -11,8 +14,10 @@ docker inspect macless-haystack | grep mh_data
 
 Check out the *Source*-key. The folder is typically protected and can only be accessed and modified by the root user.
 
-In the folder you'll find the configuration (config.ini), the authentication (auth.json), if it has already been
-executed. Additionally, the self-signed certificate used for SSL is also located here.
+In the folder you'll find the configuration (`config.ini`), the CoreADI
+library (`CoreADI.x86_64`), the persistent CoreADI state and, after
+registration, `auth_adi.json`. An existing `auth.json` is retained for legacy
+compatibility. The self-signed certificate used for SSL is also located here.
 
 #### How can I see the logs?
 
@@ -22,20 +27,83 @@ You can check out the logs with:
 docker logs -f macless-haystack
 ```
 
-or restart docker in interactive mode:
+To restart the container in interactive mode, for example to repeat a failed
+registration or choose a different second factor:
 
 ```bash
 docker stop macless-haystack
 docker start -ai macless-haystack
 ```
 
+If `auth_adi.json` already exists, remove it first to force a new
+registration:
+
+```bash
+sudo rm /var/lib/docker/volumes/mh_data/_data/auth_adi.json
+docker start -ai macless-haystack
+```
+
+#### How do I install CoreADI?
+
+Download the iTunes 12.8.3 for macOS installer from
+[Apple](https://support.apple.com/kb/DL1977). On Linux, install 7-Zip and
+`cpio`, then extract the installer:
+
+```bash
+sudo apt-get install p7zip-full cpio
+mkdir -p /tmp/itunes
+7z x /path/to/iTunes12.8.3.dmg -o/tmp/itunes
+```
+
+The CoreADI library is inside `Install iTunes.pkg`. Extract its payload and
+then the cpio archive:
+
+```bash
+mkdir -p /tmp/coreadi-pkg /tmp/coreadi-payload
+7z e '/tmp/itunes/iTunes/Install iTunes.pkg' \
+  'CoreADI.pkg/Payload' -o/tmp/coreadi-pkg
+7z e /tmp/coreadi-pkg/Payload -o/tmp/coreadi-payload
+mkdir -p /tmp/coreadi
+(cd /tmp/coreadi && cpio -idmu < /tmp/coreadi-payload/Payload~)
+```
+
+The extracted library is located at:
+
+```text
+/tmp/coreadi/System/Library/PrivateFrameworks/CoreADI.framework/Versions/A/CoreADI
+```
+
+Verify that it is a `Mach-O 64-bit x86_64` shared library. Copy it into the
+`mh_data` volume as `CoreADI.x86_64` before the first start. The os-findmy-e
+and FindMy runtimes are already included in the Docker image.
+
+#### How do I use a legacy `auth.json`?
+
+The legacy authentication path is optional and is only needed when an existing
+`auth.json` should be reused. Start the Windows-backed Anisette server on the
+same Docker network:
+
+```bash
+docker run -d --restart unless-stopped --name anisette \
+  -p 6969:6969 \
+  --mount source=anisette-rs-data,target=/data \
+  --network mh-network \
+  ghcr.io/fdkevin0/anisette-server-rs:latest \
+  --backend windows
+```
+
+Set `anisette_url=http://anisette:6969` in `config.ini`. New CoreADI
+registrations do not use Anisette.
+
 #### What is `config.ini` used for?
 
 This file is stored in the `mh_data` volume and controls the endpoint. The
 most commonly used settings are:
 
-- `anisette_url`: Anisette server URL (`http://anisette:6969` on the Docker
-  network, or `http://127.0.0.1:6969` for a local endpoint)
+- `anisette_url`: only used for existing legacy `auth.json` files
+- The second-factor method is selected interactively during new CoreADI
+  registrations: `sms` is the default, and `trusteddevice` uses a trusted
+  device
 - `port`: endpoint port, normally `6176`
 - `binding_address`: listening address, normally `0.0.0.0`
 - `endpoint_user` and `endpoint_pass`: optional HTTP Basic Authentication
@@ -44,6 +112,46 @@ most commonly used settings are:
 Do not commit Apple credentials, authentication tokens or private keys.
 
 #### Error during registration/ problems with registration
+
+If the Anisette check fails with `HTTP 500`, verify the Anisette endpoint
+before troubleshooting the Apple account:
+
+```bash
+curl -fsS http://127.0.0.1:6969/
+```
+
+It must return JSON and HTTP 200. Recreate older Android-backed Anisette
+containers with the recommended Windows-backed server:
+
+```bash
+docker stop anisette
+docker rename anisette anisette-v3-old
+docker run -d --restart unless-stopped --name anisette \
+  -p 6969:6969 \
+  --mount source=anisette-rs-data,target=/data \
+  --network mh-network \
+  ghcr.io/fdkevin0/anisette-server-rs:latest \
+  --backend windows
+```
+
+The old container and its volume are not needed after the new server returns
+HTTP 200 and can be removed once the setup has been verified.
+
+`auth_adi.json` is written only after the Apple login and device registration
+complete successfully. If Apple rejects the CoreADI registration, no
+`auth_adi.json` is created.
+
+Apple may also accept the login but return only an `mmeAuthToken` instead of
+the `searchPartyToken` required by Find My. In that case the credentials and
+2FA succeeded, but the current Anisette identity cannot obtain a Find My
+token. The integrated CoreADI path runs Apple's macOS CoreADI under Unicorn on
+Linux and does not require a real Mac or OSX-KVM. It includes the pinned
+[os-findmy-e](https://github.com/sacca97/os-findmy-e) component under
+`endpoint/external/os-findmy-e`, as well as the pinned
+[FindMy](https://github.com/biemster/FindMy) library. It still requires the
+proprietary CoreADI library and a persistent state directory. Using
+`mmeAuthToken` as a replacement does not work. The README contains the
+[download and extraction steps](README.md#download-and-extract-coreadi).
 
 During the registration, an error occurs, for example:
 
@@ -66,9 +174,23 @@ docker stop macless-haystack
 docker start -ai macless-haystack
 ```
 
-If you have problems with not receiving an SMS code, you can log in to
+If you have problems receiving the trusted-device code, you can log in to
 your [Apple account](https://account.apple.com/account/manage/section/devices) and remove all unnecessary devices (a new
 device is created each time you try to log in). If there are too many devices here, the login will no longer work.
+
+The endpoint asks for the second-factor method during a new CoreADI
+registration. Press Enter to request an SMS (the default), or enter
+`trusteddevice` to use trusted-device 2FA. Apple may not offer SMS for every
+account.
+For `trusteddevice`, access to an Apple device already trusted by the account
+is required to receive or approve the verification code. A Mac or
+[OSX-KVM](https://github.com/kholia/OSX-KVM) is not required by the integrated
+CoreADI path; it runs directly in the Linux container. This device is only
+needed for the initial registration and 2FA verification. After
+`auth_adi.json` has been created successfully, it is normally no longer
+needed for regular endpoint operation, so a trusted device can be temporarily
+borrowed for the initial login. A new registration or an expired session may
+require 2FA again.
 
 As a further alternative to logging in via macless haystack, you can also try logging in via [FindMy](https://github.com/biemster/FindMy). This also generates
 an auth.json that is compatible with macless-haystack. You can then place this in the `mh_data` volume described above and restart
@@ -111,7 +233,7 @@ pulled with:
 ```bash
 docker rm -f macless-haystack
 docker rmi christld/macless-haystack
-docker run -d --restart unless-stopped --name macless-haystack -p 6176:6176 --volume mh_data:/app/endpoint/data --network mh-network christld/macless-haystack
+docker run -d --restart unless-stopped --name macless-haystack -p 6176:6176 --volume mh_data:/app/endpoint/data christld/macless-haystack
 ```
 
 A new registration is usually not necessary, as the data is retained.
@@ -119,11 +241,11 @@ A new registration is usually not necessary, as the data is retained.
 #### Restart the registration/change account
 
 If, for example, your activation was successful, and you still don't have access or simply want to switch your account,
-you can repeat the registration by deleting the auth.json and restarting the container:
+you can repeat the registration by deleting `auth_adi.json` and restarting the container:
 
 ```bash
 docker stop macless-haystack
-sudo rm /var/lib/docker/volumes/mh_data/_data/auth.json #adjust folder, if needed
+sudo rm /var/lib/docker/volumes/mh_data/_data/auth_adi.json #adjust folder, if needed
 docker start macless-haystack
 ```
 

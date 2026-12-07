@@ -1,7 +1,9 @@
-FROM python:slim
+FROM python:3.14-slim
 
 
-ENV TERM xterm
+ENV TERM=xterm \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y curl nano iproute2 git cron

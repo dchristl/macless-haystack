@@ -123,11 +123,14 @@ openssl/release
 notes
 **/osx-serial-generator
 *.pyc
+**/*.egg-info/
 
 
 firmware/nrf5x/_build
 firmware/nrf5x/compiled
 endpoint/data/*.json
+endpoint/data/CoreADI.x86_64
+endpoint/data/macos-adi*/
 endpoint/venv/*
 *.iml
 .idea

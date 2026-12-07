@@ -6,7 +6,8 @@ import sys
 sys.path.append(os.getcwd())
 
 CONFIG_PATH = "data"
-CONFIG_FILE = "auth.json"
+CONFIG_FILE = "auth_adi.json"
+LEGACY_CONFIG_FILE = "auth.json"
 CERT_FILE = "certificate.pem"  # optional
 KEY_FILE = "privkey.pem"  # optional
 
@@ -22,6 +23,10 @@ config.read(getConfigPath() + '/config.ini')
 
 def getAnisetteServer():
     return config.get('Settings', 'anisette_url', fallback='http://anisette:6969')
+
+
+def getLegacyConfigFile():
+    return getConfigPath() + '/' + LEGACY_CONFIG_FILE
 
 
 def getPort():
