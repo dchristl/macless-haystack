@@ -20834,9 +20834,9 @@
       _._samples = t2;
       _._velocity_tracker$_index = 0;
     },
-    showAboutDialog(context) {
+    showAboutDialog(applicationVersion, context) {
       var _null = null;
-      A.showDialog(_null, _null, true, _null, new A.showAboutDialog_closure(_null, _null, _null, _null, _null), context, _null, true, type$.void);
+      A.showDialog(_null, _null, true, _null, new A.showAboutDialog_closure(_null, applicationVersion, _null, _null, _null), context, _null, true, type$.void);
     },
     showLicensePage(applicationIcon, applicationLegalese, applicationName, applicationVersion, context) {
       var themes,
@@ -103586,7 +103586,7 @@
       t2 = A._setArrayType([], t1);
       t3 = themeData.textTheme;
       t4 = A.Text$($name, _null, _null, _null, t3.headlineSmall, _null, _null);
-      t5 = A.Text$("", _null, _null, _null, t3.bodyMedium, _null, _null);
+      t5 = A.Text$(this.applicationVersion, _null, _null, _null, t3.bodyMedium, _null, _null);
       t2.push(A.Expanded$(new A.Padding(B.EdgeInsets_24_0_24_0, A.ListBody$(A._setArrayType([t4, t5, B.SizedBox_null_18_null_null, A.Text$("", _null, _null, _null, t3.bodySmall, _null, _null)], t1), B.Axis_1), _null), 1));
       t2 = A._setArrayType([A.Row$(t2, B.CrossAxisAlignment_0, B.MainAxisAlignment_0, B.MainAxisSize_1, 0)], t1);
       t2 = A.ListBody$(t2, B.Axis_1);
@@ -103639,7 +103639,7 @@
       t2 = _this._widget;
       t2.toString;
       _this._framework$_element.toString;
-      return new A._PackagesView(new A._AboutProgram(t1, "", null, t2.applicationLegalese, null), isLateral, _this.selectedId, null);
+      return new A._PackagesView(new A._AboutProgram(t1, t2.applicationVersion, null, t2.applicationLegalese, null), isLateral, _this.selectedId, null);
     }
   };
   A._AboutProgram.prototype = {
@@ -208096,7 +208096,7 @@
     call$0() {
       var t1 = this.$this._framework$_element;
       t1.toString;
-      return A.showAboutDialog(t1);
+      return A.showAboutDialog("Version: 3.0.0-DEV\nCommit: 3187cb666664b2afcde3025e16abc9912f64550e\nBranch: dev", t1);
     },
     $signature: 0
   };
