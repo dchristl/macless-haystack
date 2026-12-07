@@ -113,7 +113,10 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true"
         run: |
           flutter test --no-pub
-          flutter build apk --release --no-pub --build-name=${{ env.VERSION }}
+          flutter build apk --release --no-pub --build-name=${{ env.VERSION }} \
+            --dart-define=APP_VERSION=${{ env.VERSION }} \
+            --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
+            --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
           mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/android-application.apk
       - name: Upload Android Artifacts
         uses: actions/upload-artifact@v6
@@ -123,7 +126,10 @@ jobs:
       - name: GH-Page Build
         working-directory: ./macless_haystack
         run: |
-          flutter build web --profile --no-pub --base-href "/macless-haystack/"
+          flutter build web --profile --no-pub --base-href "/macless-haystack/" \
+            --dart-define=APP_VERSION=${{ env.VERSION }} \
+            --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
+            --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
       - name: Deploy to Github Pages
         if: github.ref == 'refs/heads/dev'
         uses: JamesIves/github-pages-deploy-action@v4
@@ -133,7 +139,10 @@ jobs:
       - name: Web Build
         working-directory: ./macless_haystack
         run: |
-          flutter build web --release --no-pub
+          flutter build web --release --no-pub \
+            --dart-define=APP_VERSION=${{ env.VERSION }} \
+            --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
+            --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
       - name: Copy files to web application
         run: |
           mkdir -p ./macless_haystack/build/webapplication
