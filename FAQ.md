@@ -272,6 +272,13 @@ When serving it below a sub-path, build it with Flutter's `--base-href
 "/your/path/"` option. You must also configure HTTPS and CORS so the browser
 can reach the endpoint. Self-hosted frontend deployments are not supported.
 
+If the GitHub Pages app only shows the splash image or reports
+`OperationError`, first try a private browser window with extensions disabled.
+If that works, clear the site's local storage and cache storage in the
+browser's developer tools, then reload the page. Content blockers and stale
+Flutter web assets can prevent the application from starting even when the
+endpoint and Docker container are working correctly.
+
 #### How do I update the Docker endpoint?
 
 An update of the container should generally not be necessary, as it automatically updates when restarted. This can be
