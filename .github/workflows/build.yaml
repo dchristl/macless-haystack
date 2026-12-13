@@ -7,44 +7,53 @@ permissions:
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
-  build:
+  prepare:
     runs-on: ubuntu-latest
-    
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Clean up disk space
-        run: |
-            sudo rm -rf /usr/share/dotnet
-            sudo rm -rf /opt/ghc
-            sudo rm -rf "/usr/local/share/boost"
-            sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-            df -h  # Zeigt freien Speicher
       - name: Prepare and checkout
         uses: actions/checkout@v7.0.1
-      - name: Set environment variables
-        run: echo "VERSION=$(cat version)" >> $GITHUB_ENV
-      - name: Fail if Git-Tag already exist on main
+      - name: Read version
+        id: version
+        run: echo "version=$(cat version)" >> "$GITHUB_OUTPUT"
+      - name: Fail if Git tag already exists on main
         if: github.ref == 'refs/heads/main'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          TAG="v${{ env.VERSION }}"
-          git fetch
+          TAG="v${VERSION}"
+          git fetch --tags
           if git rev-parse -q --verify "refs/tags/${TAG}" > /dev/null; then
             echo "Tag ${TAG} already exists"
             exit 1
-          else
-            echo "Tag ${TAG} does not exist"
-          fi    
+          fi
+          echo "Tag ${TAG} does not exist"
       - name: Remove old artifacts
         uses: c-hive/gha-remove-artifacts@v1.8.0
         with:
           age: '90 seconds'
           skip-recent: 3
-      - name: Initialize Submodules
+
+  docker:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clean up disk space
         run: |
-          git submodule update --init --recursive
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/boost"
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          df -h
+      - name: Prepare and checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4.4.0
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
       - name: Login to Docker Hub
@@ -60,7 +69,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           file: ./endpoint/Dockerfile_dev
-          tags: christld/macless-haystack:latest-dev,christld/macless-haystack:v${{ env.VERSION }}-${{ github.sha }},
+          tags: christld/macless-haystack:latest-dev,christld/macless-haystack:v${{ needs.prepare.outputs.version }}-${{ github.sha }}
           cache-from: type=gha,scope=macless-haystack-dev
           cache-to: type=gha,mode=max,scope=macless-haystack-dev
       - name: Build and push docker main image
@@ -70,14 +79,25 @@ jobs:
           context: "{{defaultContext}}:endpoint"
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: christld/macless-haystack:latest,christld/macless-haystack:v${{ env.VERSION }},
+          tags: christld/macless-haystack:latest,christld/macless-haystack:v${{ needs.prepare.outputs.version }}
           cache-from: type=gha,scope=macless-haystack-main
           cache-to: type=gha,mode=max,scope=macless-haystack-main
-      - name: Install ARM Toolchain
-        uses: carlosperate/arm-none-eabi-gcc-action@v1.14.1
-        with:
-          release: '10-2020-q4'
 
+  flutter:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clean up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/boost"
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          df -h
+      - name: Prepare and checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
       - uses: actions/setup-java@v6.3.0
         with:
           distribution: 'zulu'
@@ -115,8 +135,8 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true"
         run: |
           flutter test --no-pub
-          flutter build apk --release --no-pub --build-name=${{ env.VERSION }} \
-            --dart-define=APP_VERSION=${{ env.VERSION }} \
+          flutter build apk --release --no-pub --build-name=${{ needs.prepare.outputs.version }} \
+            --dart-define=APP_VERSION=${{ needs.prepare.outputs.version }} \
             --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
             --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
           mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/android-application.apk
@@ -129,7 +149,7 @@ jobs:
         working-directory: ./macless_haystack
         run: |
           flutter build web --profile --no-pub --base-href "/macless-haystack/" \
-            --dart-define=APP_VERSION=${{ env.VERSION }} \
+            --dart-define=APP_VERSION=${{ needs.prepare.outputs.version }} \
             --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
             --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
       - name: Deploy to Github Pages
@@ -137,19 +157,18 @@ jobs:
         uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           folder: ./macless_haystack/build/web
-
       - name: Web Build
         working-directory: ./macless_haystack
         run: |
           flutter build web --release --no-pub \
-            --dart-define=APP_VERSION=${{ env.VERSION }} \
+            --dart-define=APP_VERSION=${{ needs.prepare.outputs.version }} \
             --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
             --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
       - name: WebAssembly Build
         working-directory: ./macless_haystack
         run: |
           flutter build web --wasm --release --no-pub \
-            --dart-define=APP_VERSION=${{ env.VERSION }} \
+            --dart-define=APP_VERSION=${{ needs.prepare.outputs.version }} \
             --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
             --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
       - name: Copy files to web application
@@ -164,10 +183,20 @@ jobs:
           name: webapplication
           path: ./macless_haystack/build/webapplication
 
-
+  nrf5x:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare and checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+      - name: Install ARM Toolchain
+        uses: carlosperate/arm-none-eabi-gcc-action@v1.14.1
+        with:
+          release: '10-2020-q4'
       - name: Cache Nordic DEB
         uses: actions/cache@v6.1.0
-        id: nrf-cache
         with:
           path: /tmp/nrf-cache
           key: nrf-toolchain-10.23.0-amd64-deb
@@ -175,11 +204,11 @@ jobs:
         run: |
           mkdir -p /tmp/nrf-cache
           if [ ! -f "/tmp/nrf-cache/nrf-command-line-tools_10.23.0_amd64.deb" ]; then
-              echo "Downloading Nordic Toolchain..."
-              wget -q https://nsscprodmedia.blob.core.windows.net/prod/software-and-other-downloads/desktop-software/nrf-command-line-tools/sw/versions-10-x-x/10-23-0/nrf-command-line-tools_10.23.0_amd64.deb -O /tmp/nrf-cache/nrf-command-line-tools_10.23.0_amd64.deb
+            echo "Downloading Nordic Toolchain..."
+            wget -q https://nsscprodmedia.blob.core.windows.net/prod/software-and-other-downloads/desktop-software/nrf-command-line-tools/sw/versions-10-x-x/10-23-0/nrf-command-line-tools_10.23.0_amd64.deb -O /tmp/nrf-cache/nrf-command-line-tools_10.23.0_amd64.deb
           else
-              echo "Using cached DEB file"
-          fi        
+            echo "Using cached DEB file"
+          fi
           sudo dpkg -i /tmp/nrf-cache/nrf-command-line-tools_10.23.0_amd64.deb
           echo "/opt/nordic/nrf-command-line-tools/bin" >> $GITHUB_PATH
       - name: Build NRF5x firmware
@@ -195,6 +224,14 @@ jobs:
           path: |
             firmware/nrf5x/compiled/*.bin
 
+  esp32:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare and checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
@@ -207,7 +244,7 @@ jobs:
           restore-keys: |
             platformio-${{ runner.os }}-
       - name: Install PlatformIO Core
-        run: | 
+        run: |
           pip install --upgrade platformio
           pip install idf-component-manager
       - name: Build ESP32 firmware
@@ -226,6 +263,7 @@ jobs:
             firmware/ESP32/.pio/build/esp32dev/firmware.bin
             firmware/ESP32/.pio/build/esp32dev/partitions.bin
             firmware/ESP32/.pio/build/esp32dev/bootloader.bin
+            firmware/ESP32/.pio/build/esp32dev/esp32-firmware.zip
       - name: Upload ESP32-S3 firmware
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -234,28 +272,56 @@ jobs:
             firmware/ESP32/.pio/build/esp32-s3-devkitc-1/firmware.bin
             firmware/ESP32/.pio/build/esp32-s3-devkitc-1/partitions.bin
             firmware/ESP32/.pio/build/esp32-s3-devkitc-1/bootloader.bin
+            firmware/ESP32/.pio/build/esp32-s3-devkitc-1/esp32-s3-firmware.zip
+
+  release:
+    needs: [prepare, docker, flutter, nrf5x, esp32]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare and checkout
+        uses: actions/checkout@v7.0.1
+      - name: Download Android artifact
+        uses: actions/download-artifact@v7.0.0
+        with:
+          name: android-application
+          path: artifacts/android
+      - name: Download NRF5x artifacts
+        uses: actions/download-artifact@v7.0.0
+        with:
+          name: nrf5x-firmware
+          path: artifacts/nrf5x
+      - name: Download ESP32 artifact
+        uses: actions/download-artifact@v7.0.0
+        with:
+          name: esp32-firmware
+          path: artifacts/esp32
+      - name: Download ESP32-S3 artifact
+        uses: actions/download-artifact@v7.0.0
+        with:
+          name: esp32-s3-firmware
+          path: artifacts/esp32-s3
       - name: Delete old drafts
         uses: hugo19941994/delete-draft-releases@v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Delete existing tag if exist
+      - name: Delete existing tag if exists
         uses: ClementTsang/delete-tag-and-release@v0.4.0
         continue-on-error: true
         with:
-          tag_name: v${{ env.VERSION }}
+          tag_name: v${{ needs.prepare.outputs.version }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Create Release
-        uses: "marvinpinto/action-automatic-releases@v1.2.1"
+        uses: marvinpinto/action-automatic-releases@v1.2.1
         with:
-          repo_token: "${{ secrets.GITHUB_TOKEN }}"
-          automatic_release_tag: v${{ env.VERSION }}
-          title: v${{ env.VERSION }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          automatic_release_tag: v${{ needs.prepare.outputs.version }}
+          title: v${{ needs.prepare.outputs.version }}
           draft: true
           prerelease: false
           files: |
             generate_keys.py
-            firmware/ESP32/.pio/build/esp32dev/esp32-firmware.zip
-            firmware/ESP32/.pio/build/esp32-s3-devkitc-1/esp32-s3-firmware.zip
-            firmware/nrf5x/compiled/*.bin
-            ./macless_haystack/build/app/outputs/flutter-apk/android-application.apk
+            artifacts/esp32/esp32-firmware.zip
+            artifacts/esp32-s3/esp32-s3-firmware.zip
+            artifacts/nrf5x/*.bin
+            artifacts/android/android-application.apk
