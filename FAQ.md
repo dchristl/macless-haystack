@@ -111,6 +111,56 @@ most commonly used settings are:
 
 Do not commit Apple credentials, authentication tokens or private keys.
 
+#### Can I use a fixed Bluetooth MAC address?
+
+No, not with the standard Macless-Haystack firmware. The Bluetooth address is
+derived from the advertisement key, and the firmware changes the advertised
+key over time. This is intentional: it avoids tying a permanently visible
+Bluetooth address to the device.
+
+Generating a key for an arbitrary fixed MAC address is not supported. If an
+existing application requires a stable address for direct Bluetooth
+connections, it needs a separate firmware implementation and may no longer be
+compatible with the privacy behavior or payload format expected by Find My.
+
+#### How do I flash and debug a device?
+
+Use the firmware instructions for the target board:
+[ESP32](firmware/ESP32/README.md) or
+[nRF5x](firmware/nrf5x/README.md). The nRF5x instructions cover patching the
+binary and flashing it with OpenOCD; the ESP32 instructions cover flashing all
+three required images with esptool.
+
+After flashing, serial output such as `advertising has started` confirms that
+the firmware is running. A BLE scanner can confirm that the device is
+advertising, but it cannot confirm that Apple has received a report. Apple
+devices do not report every advertisement immediately; test in an area with
+other iPhones and import the `PREFIX_devices.json` generated together with
+the keyfile.
+
+#### Why are no reports returned after flashing?
+
+An empty result with HTTP 200 means that Apple did not return a report for the
+requested key and time range. It is not necessarily a firmware failure.
+Confirm that the imported accessory came from the same key-generation run,
+that the device is advertising, and that the request is refreshed after the
+device has been near other Apple devices.
+
+#### Why is the number of fetched reports different from the history?
+
+The fetched count is the number of reports returned by Apple. History stores
+only newly decrypted, valid reports, removes duplicate hashes, rejects
+coordinates outside the valid range, and retains only the configured history
+window. These filters mean that the two numbers are not expected to match.
+
+#### Why is battery information missing?
+
+Battery information is available only when the firmware encodes a supported
+battery-status flag in the report. The app cannot derive a battery level from
+an advertisement that does not contain that status. In particular, firmware
+variants for some nRF5x boards may advertise correctly without reporting
+battery data.
+
 #### Error during registration/ problems with registration
 
 If the Anisette check fails with `HTTP 500`, verify the Anisette endpoint
@@ -152,6 +202,11 @@ Linux and does not require a real Mac or OSX-KVM. It includes the pinned
 proprietary CoreADI library and a persistent state directory. Using
 `mmeAuthToken` as a replacement does not work. The README contains the
 [download and extraction steps](README.md#download-and-extract-coreadi).
+
+An HTTP 401 from Apple's fetch endpoint means that the endpoint's current
+Apple authentication session is not authorized. Check the container logs and
+the persisted authentication files, then repeat registration if the session
+has expired. This is different from a browser-to-container connection error.
 
 During the registration, an error occurs, for example:
 
