@@ -36,8 +36,8 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
   documented in the [FAQ](FAQ.md#how-do-i-install-coreadi)
 - An Apple ID with two-factor authentication enabled
 - Access to either SMS or a trusted Apple device for the first registration
-- If no trusted Apple device is available, [OSX-KVM](https://github.com/kholia/OSX-KVM)
-  is an optional alternative when SMS verification does not work
+- If no Apple device is available, [OSX-KVM](https://github.com/kholia/OSX-KVM)
+  is an alternative for the registration
 
 ### Key generation
 
@@ -79,12 +79,12 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
    in the [FAQ](FAQ.md#how-do-i-install-coreadi). The persistent `mh_data`
    volume stores the configuration, CoreADI state and authentication files.
 
-The container includes the os-findmy-e and FindMy runtime. No Anisette
-container, OSX-KVM or separate checkout is required for the integrated
-CoreADI registration. [OSX-KVM](https://github.com/kholia/OSX-KVM) remains an
-optional alternative if no trusted Apple device is available and SMS
-verification does not work. During a new registration, the endpoint asks for
-the second-factor method.
+The container includes the os-findmy-e and FindMy runtime. No separate
+Anisette container or real Mac is required for the integrated CoreADI
+registration. During a new registration, the endpoint asks for the
+second-factor method. Use a trusted Apple device or SMS. If no Apple device
+is available, [OSX-KVM](https://github.com/kholia/OSX-KVM) is an alternative
+for the registration.
 Press Enter for `trusteddevice` (the default), or enter `sms` to try an SMS
 code. SMS delivery often does not work reliably, but can still be tried
 first if preferred. Existing legacy `auth.json` files additionally require
