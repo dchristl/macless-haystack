@@ -146,6 +146,15 @@ Confirm that the imported accessory came from the same key-generation run,
 that the device is advertising, and that the request is refreshed after the
 device has been near other Apple devices.
 
+#### Why does the map still show no points after fetching reports?
+
+The map displays only active accessories with at least one successfully
+decrypted and valid location. Reports with invalid coordinates, reports that
+are still encrypted, and inactive accessories are not rendered as markers.
+The fetched count also includes reports that may later be filtered or
+deduplicated. Select the accessory in the list to center the map on its last
+known location.
+
 #### Why is the number of fetched reports different from the history?
 
 The fetched count is the number of reports returned by Apple. History stores
