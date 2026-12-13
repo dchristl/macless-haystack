@@ -9,9 +9,8 @@ import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'package:universal_html/html.dart' as html;
-
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:macless_haystack/item_management/web_download.dart';
 
 class ItemExportMenu extends StatelessWidget {
   /// The accessory to export from
@@ -137,15 +136,7 @@ class ItemExportMenu extends StatelessWidget {
     String encodedAccessories = encoder.convert(exportAccessories);
 
     if (kIsWeb) {
-      final blob =
-          html.Blob([encodedAccessories], 'application/json', 'native');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-
-      html.AnchorElement(href: url)
-        ..setAttribute('download', filename)
-        ..click();
-
-      html.Url.revokeObjectUrl(url);
+      downloadText(encodedAccessories, filename, 'application/json');
     } else {
       // Create temporary directory to store export file
       Directory tempDir = await getTemporaryDirectory();

@@ -38,7 +38,7 @@ dependencies:
 
   # Networking
   http: ^1.7.0
-  universal_html: ^2.3.0
+  web: ^1.1.1
 
   # Cryptography
   # latest version of pointy castle for crypto functions
