@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart' as geocode;
 import 'package:latlong2/latlong.dart';
@@ -105,7 +105,9 @@ class LocationModel extends ChangeNotifier {
   ///
   /// Only works on mobile platforms with their local APIs.
   Future<geocode.Placemark?> getAddress(LatLng? location) async {
-    if (location == null) {
+    // geocoding has no web implementation. Avoid constructing its platform
+    // wrapper in WASM, where it fails before an exception can be handled.
+    if (location == null || kIsWeb) {
       return null;
     }
     double lat = location.latitude;

@@ -16,38 +16,184 @@ class PreferencesPage extends StatefulWidget {
 }
 
 class _PreferencesPageState extends State<PreferencesPage> {
+  late final TextEditingController _urlController;
+  late final TextEditingController _userController;
+  late final TextEditingController _passwordController;
+  late int _numberOfDays;
+
+  @override
+  void initState() {
+    super.initState();
+    _urlController = TextEditingController(
+      text: Settings.getValue<String>(
+        endpointUrl,
+        defaultValue: 'http://localhost:6176',
+      ),
+    );
+    _userController = TextEditingController(
+      text: Settings.getValue<String>(endpointUser, defaultValue: ''),
+    );
+    _passwordController = TextEditingController(
+      text: Settings.getValue<String>(endpointPass, defaultValue: ''),
+    );
+    final storedDays =
+        Settings.getValue<int>(numberOfDaysToFetch, defaultValue: 7) ?? 7;
+    _numberOfDays = storedDays >= 0 && storedDays <= 7 ? storedDays : 7;
+  }
+
+  @override
+  void dispose() {
+    _urlController.dispose();
+    _userController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
       ),
-      body: Center(
-        child: Column(
-          children: <Widget>[
-            getLocationTile(),
-            getFetchOnStartupTile(),
-            getUrlTile(),
-            getUserTile(),
-            getPassTile(),
-            getNumberofDaysTile(),
-            ListTile(
-              title: getAbout(),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        children: <Widget>[
+          getLocationTile(),
+          getFetchOnStartupTile(),
+          _textSettingTile(
+            controller: _urlController,
+            label: 'Url to macless haystack endpoint',
+            obscureText: false,
+            onChanged: (value) => Settings.setValue(endpointUrl, value),
+          ),
+          _textSettingTile(
+            controller: _userController,
+            label: 'Username for endpoint',
+            obscureText: false,
+            onChanged: (value) => Settings.setValue(endpointUser, value),
+          ),
+          _textSettingTile(
+            controller: _passwordController,
+            label: 'Password for endpoint',
+            obscureText: true,
+            onChanged: (value) => Settings.setValue(endpointPass, value),
+          ),
+          ListTile(
+            title: const Text('Number of days to fetch location'),
+            trailing: DropdownButton<int>(
+              value: _numberOfDays,
+              items: List.generate(
+                8,
+                (index) => DropdownMenuItem<int>(
+                  value: index,
+                  child: Text(index == 0 ? 'latest location only' : '$index'),
+                ),
+              ),
+              onChanged: (value) {
+                if (value == null) {
+                  return;
+                }
+                setState(() => _numberOfDays = value);
+                Settings.setValue(numberOfDaysToFetch, value);
+              },
             ),
-          ],
-        ),
+          ),
+          ListTile(
+            title: getAbout(),
+          ),
+        ],
       ),
     );
   }
 
-  SwitchSettingsTile getLocationTile() {
-    return SwitchSettingsTile(
-      settingKey: locationAccessWantedKey,
-      title: 'Show this devices location',
-      onChange: (showLocation) {
+  Widget _textSettingTile({
+    required TextEditingController controller,
+    required String label,
+    required bool obscureText,
+    required ValueChanged<String> onChanged,
+  }) {
+    return ListTile(
+      title: Text(label),
+      subtitle: Text(
+        obscureText && controller.text.isNotEmpty
+            ? '********'
+            : controller.text,
+      ),
+      onTap: () async {
+        final value = await showDialog<String>(
+          context: context,
+          builder: (context) {
+            final dialogController =
+                TextEditingController(text: controller.text);
+            return AlertDialog(
+              title: Text(label),
+              content: TextField(
+                controller: dialogController,
+                obscureText: obscureText,
+                autofocus: true,
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      Navigator.pop(context, dialogController.text),
+                  child: const Text('Save'),
+                ),
+              ],
+            );
+          },
+        );
+        if (value != null) {
+          controller.text = value;
+          onChanged(value);
+          setState(() {});
+        }
+      },
+    );
+  }
+
+  TextButton getAbout() {
+    return TextButton(
+      style: ButtonStyle(
+        padding:
+            WidgetStateProperty.all<EdgeInsets>(const EdgeInsets.all(10)),
+        foregroundColor: WidgetStateProperty.resolveWith<Color?>(
+          (Set<WidgetState> states) => Colors.white,
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith<Color?>(
+          (Set<WidgetState> states) => Colors.indigo,
+        ),
+      ),
+      child: const Text('About'),
+      onPressed: () => showAboutDialog(
+        context: context,
+        applicationVersion: appBuildInfo,
+      ),
+    );
+  }
+
+  Widget getLocationTile() {
+    return SwitchListTile(
+      value: Settings.getValue<bool>(
+            locationAccessWantedKey,
+            defaultValue: false,
+          ) ??
+          false,
+      title: const Text('Show this devices location'),
+      onChanged: (showLocation) async {
+        await Settings.setValue(locationAccessWantedKey, showLocation);
+        if (!mounted) {
+          return;
+        }
         var userPreferences =
             Provider.of<UserPreferences>(context, listen: false);
-        userPreferences.setLocationPreference(showLocation);
+        await userPreferences.setLocationPreference(showLocation);
+        if (!mounted) {
+          return;
+        }
 
         var locationModel = Provider.of<LocationModel>(context, listen: false);
         if (showLocation) {
@@ -55,87 +201,23 @@ class _PreferencesPageState extends State<PreferencesPage> {
         } else {
           locationModel.cancelLocationUpdates();
         }
+        setState(() {});
       },
     );
   }
 
-  DropDownSettingsTile<int> getNumberofDaysTile() {
-    return const DropDownSettingsTile<int>(
-      title: 'Number of days to fetch location',
-      settingKey: numberOfDaysToFetch,
-      values: <int, String>{
-        0: "latest location only",
-        1: "1",
-        2: "2",
-        3: "3",
-        4: "4",
-        5: "5",
-        6: "6",
-        7: "7",
+  Widget getFetchOnStartupTile() {
+    return SwitchListTile(
+      value: Settings.getValue<bool>(
+            fetchLocationOnStartupKey,
+            defaultValue: true,
+          ) ??
+          true,
+      title: const Text('Fetch locations on startup'),
+      onChanged: (value) async {
+        await Settings.setValue(fetchLocationOnStartupKey, value);
+        setState(() {});
       },
-      selected: 7,
-    );
-  }
-
-  TextInputSettingsTile getUrlTile() {
-    return TextInputSettingsTile(
-      initialValue: 'http://localhost:6176',
-      settingKey: endpointUrl,
-      title: 'Url to macless haystack endpoint',
-      validator: (String? url) {
-        if (url != null &&
-            url.startsWith(RegExp('http[s]?://', caseSensitive: false))) {
-          return null;
-        }
-        return "Invalid Url";
-      },
-    );
-  }
-
-  TextInputSettingsTile getUserTile() {
-    return const TextInputSettingsTile(
-      initialValue: '',
-      settingKey: endpointUser,
-      title: 'Username for endpoint',
-    );
-  }
-
-  TextInputSettingsTile getPassTile() {
-    return const TextInputSettingsTile(
-      obscureText: true,
-      initialValue: '',
-      settingKey: endpointPass,
-      title: 'Password for endpoint',
-    );
-  }
-
-  TextButton getAbout() {
-    return TextButton(
-        style: ButtonStyle(
-            padding:
-                WidgetStateProperty.all<EdgeInsets>(const EdgeInsets.all(10)),
-            foregroundColor: WidgetStateProperty.resolveWith<Color?>(
-              (Set<WidgetState> states) {
-                return Colors.white;
-              },
-            ),
-            backgroundColor: WidgetStateProperty.resolveWith<Color?>(
-              (Set<WidgetState> states) {
-                return Colors.indigo;
-              },
-            )),
-        child: const Text('About'),
-        onPressed: () => showAboutDialog(
-              context: context,
-              applicationVersion: appBuildInfo,
-            ));
-  }
-
-  SwitchSettingsTile getFetchOnStartupTile() {
-    return SwitchSettingsTile(
-      settingKey: fetchLocationOnStartupKey,
-      defaultValue: true,
-      title: 'Fetch locations on startup',
     );
   }
 }

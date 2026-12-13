@@ -8,9 +8,10 @@ import 'package:macless_haystack/splashscreen.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-void main() {
-  Settings.init();
-  initializeDateFormatting();
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Settings.init();
+  await initializeDateFormatting();
   runApp(const MyApp());
 }
 
