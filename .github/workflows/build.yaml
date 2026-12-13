@@ -69,6 +69,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           file: ./endpoint/Dockerfile_dev
+          build-args: SOURCE_VERSION=${{ github.sha }}
           tags: christld/macless-haystack:latest-dev,christld/macless-haystack:v${{ needs.prepare.outputs.version }}-${{ github.sha }}
           cache-from: type=gha,scope=macless-haystack-dev
           cache-to: type=gha,mode=max,scope=macless-haystack-dev
@@ -79,6 +80,7 @@ jobs:
           context: "{{defaultContext}}:endpoint"
           platforms: linux/amd64,linux/arm64
           push: true
+          build-args: SOURCE_VERSION=${{ github.sha }}
           tags: christld/macless-haystack:latest,christld/macless-haystack:v${{ needs.prepare.outputs.version }}
           cache-from: type=gha,scope=macless-haystack-main
           cache-to: type=gha,mode=max,scope=macless-haystack-main

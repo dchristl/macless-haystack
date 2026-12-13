@@ -13,7 +13,8 @@ RUN git init
 RUN git remote add origin https://github.com/dchristl/macless-haystack.git
 RUN git config core.sparseCheckout true
 RUN echo "endpoint" >> .git/info/sparse-checkout
-RUN git pull origin main
+ARG SOURCE_VERSION
+RUN echo "Building source revision ${SOURCE_VERSION}" && git pull origin main
 RUN git checkout main
 # Configure python
 RUN pip install --upgrade pip
