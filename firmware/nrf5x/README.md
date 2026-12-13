@@ -17,6 +17,15 @@ This firmware consumes more power when more than 1 key is used. The controller w
 - Copy your previously generated PREFIX_keyfile in the same folder 
 - Patch the firmware with your keyfile (Change the path if necessary!)
 
+The firmware uses the raw 28-byte advertisement key. Do not patch it with the
+base64-encoded key or with the hashed advertisement key. If you edit
+`main.c` instead of patching a binary, the equivalent representation is a
+28-byte C array containing the raw key bytes, for example
+`{0xce, 0x3f, 0x60, ...}`.
+`PREFIX_keyfile` is the binary file produced by `generate_keys.py`; it starts
+with the number of keys followed by the raw 28-byte keys. The `skip=1` in the
+commands below omits that count byte when patching the firmware.
+
 Note that, in the commands below, you only have to change the `PREFIX_keyfile` part, the `OFFLINEFINDINGPUBLICKEYHERE` should stay as it is, as that's a marker for the binary.
 
 ```bash
