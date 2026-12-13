@@ -1,8 +1,25 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 curr_dir="$(cd "$(dirname "$0")" && pwd)"
-cd "$curr_dir" || exit
-cd ..
-date > /tmp/last_update.log
-git pull origin "$(git branch --show-current)" >> /tmp/last_update.log
-git merge origin/"$(git branch --show-current)" --strategy-option=theirs >> /tmp/last_update.log
+repo_dir="$(cd "$curr_dir/.." && pwd)"
+log_file=/tmp/last_update.log
+
+exec >>"$log_file" 2>&1
+
+echo "=== Repository update started: $(date --iso-8601=seconds) ==="
+cd "$repo_dir"
+
+branch="$(git branch --show-current)"
+if [[ -z "$branch" ]]; then
+    echo "Unable to determine the current Git branch." >&2
+    exit 1
+fi
+
+echo "Fetching origin/$branch..."
+git fetch --prune origin "$branch"
+
+echo "Applying origin/$branch with fast-forward only..."
+git merge --ff-only "origin/$branch"
+
+echo "=== Repository update completed: $(date --iso-8601=seconds) ==="
