@@ -45,6 +45,10 @@ class _PreferencesPageState extends State<PreferencesPage> {
       settingKey: locationAccessWantedKey,
       title: 'Show this devices location',
       onChange: (showLocation) {
+        var userPreferences =
+            Provider.of<UserPreferences>(context, listen: false);
+        userPreferences.setLocationPreference(showLocation);
+
         var locationModel = Provider.of<LocationModel>(context, listen: false);
         if (showLocation) {
           locationModel.requestLocationUpdates();
