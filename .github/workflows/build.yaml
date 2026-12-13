@@ -143,6 +143,13 @@ jobs:
             --dart-define=APP_VERSION=${{ env.VERSION }} \
             --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
             --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
+      - name: WebAssembly Build
+        working-directory: ./macless_haystack
+        run: |
+          flutter build web --wasm --release --no-pub \
+            --dart-define=APP_VERSION=${{ env.VERSION }} \
+            --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
+            --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
       - name: Copy files to web application
         run: |
           mkdir -p ./macless_haystack/build/webapplication
