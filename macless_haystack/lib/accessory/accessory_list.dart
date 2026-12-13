@@ -42,7 +42,12 @@ class _AccessoryListState extends State<AccessoryList> {
   Widget build(BuildContext context) {
     return Consumer2<AccessoryRegistry, LocationModel>(
       builder: (context, accessoryRegistry, locationModel, child) {
-        var accessories = accessoryRegistry.accessories;
+        var accessories = [
+          ...accessoryRegistry.accessories
+              .where((accessory) => accessory.isActive),
+          ...accessoryRegistry.accessories
+              .where((accessory) => !accessory.isActive),
+        ];
 
         // Show placeholder while accessories are loading
         if (accessoryRegistry.loading) {
