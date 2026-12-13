@@ -150,7 +150,7 @@ jobs:
       - name: GH-Page Build
         working-directory: ./macless_haystack
         run: |
-          flutter build web --profile --no-pub --base-href "/macless-haystack/" \
+          flutter build web --wasm --release --no-pub --base-href "/macless-haystack/" \
             --dart-define=APP_VERSION=${{ needs.prepare.outputs.version }} \
             --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
             --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
@@ -159,13 +159,6 @@ jobs:
         uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           folder: ./macless_haystack/build/web
-      - name: Web Build
-        working-directory: ./macless_haystack
-        run: |
-          flutter build web --release --no-pub \
-            --dart-define=APP_VERSION=${{ needs.prepare.outputs.version }} \
-            --dart-define=APP_GIT_COMMIT=${{ github.sha }} \
-            --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
       - name: WebAssembly Build
         working-directory: ./macless_haystack
         run: |
