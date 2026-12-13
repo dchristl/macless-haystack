@@ -204,9 +204,11 @@ jobs:
       - name: Build ESP32 firmware
         run: |
           pio pkg list --project-dir firmware/ESP32/
-          pio run -d firmware/ESP32/
+          pio run -d firmware/ESP32/ -e esp32dev -e esp32-s3-devkitc-1
           cd firmware/ESP32/.pio/build/esp32dev/
           zip -r esp32-firmware.zip firmware.bin partitions.bin bootloader.bin
+          cd ../esp32-s3-devkitc-1/
+          zip -r esp32-s3-firmware.zip firmware.bin partitions.bin bootloader.bin
       - name: Upload ESP32 firmware
         uses: actions/upload-artifact@v6
         with:
@@ -215,6 +217,14 @@ jobs:
             firmware/ESP32/.pio/build/esp32dev/firmware.bin
             firmware/ESP32/.pio/build/esp32dev/partitions.bin
             firmware/ESP32/.pio/build/esp32dev/bootloader.bin
+      - name: Upload ESP32-S3 firmware
+        uses: actions/upload-artifact@v6
+        with:
+          name: esp32-s3-firmware
+          path: |
+            firmware/ESP32/.pio/build/esp32-s3-devkitc-1/firmware.bin
+            firmware/ESP32/.pio/build/esp32-s3-devkitc-1/partitions.bin
+            firmware/ESP32/.pio/build/esp32-s3-devkitc-1/bootloader.bin
       - name: Delete old drafts
         uses: hugo19941994/delete-draft-releases@v1.0.0
         env:
@@ -237,5 +247,6 @@ jobs:
           files: |
             generate_keys.py
             firmware/ESP32/.pio/build/esp32dev/esp32-firmware.zip
+            firmware/ESP32/.pio/build/esp32-s3-devkitc-1/esp32-s3-firmware.zip
             firmware/nrf5x/compiled/*.bin
             ./macless_haystack/build/app/outputs/flutter-apk/android-application.apk
