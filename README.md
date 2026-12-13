@@ -128,9 +128,11 @@ docker start -ai macless-haystack
 
 ## Frontend setup
 
-You can use the frontend provided by GitHub or the Android application. The
-web build can also be downloaded, but self-hosting requires configuring the
-Flutter base path and is not supported by the project.
+You can use the frontend provided by GitHub or the Android application. A web
+build is published as a release artifact for testing or custom deployments.
+Self-hosting is not a supported deployment path; if you serve the web build
+below a sub-path, configure Flutter's base path as described in the
+[FAQ](FAQ.md#how-can-i-host-my-own-web-frontend).
 
 - **Web:** Open the [GitHub Pages frontend](https://dchristl.github.io/macless-haystack/).
 - **Android:** Install the APK from the latest release and import `PREFIX_devices.json`.

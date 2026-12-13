@@ -201,7 +201,7 @@ Linux and does not require a real Mac or OSX-KVM. It includes the pinned
 [FindMy](https://github.com/biemster/FindMy) library. It still requires the
 proprietary CoreADI library and a persistent state directory. Using
 `mmeAuthToken` as a replacement does not work. The README contains the
-[download and extraction steps](README.md#download-and-extract-coreadi).
+[download and extraction steps](FAQ.md#how-do-i-install-coreadi).
 
 An HTTP 401 from Apple's fetch endpoint means that the endpoint's current
 Apple authentication session is not authorized. Check the container logs and
