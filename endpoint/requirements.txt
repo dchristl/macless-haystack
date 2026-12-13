@@ -1,4 +1,5 @@
-requests
-cryptography
-unicorn>=2.1.4
+# Pin direct runtime dependencies to reduce dependency drift in Docker builds.
+requests==2.34.2
+cryptography==51.0.1
+unicorn==2.1.4
 -e ./endpoint/external/FindMy
