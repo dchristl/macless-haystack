@@ -20,7 +20,7 @@ jobs:
             sudo rm -rf "$AGENT_TOOLSDIRECTORY"
             df -h  # Zeigt freien Speicher
       - name: Prepare and checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
       - name: Set environment variables
         run: echo "VERSION=$(cat version)" >> $GITHUB_ENV
       - name: Fail if Git-Tag already exist on main
@@ -35,7 +35,7 @@ jobs:
             echo "Tag ${TAG} does not exist"
           fi    
       - name: Remove old artifacts
-        uses: c-hive/gha-remove-artifacts@v1
+        uses: c-hive/gha-remove-artifacts@v1.8.0
         with:
           age: '90 seconds'
           skip-recent: 3
@@ -43,18 +43,18 @@ jobs:
         run: |
           git submodule update --init --recursive
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4.4.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4.4.1
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Build and push docker development image
         if: github.ref == 'refs/heads/dev'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         with:
           context: ./endpoint
           platforms: linux/amd64,linux/arm64
@@ -65,7 +65,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=macless-haystack-dev
       - name: Build and push docker main image
         if: github.ref == 'refs/heads/main'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         with:
           context: "{{defaultContext}}:endpoint"
           platforms: linux/amd64,linux/arm64
@@ -74,17 +74,17 @@ jobs:
           cache-from: type=gha,scope=macless-haystack-main
           cache-to: type=gha,mode=max,scope=macless-haystack-main
       - name: Install ARM Toolchain
-        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        uses: carlosperate/arm-none-eabi-gcc-action@v1.14.1
         with:
           release: '10-2020-q4'
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: 'zulu'
           java-version: '17'
           cache: 'gradle'
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4.0.4
         with:
           packages: platform-tools
       - name: Install Android SDK components
@@ -99,7 +99,7 @@ jobs:
           else
             echo "Required Android SDK components are already installed."
           fi
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2.23.0
         with:
           flutter-version: '3.38.5'
           cache: true
@@ -119,7 +119,7 @@ jobs:
             --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
           mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/android-application.apk
       - name: Upload Android Artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: android-application
           path: ./macless_haystack/build/app/outputs/flutter-apk/android-application.apk
@@ -132,7 +132,7 @@ jobs:
             --dart-define=APP_GIT_BRANCH=${{ github.ref_name }}
       - name: Deploy to Github Pages
         if: github.ref == 'refs/heads/dev'
-        uses: JamesIves/github-pages-deploy-action@v4
+        uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           folder: ./macless_haystack/build/web
 
@@ -150,14 +150,14 @@ jobs:
           cd ./macless_haystack/build/webapplication
           zip -r webapplication.zip .
       - name: Upload Web Artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: webapplication
           path: ./macless_haystack/build/webapplication
 
 
       - name: Cache Nordic DEB
-        uses: actions/cache@v5
+        uses: actions/cache@v6.1.0
         id: nrf-cache
         with:
           path: /tmp/nrf-cache
@@ -180,18 +180,18 @@ jobs:
           make clean
           NRF_MODEL=nrf51 make build
       - name: Upload NRF5x firmware
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: nrf5x-firmware
           path: |
             firmware/nrf5x/compiled/*.bin
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
           cache: 'pip'
       - name: Cache PlatformIO
-        uses: actions/cache@v5
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.platformio
           key: platformio-${{ runner.os }}-${{ hashFiles('firmware/ESP32/platformio.ini') }}
@@ -210,7 +210,7 @@ jobs:
           cd ../esp32-s3-devkitc-1/
           zip -r esp32-s3-firmware.zip firmware.bin partitions.bin bootloader.bin
       - name: Upload ESP32 firmware
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: esp32-firmware
           path: |
@@ -218,7 +218,7 @@ jobs:
             firmware/ESP32/.pio/build/esp32dev/partitions.bin
             firmware/ESP32/.pio/build/esp32dev/bootloader.bin
       - name: Upload ESP32-S3 firmware
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: esp32-s3-firmware
           path: |
@@ -226,18 +226,18 @@ jobs:
             firmware/ESP32/.pio/build/esp32-s3-devkitc-1/partitions.bin
             firmware/ESP32/.pio/build/esp32-s3-devkitc-1/bootloader.bin
       - name: Delete old drafts
-        uses: hugo19941994/delete-draft-releases@v1.0.0
+        uses: hugo19941994/delete-draft-releases@v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Delete existing tag if exist
-        uses: ClementTsang/delete-tag-and-release@v0.3.1
+        uses: ClementTsang/delete-tag-and-release@v0.4.0
         continue-on-error: true
         with:
           tag_name: v${{ env.VERSION }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Create Release
-        uses: "marvinpinto/action-automatic-releases@latest"
+        uses: "marvinpinto/action-automatic-releases@v1.2.1"
         with:
           repo_token: "${{ secrets.GITHUB_TOKEN }}"
           automatic_release_tag: v${{ env.VERSION }}

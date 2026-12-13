@@ -40,7 +40,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
     );
   }
 
-  getLocationTile() {
+  SwitchSettingsTile getLocationTile() {
     return SwitchSettingsTile(
       settingKey: locationAccessWantedKey,
       title: 'Show this devices location',
@@ -59,7 +59,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
     );
   }
 
-  getNumberofDaysTile() {
+  DropDownSettingsTile<int> getNumberofDaysTile() {
     return const DropDownSettingsTile<int>(
       title: 'Number of days to fetch location',
       settingKey: numberOfDaysToFetch,
@@ -77,7 +77,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
     );
   }
 
-  getUrlTile() {
+  TextInputSettingsTile getUrlTile() {
     return TextInputSettingsTile(
       initialValue: 'http://localhost:6176',
       settingKey: endpointUrl,
@@ -92,7 +92,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
     );
   }
 
-  getUserTile() {
+  TextInputSettingsTile getUserTile() {
     return const TextInputSettingsTile(
       initialValue: '',
       settingKey: endpointUser,
@@ -100,7 +100,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
     );
   }
 
-  getPassTile() {
+  TextInputSettingsTile getPassTile() {
     return const TextInputSettingsTile(
       obscureText: true,
       initialValue: '',
@@ -109,7 +109,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
     );
   }
 
-  getAbout() {
+  TextButton getAbout() {
     return TextButton(
         style: ButtonStyle(
             padding:
@@ -131,7 +131,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
             ));
   }
 
-  getFetchOnStartupTile() {
+  SwitchSettingsTile getFetchOnStartupTile() {
     return SwitchSettingsTile(
       settingKey: fetchLocationOnStartupKey,
       defaultValue: true,
