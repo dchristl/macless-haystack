@@ -27,7 +27,7 @@ void main() {
     expect(restored.hashedPublicKey, original.hashedPublicKey);
     expect(restored.datePublished, original.datePublished);
     expect(restored.lastLocation, isNull);
-    expect(restored.color.value, Colors.blue.value);
+    expect(restored.color.toARGB32(), Colors.blue.toARGB32());
     expect(restored.rawIcon, 'tag');
     expect(restored.isActive, isFalse);
     expect(restored.additionalKeys, ['second-key']);
