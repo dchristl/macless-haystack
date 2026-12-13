@@ -3,6 +3,7 @@ import sys
 import base64
 import hashlib
 import random
+import secrets
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.backends import default_backend
 import argparse
@@ -117,7 +118,7 @@ print(f'Output will be written to {OUTPUT_FOLDER}')
 additionalKeys = []
 i = 0
 while i < args.nkeys:
-    priv = random.getrandbits(224)
+    priv = secrets.randbits(224)
     adv = ec.derive_private_key(priv, ec.SECP224R1(
     ), default_backend()).public_key().public_numbers().x
     if isV3:
