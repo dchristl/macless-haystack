@@ -102,14 +102,13 @@ most commonly used settings are:
 
 - `anisette_url`: only used for existing legacy `auth.json` files
 - The second-factor method is selected interactively during new CoreADI
-  registrations: `sms` is the default, and `trusteddevice` uses a trusted
-  device
+  registrations: `trusteddevice` is the default, and `sms` can be selected
+  explicitly. SMS delivery often does not work reliably, but can still be
+  tried.
 - `port`: endpoint port, normally `6176`
 - `binding_address`: listening address, normally `0.0.0.0`
 - `endpoint_user` and `endpoint_pass`: optional HTTP Basic Authentication
 - `cert` and `priv_key`: optional TLS certificate and private-key filenames
-
-Do not commit Apple credentials, authentication tokens or private keys.
 
 #### Can I use a fixed Bluetooth MAC address?
 
@@ -122,6 +121,13 @@ Generating a key for an arbitrary fixed MAC address is not supported. If an
 existing application requires a stable address for direct Bluetooth
 connections, it needs a separate firmware implementation and may no longer be
 compatible with the privacy behavior or payload format expected by Find My.
+
+#### Are original Apple AirTags supported?
+
+No. Their private advertisement keys cannot be exported for import into this
+project. Compatible OpenHaystack devices can be used when their advertisement
+key can be generated or exported, but firmware support still depends on the
+target chip.
 
 #### How do I flash and debug a device?
 
@@ -179,96 +185,6 @@ an advertisement that does not contain that status. In particular, firmware
 variants for some nRF5x boards may advertise correctly without reporting
 battery data.
 
-#### Error during registration/ problems with registration
-
-If the Anisette check fails with `HTTP 500`, verify the Anisette endpoint
-before troubleshooting the Apple account:
-
-```bash
-curl -fsS http://127.0.0.1:6969/
-```
-
-It must return JSON and HTTP 200. Recreate older Android-backed Anisette
-containers with the recommended Windows-backed server:
-
-```bash
-docker stop anisette
-docker rename anisette anisette-v3-old
-docker run -d --restart unless-stopped --name anisette \
-  -p 6969:6969 \
-  --mount source=anisette-rs-data,target=/data \
-  --network mh-network \
-  ghcr.io/fdkevin0/anisette-server-rs:latest \
-  --backend windows
-```
-
-The old container and its volume are not needed after the new server returns
-HTTP 200 and can be removed once the setup has been verified.
-
-`auth_adi.json` is written only after the Apple login and device registration
-complete successfully. If Apple rejects the CoreADI registration, no
-`auth_adi.json` is created.
-
-Apple may also accept the login but return only an `mmeAuthToken` instead of
-the `searchPartyToken` required by Find My. In that case the credentials and
-2FA succeeded, but the current Anisette identity cannot obtain a Find My
-token. The integrated CoreADI path runs Apple's macOS CoreADI under Unicorn on
-Linux and does not require a real Mac or OSX-KVM. It includes the pinned
-[os-findmy-e](https://github.com/sacca97/os-findmy-e) component under
-`endpoint/external/os-findmy-e`, as well as the pinned
-[FindMy](https://github.com/biemster/FindMy) library. It still requires the
-proprietary CoreADI library and a persistent state directory. Using
-`mmeAuthToken` as a replacement does not work. The README contains the
-[download and extraction steps](FAQ.md#how-do-i-install-coreadi).
-
-An HTTP 401 from Apple's fetch endpoint means that the endpoint's current
-Apple authentication session is not authorized. Check the container logs and
-the persisted authentication files, then repeat registration if the session
-has expired. This is different from a browser-to-container connection error.
-
-During the registration, an error occurs, for example:
-
-```text
-It seems your account score is not high enough. Log in to https://appleid.apple.com/ and add your credit card (nothing will be charged) or additional data to increase it.
-```
-
-This can happen with new accounts that have not provided any data and/or devices. A solution might be to add a payment
-method (i.e. credit card), register your account with a real Apple device and/or add some more data to the account
-at [Apple](https://appleid.apple.com/).
-
-There are indications that accounts newly registered
-through [Apple Music](https://play.google.com/store/apps/details?id=com.apple.android.music) do not have this issue.
-
-Unfortunately, there is no general solution as Apple changes the mechanism. After the data has been added, the
-registration can be restarted:
-
-```bash
-docker stop macless-haystack
-docker start -ai macless-haystack
-```
-
-If you have problems receiving the trusted-device code, you can log in to
-your [Apple account](https://account.apple.com/account/manage/section/devices) and remove all unnecessary devices (a new
-device is created each time you try to log in). If there are too many devices here, the login will no longer work.
-
-The endpoint asks for the second-factor method during a new CoreADI
-registration. Press Enter to request an SMS (the default), or enter
-`trusteddevice` to use trusted-device 2FA. Apple may not offer SMS for every
-account.
-For `trusteddevice`, access to an Apple device already trusted by the account
-is required to receive or approve the verification code. A Mac or
-[OSX-KVM](https://github.com/kholia/OSX-KVM) is not required by the integrated
-CoreADI path; it runs directly in the Linux container. This device is only
-needed for the initial registration and 2FA verification. After
-`auth_adi.json` has been created successfully, it is normally no longer
-needed for regular endpoint operation, so a trusted device can be temporarily
-borrowed for the initial login. A new registration or an expired session may
-require 2FA again.
-
-As a further alternative to logging in via macless haystack, you can also try logging in via [FindMy](https://github.com/biemster/FindMy). This also generates
-an auth.json that is compatible with macless-haystack. You can then place this in the `mh_data` volume described above and restart
-macless-haystack. If everything has worked, the registration will be skipped.
-
 #### How can I secure the endpoint?
 
 The endpoint can and should be secured, especially if it is exposed to the internet. This authentication can be
@@ -318,6 +234,11 @@ docker run -d --restart unless-stopped --name macless-haystack -p 6176:6176 --vo
 
 A new registration is usually not necessary, as the data is retained.
 
+For users who want to try the latest development changes, the
+`christld/macless-haystack:latest-dev` image can be used. It is intended for
+the adventurous: it follows the `dev` branch and may contain unfinished or
+breaking changes. Keep a backup of the `mh_data` volume before trying it.
+
 #### Restart the registration/change account
 
 If, for example, your activation was successful, and you still don't have access or simply want to switch your account,
@@ -331,23 +252,20 @@ docker start macless-haystack
 
 #### How can I reset everything and start over?
 
-The following removes the Macless Haystack container and its data. It also
-removes the Anisette container and its persistent state. Back up `mh_data` and
-`anisette-rs-data` first if you may need them later:
+The current CoreADI setup stores its configuration, authentication and
+registration state in the `mh_data` volume. Back it up first if you may need
+it later. The following removes the Macless-Haystack container, image and
+data:
 
 ```bash
 docker rm -f macless-haystack
 docker rmi christld/macless-haystack
 docker volume rm mh_data
-docker rm -f anisette
-docker rmi ghcr.io/fdkevin0/anisette-server-rs:latest
-docker volume rm anisette-rs-data
-docker network rm mh-network
 ```
 
-If a container, image, volume or network does not exist, Docker reports an
-error for that individual command. Avoid `docker volume prune` and
-`docker network prune`, because they can remove unrelated resources.
+If a container, image or volume does not exist, Docker reports an error for
+that individual command. Avoid `docker volume prune`, because it can remove
+unrelated resources.
 
 #### How can I access a running container with a shell
 

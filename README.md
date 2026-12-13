@@ -28,13 +28,25 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
 
 ## Prerequisites
 
-- [Docker](https://www.docker.com/) installed for the container-based endpoint setup
-- [Python 3](https://www.python.org/) and [pip](https://pypi.org/project/pip/) installed for key generation
-- The x86_64 `CoreADI` library extracted from iTunes; the required
-  [os-findmy-e](https://github.com/sacca97/os-findmy-e) runtime is included
-  under `endpoint/external/os-findmy-e`
-- Apple-ID with 2FA enabled and a trusted Apple device available for the
-  verification code
+### Endpoint
+
+- [Docker Engine](https://docs.docker.com/engine/install/) for the
+  container-based endpoint
+- The x86_64 `CoreADI` library extracted from iTunes; installation steps are
+  documented in the [FAQ](FAQ.md#how-do-i-install-coreadi)
+- An Apple ID with two-factor authentication enabled
+- Access to either SMS or a trusted Apple device for the first registration
+- If no trusted Apple device is available, [OSX-KVM](https://github.com/kholia/OSX-KVM)
+  is an optional alternative when SMS verification does not work
+
+### Key generation
+
+- [Python 3](https://www.python.org/) and [pip](https://pypi.org/project/pip/)
+- The `cryptography` package:
+
+  ```bash
+  python3 -m pip install cryptography
+  ```
 
 ---
 
@@ -55,11 +67,6 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
    the device (see [ESP32 firmware instructions](firmware/ESP32/README.md) or
    [nRF5x firmware instructions](firmware/nrf5x/README.md)).
 
-> Original Apple AirTags are not supported: their private advertisement keys
-> cannot be exported for import into this project. Compatible OpenHaystack
-> devices can be used when their advertisement key can be generated or
-> exported, but firmware support still depends on the target chip.
-
 ---
 
 </details>
@@ -73,11 +80,15 @@ In this section, you will find a step-by-step guide on how to set up your own Ma
    volume stores the configuration, CoreADI state and authentication files.
 
 The container includes the os-findmy-e and FindMy runtime. No Anisette
-container, OSX-KVM or separate checkout is required for new registrations.
-During a new registration, the endpoint asks for the second-factor method.
-Press Enter for `sms` (the default), or enter `trusteddevice` to use a
-trusted device instead. Existing legacy `auth.json` files additionally
-require the optional Anisette setup described in the
+container, OSX-KVM or separate checkout is required for the integrated
+CoreADI registration. [OSX-KVM](https://github.com/kholia/OSX-KVM) remains an
+optional alternative if no trusted Apple device is available and SMS
+verification does not work. During a new registration, the endpoint asks for
+the second-factor method.
+Press Enter for `trusteddevice` (the default), or enter `sms` to try an SMS
+code. SMS delivery often does not work reliably, but can still be tried
+first if preferred. Existing legacy `auth.json` files additionally require
+the optional Anisette setup described in the
 [FAQ](FAQ.md#how-do-i-use-a-legacy-authjson).
 
 Copy the extracted CoreADI library into the host directory of `mh_data`:
@@ -100,7 +111,8 @@ docker run -it --restart unless-stopped --name macless-haystack \
 
 For a new volume, Docker initializes the default `config.ini` from the image.
 The endpoint then asks for the Apple ID, password, second-factor method
-(`sms` by default or `trusteddevice`) and initial 2FA code.
+(`trusteddevice` by default or `sms`) and initial 2FA code. SMS delivery
+often does not work reliably, but can still be tried.
 After successful registration, `auth_adi.json` is stored in the `mh_data`
 volume.
 
@@ -152,19 +164,25 @@ If you have any problems, issues or questions, please check the [FAQ](FAQ.md) fi
 
 ## Included projects and changes
 
-Included projects are (Credits goes to them for the hard work):
+This project combines and adapts the following projects (thanks to their
+authors and contributors):
 
 - The original [Openhaystack](https://github.com/seemoo-lab/openhaystack)
   - Stripped down to the mobile application (Android) and ESP32 firmware. ESP32 firmware combined with FindYou project and optimizations in power usage.
   - Android application
   - ESP32 firmware
 - [Biemster's FindMy](https://github.com/biemster/FindMy)
-  - Customization in keypair generator to output an array for the ESP32 firmware and a json for import in the Android application.
-  - The standalone python webserver for fetching the FindMy reports
+  - Find My cryptography, report handling and key generation
+  - Key export for ESP32 firmware and JSON import into the Android application
+- [os-findmy-e](https://github.com/sacca97/os-findmy-e)
+  - Linux-compatible CoreADI emulation used for the integrated endpoint
+    registration flow
 - [Positive security's Find you](https://github.com/positive-security/find-you)
   - ESP32 firmware customization for battery optimization
 - [acalatrava's OpenHaystack-Fimware alternative](https://github.com/acalatrava/openhaystack-firmware)
   - NRF5x firmware customization for battery optimization
+- [lab11's nrf5x-base](https://github.com/lab11/nrf5x-base)
+  - NRF5x firmware build system and hardware support base
 
 ## Screenshots
 

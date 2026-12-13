@@ -25,15 +25,15 @@ def _select_second_factor():
     while True:
         try:
             print(
-                "Second factor [trusteddevice/sms] (default: sms): ",
+                "Second factor [trusteddevice/sms] (default: trusteddevice): ",
                 end="",
                 flush=True,
             )
             value = input().strip().lower()
         except EOFError:
-            return "sms"
+            return "trusteddevice"
         if not value:
-            return "sms"
+            return "trusteddevice"
         if value in {"trusteddevice", "sms"}:
             return value
         print("Please enter 'trusteddevice' or 'sms'.")
