@@ -18,5 +18,7 @@ RUN git checkout main
 # Configure python
 RUN pip install --upgrade pip
 RUN pip install --no-cache-dir -r endpoint/requirements.txt
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD cd /app/endpoint && python -c "import mh_config, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + str(mh_config.getPort()) + '/health', timeout=5)"
 # Update server files on startup
 CMD ["sh", "-c", "./endpoint/updateRepo && exec python -u endpoint/mh_endpoint.py"]
