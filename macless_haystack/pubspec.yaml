@@ -37,7 +37,7 @@ dependencies:
   universal_io: ^2.3.1
 
   # Networking
-  http: ^1.6.0
+  http: ^1.7.0
   universal_html: ^2.3.0
 
   # Cryptography
@@ -45,42 +45,42 @@ dependencies:
   pointycastle: ^4.0.0
 
   # State Management
-  provider: ^6.1.5+1
+  provider: ^6.1.6
 
   # Location
-  flutter_map: ^8.2.2
+  flutter_map: ^8.3.2
   location: ^10.0.2
   geocoding: ^5.0.1
 
   # Storage
-  shared_preferences: ^2.5.4
+  shared_preferences: ^2.5.5
   flutter_secure_storage: ^11.2.0
-  file_picker: ^13.5.0
+  file_picker: 13.5.0
 
   # Sharing
   share_plus: ^13.3.1
   url_launcher: ^6.3.2
-  path_provider: ^2.1.5
+  path_provider: ^2.1.6
   maps_launcher: ^3.0.0+1
 
 
-  flutter_settings_screens: ^0.3.4
+  flutter_settings_screens: ^0.3.5
   latlong2: ^0.10.1
-  intl: ^0.20.2
-  logger: ^2.6.2
+  intl: ^0.20.3
+  logger: ^2.8.0
 
 
 dev_dependencies:
 
-  dependency_validator: ^5.0.4
+  dependency_validator: ^5.1.1
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0 # Do not update
-  test: ^1.30.0
-  mockito: ^5.6.3
+  test: ^1.31.1
+  mockito: ^5.6.4
 
 # Configuration for flutter_launcher_icons
 flutter_icons:
