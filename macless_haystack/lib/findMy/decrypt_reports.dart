@@ -72,8 +72,8 @@ class DecryptReports {
   /// the resulting [FindMyLocationReport].
   static FindMyLocationReport _decodePayload(
       Uint8List payload, FindMyReport report) {
-    final latitude = payload.buffer.asByteData(0, 4).getUint32(0, Endian.big);
-    final longitude = payload.buffer.asByteData(4, 4).getUint32(0, Endian.big);
+    final latitude = payload.buffer.asByteData(0, 4).getInt32(0, Endian.big);
+    final longitude = payload.buffer.asByteData(4, 4).getInt32(0, Endian.big);
     final accuracy = payload.buffer.asByteData(8, 1).getUint8(0);
     final status = payload.buffer.asByteData(9, 1).getUint8(0);
 
@@ -101,13 +101,8 @@ class DecryptReports {
     final latitudeDec = latitude / 10000000.0;
     final longitudeDec = longitude / 10000000.0;
 
-    return FindMyLocationReport(
-        latitudeDec,
-        longitudeDec,
-        accuracy,
-        report.timestamp,
-        report.confidence,
-        batteryStatus);
+    return FindMyLocationReport(latitudeDec, longitudeDec, accuracy,
+        report.timestamp, report.confidence, batteryStatus);
   }
 
   /// Decrypts the given cipher text with the key data using an AES-GCM block cipher.

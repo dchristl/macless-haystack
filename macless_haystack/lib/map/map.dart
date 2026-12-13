@@ -24,6 +24,7 @@ class AccessoryMap extends StatefulWidget {
 
 class _AccessoryMapState extends State<AccessoryMap> {
   late MapController _mapController;
+  bool _hasUserInteracted = false;
   void Function()? cancelLocationUpdates;
   void Function()? cancelAccessoryUpdates;
 
@@ -72,10 +73,13 @@ class _AccessoryMapState extends State<AccessoryMap> {
   }
 
   void fitToContent(List<Accessory> accessories, LatLng? hereLocation,
-      {bool delayed = true}) async {
+      {bool delayed = true, bool force = false}) async {
     if (delayed) {
       // Delay to prevent race conditions
       await Future.delayed(const Duration(milliseconds: 500));
+    }
+    if (_hasUserInteracted && !force) {
+      return;
     }
 
     List<LatLng> points = [];
@@ -113,6 +117,11 @@ class _AccessoryMapState extends State<AccessoryMap> {
             minZoom: 2.0,
             initialZoom: 13.0,
             backgroundColor: Theme.of(context).colorScheme.surface,
+            onPositionChanged: (_, hasGesture) {
+              if (hasGesture) {
+                _hasUserInteracted = true;
+              }
+            },
             interactionOptions: const InteractionOptions(
                 enableMultiFingerGestureRace: true,
                 flags: InteractiveFlag.pinchZoom |
@@ -212,9 +221,8 @@ class _AccessoryMapState extends State<AccessoryMap> {
             child: FloatingActionButton.small(
               heroTag: null,
               tooltip: 'Fit all accessories',
-              onPressed: () => fitToContent(
-                  accessories, locationModel.here,
-                  delayed: false),
+              onPressed: () => fitToContent(accessories, locationModel.here,
+                  delayed: false, force: true),
               child: const Icon(Icons.zoom_out_map),
             ),
           ),
