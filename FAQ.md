@@ -146,6 +146,12 @@ Confirm that the imported accessory came from the same key-generation run,
 that the device is advertising, and that the request is refreshed after the
 device has been near other Apple devices.
 
+The ESP32 firmware advertises for a short period every 60 seconds and rotates
+to the next key after 30 minutes. This gives Apple changing advertisements,
+but it cannot force a nearby iPhone to upload a report. Location and detection
+times therefore update only when Apple receives and returns a report; keeping
+the tag beside one specific iPhone does not guarantee regular updates.
+
 #### Why does the map still show no points after fetching reports?
 
 The map displays only active accessories with at least one successfully
