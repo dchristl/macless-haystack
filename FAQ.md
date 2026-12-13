@@ -150,7 +150,10 @@ The ESP32 firmware advertises for a short period every 60 seconds and rotates
 to the next key after 30 minutes. This gives Apple changing advertisements,
 but it cannot force a nearby iPhone to upload a report. Location and detection
 times therefore update only when Apple receives and returns a report; keeping
-the tag beside one specific iPhone does not guarantee regular updates.
+the tag beside one specific iPhone does not guarantee regular updates. There is
+no firmware setting that can force consistent positioning through that same
+phone; moving the tag through areas with more participating Apple devices is
+the only practical way to improve coverage.
 
 #### Why does the map still show no points after fetching reports?
 
