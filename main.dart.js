@@ -208158,7 +208158,7 @@
     call$0() {
       var t1 = this.$this._framework$_element;
       t1.toString;
-      return A.showAboutDialog("Version: 3.0.0-DEV\nCommit: 09bba5ff2ba2ecf77cec7eda59f0258f24899b06\nBranch: dev", t1);
+      return A.showAboutDialog("Version: 3.0.0-DEV\nCommit: d095a4121b11b7ee6c248e52bf52ecc4ae2eff1f\nBranch: dev", t1);
     },
     $signature: 0
   };
