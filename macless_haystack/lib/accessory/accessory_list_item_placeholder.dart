@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/accessory/accessory_list_item.dart';
 import 'package:macless_haystack/placeholder/avatar_placeholder.dart';
 import 'package:macless_haystack/placeholder/text_placeholder.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart' as geocode;
 import 'package:latlong2/latlong.dart';
@@ -35,12 +35,13 @@ class LocationModel extends ChangeNotifier {
       }
     }
 
-    permissionGranted = await location.requestPermission();
-    if (permissionGranted == PermissionStatus.denied) {
+    permissionGranted = await location.hasPermission();
+    if (permissionGranted == PermissionStatus.denied ||
+        permissionGranted == PermissionStatus.deniedForever) {
       permissionGranted = await location.requestPermission();
-      if (permissionGranted != PermissionStatus.granted) {
-        return false;
-      }
+    }
+    if (permissionGranted != PermissionStatus.granted) {
+      return false;
     }
     return true;
   }

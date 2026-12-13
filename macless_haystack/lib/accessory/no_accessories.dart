@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/item_management/new_item_action.dart';
 
 class NoAccessoriesPlaceholder extends StatelessWidget {

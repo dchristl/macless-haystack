@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DaysSelectionSlider extends StatefulWidget {
   /// The number of days currently selected.

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_dto.dart';
 import 'package:macless_haystack/accessory/accessory_icon_model.dart';

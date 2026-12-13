@@ -123,7 +123,7 @@ jobs:
           fi
       - uses: subosito/flutter-action@v2.23.0
         with:
-          flutter-version: '3.38.5'
+          flutter-version: '3.50.3'
           cache: true
           channel: stable
       - name: Synchronize application version

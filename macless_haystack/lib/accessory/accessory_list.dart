@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:maps_launcher/maps_launcher.dart';
 import 'package:provider/provider.dart';
@@ -75,14 +75,10 @@ class _AccessoryListState extends State<AccessoryList> {
         return SlidableAutoCloseBehavior(
           child: Scrollbar(
             child: ReorderableListView(
-              onReorder: (int oldIndex, int newIndex) {
+              onReorderItem: (int oldIndex, int newIndex) {
                 List<Accessory> copiedList = List.from(accessories);
                 final accessory = copiedList.removeAt(oldIndex);
-                if (copiedList.length < newIndex) {
-                  copiedList.add(accessory);
-                } else {
-                  copiedList.insert(newIndex, accessory);
-                }
+                copiedList.insert(newIndex, accessory);
                 setState(() {
                   widget.saveOrderUpdatesCallback(copiedList);
                 });

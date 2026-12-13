@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/accessory/accessory_icon_selector.dart';
 
 class AccessoryIconInput extends StatelessWidget {

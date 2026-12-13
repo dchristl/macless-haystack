@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/deployment/code_block.dart';
 import 'package:macless_haystack/deployment/deployment_details.dart';
 import 'package:macless_haystack/deployment/hyperlink.dart';

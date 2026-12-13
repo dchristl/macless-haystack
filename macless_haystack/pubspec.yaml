@@ -31,6 +31,7 @@ dependencies:
     sdk: flutter
 
   # UI
+  material_ui: ^1.13.0
   flutter_colorpicker: ^1.1.0
   flutter_slidable: ^4.0.3
   marquee: ^2.3.0
@@ -38,7 +39,7 @@ dependencies:
 
   # Networking
   http: ^1.7.0
-  web: ^1.1.1
+  web: ^1.1.2
 
   # Cryptography
   # latest version of pointy castle for crypto functions
@@ -48,18 +49,18 @@ dependencies:
   provider: ^6.1.6
 
   # Location
-  flutter_map: ^8.3.2
-  location: ^10.0.2
-  geocoding: ^5.0.1
+  flutter_map: ^8.4.0
+  location: ^10.2.0
+  geocoding: ^5.1.0
 
   # Storage
-  shared_preferences: ^2.5.5
+  shared_preferences: ^2.5.6
   flutter_secure_storage: ^11.2.0
   file_picker: 13.5.0
 
   # Sharing
   share_plus: ^13.3.1
-  url_launcher: ^6.3.2
+  url_launcher: ^6.3.3
   path_provider: ^2.1.6
   maps_launcher: ^3.0.0+1
 
