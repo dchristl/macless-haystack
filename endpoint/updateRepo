@@ -22,4 +22,20 @@ git fetch --prune origin "$branch"
 echo "Applying origin/$branch with fast-forward only..."
 git merge --ff-only "origin/$branch"
 
+requirements_file="$repo_dir/endpoint/requirements.txt"
+requirements_hash="$(sha256sum "$requirements_file" | cut -d' ' -f1)"
+requirements_stamp="/tmp/macless-haystack-requirements.sha256"
+installed_requirements_hash=""
+if [[ -f "$requirements_stamp" ]]; then
+    installed_requirements_hash="$(cat "$requirements_stamp")"
+fi
+
+if [[ "$requirements_hash" != "$installed_requirements_hash" ]]; then
+    echo "Installing updated Python dependencies..."
+    python -m pip install --no-cache-dir --requirement "$requirements_file"
+    printf '%s\n' "$requirements_hash" > "$requirements_stamp"
+else
+    echo "Python dependencies are up to date."
+fi
+
 echo "=== Repository update completed: $(date --iso-8601=seconds) ==="
