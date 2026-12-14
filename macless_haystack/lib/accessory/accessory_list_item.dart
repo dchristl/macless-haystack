@@ -1,4 +1,3 @@
-
 import 'package:universal_io/io.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +14,7 @@ class AccessoryListItem extends StatefulWidget {
   final Placemark? herePlace;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
+  final bool showInactiveDivider;
 
   const AccessoryListItem({
     super.key,
@@ -23,6 +23,7 @@ class AccessoryListItem extends StatefulWidget {
     this.onLongPress,
     this.distance,
     this.herePlace,
+    this.showInactiveDivider = false,
   });
 
   @override
@@ -51,7 +52,7 @@ class AccessoryListItemState extends State<AccessoryListItem> {
       builder: (BuildContext context, AsyncSnapshot<Placemark?> snapshot) {
         String locationString = widget.accessory.lastLocation != null
             ? '${widget.accessory.lastLocation!.latitude.toStringAsFixed(4)}, ${widget.accessory.lastLocation!.longitude.toStringAsFixed(4)}'
-            : 'Unknown';
+            : 'No location available';
 
         if (snapshot.hasData && snapshot.data != null) {
           Placemark place = snapshot.data!;
@@ -64,10 +65,10 @@ class AccessoryListItemState extends State<AccessoryListItem> {
         // Format published date in a human readable way
         String? dateString = widget.accessory.datePublished != null &&
                 widget.accessory.datePublished != DateTime(1970)
-            ? '\n${DateFormat.yMMMd(Platform.localeName).format(widget.accessory.datePublished!)} ${DateFormat.jm(Platform.localeName).format(widget.accessory.datePublished!)}'
+            ? ' · ${DateFormat.yMMMd(Platform.localeName).format(widget.accessory.datePublished!)} ${DateFormat.jm(Platform.localeName).format(widget.accessory.datePublished!)}'
             : '';
 
-        return AnimatedContainer(
+        final item = AnimatedContainer(
             duration: const Duration(milliseconds: 300), // Sanfter Übergang
             color: _tileColor,
             child: ListTile(
@@ -102,6 +103,28 @@ class AccessoryListItemState extends State<AccessoryListItem> {
                 ),
               ),
             ));
+
+        if (!widget.showInactiveDivider) {
+          return item;
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Divider(height: 1),
+            ListTile(
+              dense: true,
+              title: Text(
+                'Inactive accessories',
+                style: TextStyle(
+                  color: Theme.of(context).disabledColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            item,
+          ],
+        );
       },
     );
   }

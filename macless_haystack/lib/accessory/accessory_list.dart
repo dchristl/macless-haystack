@@ -91,7 +91,7 @@ class _AccessoryListState extends State<AccessoryList> {
                   const Distance distance = Distance();
                   final double km = distance.as(LengthUnit.Kilometer,
                       locationModel.here!, accessory.lastLocation!);
-                  trailing = Text('$km km');
+                  trailing = Text('${km.toStringAsFixed(1)} km');
                 }
                 // Get human readable location
                 return Slidable(
@@ -167,6 +167,9 @@ class _AccessoryListState extends State<AccessoryList> {
                       accessory: accessory,
                       distance: trailing,
                       herePlace: locationModel.herePlace,
+                      showInactiveDivider: !accessory.isActive &&
+                          accessories.indexOf(accessory) ==
+                              accessories.indexWhere((item) => !item.isActive),
                       onTap: () {
                         if (accessory.isActive) {
                           var lastLocation = accessory.lastLocation;

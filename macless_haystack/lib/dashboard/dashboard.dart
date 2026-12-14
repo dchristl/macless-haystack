@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:logger/logger.dart';
@@ -29,16 +28,20 @@ class Dashboard extends StatefulWidget {
 }
 
 class _DashboardState extends State<Dashboard> {
+  bool _isLoadingLocations = false;
+  DateTime? _lastLocationUpdate;
+  int? _lastLocationCount;
+
   /// A list of the tabs displayed in the bottom tab bar.
   late final List<Map<String, dynamic>> _tabs = [
     {
-      'title': 'My Accessories',
+      'title': 'Locations',
       'body': (ctx) => AccessoryMapListVertical(
             loadLocationUpdates: loadLocationUpdates,
             saveOrderUpdatesCallback: saveAccessories,
           ),
       'icon': Icons.place,
-      'label': 'Map',
+      'label': 'Locations',
       'actionButton': (ctx) => RefreshAction(
             callback: () async {
               await loadLocationUpdates(null);
@@ -46,7 +49,7 @@ class _DashboardState extends State<Dashboard> {
           ),
     },
     {
-      'title': 'My Accessories',
+      'title': 'Accessories',
       'body': (ctx) => const KeyManagement(),
       'icon': Icons.style,
       'label': 'Accessories',
@@ -90,9 +93,21 @@ class _DashboardState extends State<Dashboard> {
     } else {
       accessories = [accessory];
     }
+    if (mounted) {
+      setState(() {
+        _isLoadingLocations = true;
+      });
+    }
     try {
       var count = await accessoryRegistry
           .loadLocationReports(accessories.where((a) => a.isActive));
+      if (mounted) {
+        setState(() {
+          _isLoadingLocations = false;
+          _lastLocationUpdate = DateTime.now();
+          _lastLocationCount = count;
+        });
+      }
       if (mounted && accessories.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -109,14 +124,24 @@ class _DashboardState extends State<Dashboard> {
     } catch (e, stacktrace) {
       logger.e('Error on fetching', error: e, stackTrace: stacktrace);
       if (mounted) {
+        setState(() {
+          _isLoadingLocations = false;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: Theme.of(context).colorScheme.error,
             content: Text(
-              'Could not find location reports. Try again later. Error: ${e.toString()}',
+              'Could not update locations. Check the endpoint and try again.',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onError,
               ),
+            ),
+            action: SnackBarAction(
+              label: 'Retry',
+              textColor: Theme.of(context).colorScheme.onError,
+              onPressed: () {
+                loadLocationUpdates(accessory);
+              },
             ),
           ),
         );
@@ -134,11 +159,40 @@ class _DashboardState extends State<Dashboard> {
     });
   }
 
+  Widget _buildTitle(BuildContext context) {
+    final title = _tabs[_selectedIndex]['title'] as String;
+    if (_selectedIndex != 0) {
+      return Text(title);
+    }
+
+    final String subtitle;
+    if (_isLoadingLocations) {
+      subtitle = 'Updating locations...';
+    } else if (_lastLocationUpdate == null) {
+      subtitle = 'No update yet';
+    } else {
+      final time = TimeOfDay.fromDateTime(_lastLocationUpdate!).format(context);
+      subtitle = '${_lastLocationCount ?? 0} new locations · $time';
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title),
+        Text(
+          subtitle,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          title: const Text('My Accessories'),
+          title: _buildTitle(context),
           actions: <Widget>[
             IconButton(
               onPressed: () {

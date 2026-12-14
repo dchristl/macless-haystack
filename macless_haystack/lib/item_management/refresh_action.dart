@@ -14,14 +14,42 @@ class RefreshAction extends StatefulWidget {
 }
 
 class _RefreshingWidgetState extends State<RefreshAction> {
+  bool _isRefreshing = false;
+
+  Future<void> _refresh() async {
+    if (_isRefreshing) {
+      return;
+    }
+
+    setState(() {
+      _isRefreshing = true;
+    });
+    try {
+      await widget.callback();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isRefreshing = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
-        heroTag: null,
-        onPressed: () {
-          widget.callback.call();
-        },
-        tooltip: 'Refresh',
-        child: const Icon(Icons.refresh));
+      heroTag: null,
+      onPressed: _isRefreshing ? null : _refresh,
+      tooltip: _isRefreshing ? 'Updating locations' : 'Refresh locations',
+      child: _isRefreshing
+          ? const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+              ),
+            )
+          : const Icon(Icons.refresh),
+    );
   }
 }
