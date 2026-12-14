@@ -12,6 +12,7 @@ import 'accessory_battery.dart';
 class AccessoryListItem extends StatefulWidget {
   final Accessory accessory;
   final Widget? distance;
+  final Widget? dragHandle;
   final Placemark? herePlace;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
@@ -24,6 +25,7 @@ class AccessoryListItem extends StatefulWidget {
     required this.onTap,
     this.onLongPress,
     this.distance,
+    this.dragHandle,
     this.herePlace,
     this.showInactiveDivider = false,
     this.isSelected = false,
@@ -97,7 +99,18 @@ class AccessoryListItemState extends State<AccessoryListItem> {
                 scrollDirection: Axis.vertical,
                 child: Text(locationString + dateString),
               ),
-              trailing: widget.distance,
+              trailing: widget.distance == null && widget.dragHandle == null
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.distance != null) widget.distance!,
+                        if (widget.distance != null &&
+                            widget.dragHandle != null)
+                          const SizedBox(width: 16),
+                        if (widget.dragHandle != null) widget.dragHandle!,
+                      ],
+                    ),
               dense: true,
               leading: GestureDetector(
                 onLongPress: widget.onLongPress,

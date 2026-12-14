@@ -100,6 +100,7 @@ class _AccessoryListState extends State<AccessoryList> {
               child: SlidableAutoCloseBehavior(
                 child: Scrollbar(
                   child: ReorderableListView(
+                    buildDefaultDragHandles: false,
                     onReorderItem: (int oldIndex, int newIndex) {
                       List<Accessory> copiedList = List.from(accessories);
                       final accessory = copiedList.removeAt(oldIndex);
@@ -108,7 +109,9 @@ class _AccessoryListState extends State<AccessoryList> {
                         widget.saveOrderUpdatesCallback(copiedList);
                       });
                     },
-                    children: accessories.map((accessory) {
+                    children: accessories.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final accessory = entry.value;
                       // Calculate distance from users devices location
                       Widget? trailing;
                       if (locationModel.here != null &&
@@ -200,6 +203,13 @@ class _AccessoryListState extends State<AccessoryList> {
                             accessory: accessory,
                             isSelected: accessory == widget.selectedAccessory,
                             distance: trailing,
+                            dragHandle: ReorderableDragStartListener(
+                              index: index,
+                              child: const Padding(
+                                padding: EdgeInsets.all(8),
+                                child: Icon(Icons.drag_handle),
+                              ),
+                            ),
                             herePlace: locationModel.herePlace,
                             showInactiveDivider: !accessory.isActive &&
                                 accessories.indexOf(accessory) ==
