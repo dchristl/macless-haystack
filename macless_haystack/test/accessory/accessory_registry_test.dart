@@ -7,7 +7,7 @@ import 'package:macless_haystack/findMy/models.dart';
 import 'package:macless_haystack/location/location_model.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'accessory_registry_test.mocks.dart';
 
@@ -16,7 +16,7 @@ import 'accessory_registry_test.mocks.dart';
 @GenerateMocks([LocationModel, FlutterSecureStorage])
 void main() {
   var locationModel = MockLocationModel();
-  var registry = AccessoryRegistry();
+  var registry = AccessoryRegistry(locationModel: LocationModel());
   Accessory accessory = Accessory(
       id: '',
       name: '',
@@ -258,7 +258,7 @@ void main() {
     expect(locationHistory.elementAt(3).start, DateTime(2024, 1, 2, 8, 0, 0));
     expect(locationHistory.elementAt(3).end, DateTime(2024, 1, 2, 8, 0, 0));
   });
-test('Reports with invalid/anomaly coordinates (out of range) are skipped',
+  test('Reports with invalid/anomaly coordinates (out of range) are skipped',
       () async {
     List<FindMyLocationReport> reports = [];
     // Valid report with boundary coordinates

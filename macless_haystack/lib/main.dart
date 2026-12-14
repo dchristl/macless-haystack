@@ -14,22 +14,26 @@ Future<void> main() async {
   await Settings.init();
   await initializeDateFormatting();
   final userPreferences = await UserPreferences.create();
-  final accessoryRegistry = AccessoryRegistry();
+  final locationModel = LocationModel();
+  final accessoryRegistry = AccessoryRegistry(locationModel: locationModel);
   await accessoryRegistry.loadAccessories();
   runApp(MyApp(
     userPreferences: userPreferences,
     accessoryRegistry: accessoryRegistry,
+    locationModel: locationModel,
   ));
 }
 
 class MyApp extends StatelessWidget {
   final UserPreferences userPreferences;
   final AccessoryRegistry accessoryRegistry;
+  final LocationModel locationModel;
 
   const MyApp({
     super.key,
     required this.userPreferences,
     required this.accessoryRegistry,
+    required this.locationModel,
   });
 
   @override
@@ -38,7 +42,7 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: accessoryRegistry),
         ChangeNotifierProvider.value(value: userPreferences),
-        ChangeNotifierProvider(create: (ctx) => LocationModel()),
+        ChangeNotifierProvider.value(value: locationModel),
       ],
       child: MaterialApp(
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,

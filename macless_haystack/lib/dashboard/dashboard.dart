@@ -205,6 +205,7 @@ class _DashboardState extends State<Dashboard> {
             if (_selectedIndex == 1) const ItemExportMenu(accessory: null),
             if (_selectedIndex == 0)
               IconButton(
+                tooltip: AppLocalizations.of(context).settings,
                 onPressed: () {
                   Navigator.push(
                     context,

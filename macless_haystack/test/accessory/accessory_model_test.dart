@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/accessory/accessory_battery.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('serializes and restores an accessory with location and battery state',

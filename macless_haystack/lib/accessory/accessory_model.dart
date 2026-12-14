@@ -11,12 +11,12 @@ import 'package:logger/logger.dart';
 
 import '../findMy/models.dart';
 
-class Pair<T1, T2> {
+class LocationHistoryEntry {
   final LatLng location;
   final DateTime start;
   DateTime end;
 
-  Pair(this.location, this.start, this.end);
+  LocationHistoryEntry(this.location, this.start, this.end);
 
   Map<String, dynamic> toJson() {
     return {
@@ -27,8 +27,8 @@ class Pair<T1, T2> {
     };
   }
 
-  static Pair fromJson(Map<String, dynamic> json) {
-    return Pair(
+  static LocationHistoryEntry fromJson(Map<String, dynamic> json) {
+    return LocationHistoryEntry(
       LatLng(json['lat'], json['lon']),
       DateTime.parse(json['start'] as String),
       DateTime.parse(json['end'] as String),
@@ -76,13 +76,13 @@ class Accessory {
   AccessoryBatteryStatus? lastBatteryStatus;
 
   /// A list of known locations over time.
-  List<Pair<dynamic, dynamic>> locationHistory = [];
+  List<LocationHistoryEntry> locationHistory = [];
   Map<String, dynamic> hashesWithTS = {};
 
   /// Stores address information about the current location.
   Future<Placemark?> place = Future.value(null);
 
-  LocationModel locationModel = LocationModel();
+  LocationModel? locationModel;
 
   bool hasChangedFlag = false;
 
@@ -99,7 +99,8 @@ class Accessory {
       required this.additionalKeys,
       required this.hashesWithTS,
       required this.lastBatteryStatus,
-      required this.locationHistory})
+      required this.locationHistory,
+      this.locationModel})
       : _icon = icon,
         _lastLocation = lastLocation,
         super() {
@@ -108,7 +109,7 @@ class Accessory {
 
   void _init() {
     if (_lastLocation != null) {
-      place = locationModel.getAddress(_lastLocation!);
+      place = locationModel?.getAddress(_lastLocation!) ?? Future.value(null);
     }
   }
 
@@ -126,7 +127,8 @@ class Accessory {
         hashesWithTS: hashesWithTS,
         additionalKeys: additionalKeys,
         locationHistory: locationHistory,
-        lastBatteryStatus: lastBatteryStatus);
+        lastBatteryStatus: lastBatteryStatus,
+        locationModel: locationModel);
   }
 
   /// Updates the properties of this accessor with the new values of the [newAccessory].
@@ -151,7 +153,7 @@ class Accessory {
   set lastLocation(LatLng? newLocation) {
     _lastLocation = newLocation;
     if (_lastLocation != null) {
-      place = locationModel.getAddress(_lastLocation!);
+      place = locationModel?.getAddress(_lastLocation!) ?? Future.value(null);
     }
   }
 
@@ -180,7 +182,7 @@ class Accessory {
   ///   String json = '...';
   ///   var accessoryDTO = Accessory.fromJSON(jsonDecode(json));
   /// ```
-  Accessory.fromJson(Map<String, dynamic> json)
+  Accessory.fromJson(Map<String, dynamic> json, {this.locationModel})
       : id = json['id'],
         name = json['name'],
         hashedPublicKey = json['hashedPublicKey'],
@@ -268,10 +270,10 @@ class Accessory {
     logger.d(
         'Adding report with timestamp $reportDate and ${report.longitude} - ${report.latitude}');
 
-    Pair? closest;
+    LocationHistoryEntry? closest;
     //Find the closest history report by time
     for (int i = 0; i < locationHistory.length; i++) {
-      Pair currentPair = locationHistory[i];
+      LocationHistoryEntry currentPair = locationHistory[i];
       //If it is between the first pair, we have the closest one and will finish
       if (reportDate.isAtSameMomentAs(currentPair.start) ||
           reportDate.isAtSameMomentAs(currentPair.end) ||
@@ -315,7 +317,7 @@ class Accessory {
           !reportDate.isAtSameMomentAs(closest.end)) {
         logger.d('Adding new one, because closest is too far away');
         //not like before, so add new one
-        Pair<LatLng, DateTime> pair = Pair(
+        LocationHistoryEntry pair = LocationHistoryEntry(
             LatLng(report.latitude!, report.longitude!),
             reportDate,
             reportDate);
@@ -326,7 +328,7 @@ class Accessory {
           logger.d(
               'Splitting closest, because new entry is in between with other location.');
           //add the closest entry again with the end time only
-          locationHistory.add(Pair(
+          locationHistory.add(LocationHistoryEntry(
               LatLng(closest.location.latitude, closest.location.longitude),
               closest.end,
               closest.end));
@@ -340,15 +342,15 @@ class Accessory {
     } else {
       logger.d('Closest not found. Adding to list.');
       //no report before
-      Pair<LatLng, DateTime> pair = Pair(
+      LocationHistoryEntry pair = LocationHistoryEntry(
           LatLng(report.latitude!, report.longitude!), reportDate, reportDate);
       locationHistory.add(pair);
     }
   }
 
-  void addLocationHistory(List<dynamic> historyList) {
+  void addLocationHistory(List<Object?> historyList) {
     locationHistory = historyList.map((item) {
-      return Pair.fromJson(item);
+      return LocationHistoryEntry.fromJson(item as Map<String, dynamic>);
     }).toList();
   }
 
@@ -386,7 +388,7 @@ class Accessory {
     locationHistory.clear();
   }
 
-  List<Pair<dynamic, dynamic>> getSortedLocationHistory() {
+  List<LocationHistoryEntry> getSortedLocationHistory() {
     locationHistory.sort((a, b) {
       return a.start.compareTo(b.start);
     });

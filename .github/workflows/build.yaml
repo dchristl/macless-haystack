@@ -131,6 +131,11 @@ jobs:
       - name: Get Flutter dependencies
         working-directory: ./macless_haystack
         run: flutter pub get
+      - name: Analyze and format Flutter code
+        working-directory: ./macless_haystack
+        run: |
+          flutter analyze
+          dart format --output=none --set-exit-if-changed lib test
       - name: Android Build
         working-directory: ./macless_haystack
         env:

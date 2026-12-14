@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/accessory/accessory_icon_model.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 typedef IconChangeListener = void Function(String? newValue);
 
@@ -46,12 +47,15 @@ class AccessoryIconSelector extends StatelessWidget {
                 crossAxisCount: min((constraints.maxWidth / 80).floor(), 8),
                 semanticChildCount: AccessoryIconModel.icons.length,
                 children: AccessoryIconModel.icons
-                    .map((value) => IconButton(
-                          icon: Icon(AccessoryIconModel.mapIcon(value)),
-                          color: value == currentIcon ? highlighColor : null,
-                          onPressed: () {
-                            Navigator.pop(context, value);
-                          },
+                    .map((value) => Tooltip(
+                          message: value,
+                          child: IconButton(
+                            icon: Icon(AccessoryIconModel.mapIcon(value)),
+                            color: value == currentIcon ? highlighColor : null,
+                            onPressed: () {
+                              Navigator.pop(context, value);
+                            },
+                          ),
                         ))
                     .toList(),
               ),
@@ -68,6 +72,7 @@ class AccessoryIconSelector extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: IconButton(
+        tooltip: AppLocalizations.of(context).change,
         onPressed: () async {
           String? selectedIcon = await showIconSelection(context, icon, color);
           if (selectedIcon != null) {

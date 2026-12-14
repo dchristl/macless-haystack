@@ -41,6 +41,7 @@ class ItemExportMenu extends StatelessWidget {
               children: [
                 ListTile(
                   trailing: IconButton(
+                    tooltip: l10n.about,
                     onPressed: () {
                       _showKeyExplanationAlert(context);
                     },

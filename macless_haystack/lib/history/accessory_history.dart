@@ -30,7 +30,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
   late MapController _mapController;
 
   bool showPopup = false;
-  Pair<dynamic, dynamic>? popupEntry;
+  LocationHistoryEntry? popupEntry;
 
   int numberOfDays = 7;
   bool isLineLayerVisible = true;
@@ -48,7 +48,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
 
   @override
   Widget build(BuildContext context) {
-    List<Pair<dynamic, dynamic>> filteredEntries = filterHistoryEntries();
+    List<LocationHistoryEntry> filteredEntries = filterHistoryEntries();
     var historyLength = filteredEntries.length;
     List<Polyline> polylines = [];
 
@@ -239,14 +239,14 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
     );
   }
 
-  double calculateSize(Pair<dynamic, dynamic> entry) {
+  double calculateSize(LocationHistoryEntry entry) {
     //Point gets larger every 6 hours
     var d = (entry.end.difference(entry.start).inHours / 6).floor() + 1;
     return min(d * 10, 40); // 4 steps is enough
   }
 
   void mapReady() {
-    List<Pair<dynamic, dynamic>> filteredEntries = filterHistoryEntries();
+    List<LocationHistoryEntry> filteredEntries = filterHistoryEntries();
     if (filteredEntries.isNotEmpty) {
       var historicLocations =
           filteredEntries.map((entry) => entry.location).toList();
@@ -261,7 +261,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
     });
   }
 
-  List<Pair<dynamic, dynamic>> filterHistoryEntries() {
+  List<LocationHistoryEntry> filterHistoryEntries() {
     var now = DateTime.now();
     var filteredEntries = widget.accessory
         .getSortedLocationHistory()

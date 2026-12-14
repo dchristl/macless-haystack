@@ -24,7 +24,7 @@ class FindMyLocationReport {
   DateTime? timestamp;
   int? confidence;
   AccessoryBatteryStatus? batteryStatus;
-  dynamic result;
+  Map<String, dynamic>? result;
 
   String? base64privateKey;
 
@@ -39,8 +39,10 @@ class FindMyLocationReport {
     accuracy = 50;
   }
 
-  FindMyLocationReport.decrypted(this.result, this.base64privateKey, this.id) {
-    hash = result['payload'];
+  FindMyLocationReport.decrypted(
+      Map<String, dynamic> result, this.base64privateKey, this.id)
+      : result = result {
+    hash = result['payload'] as String?;
   }
 
   Location get location => Location(latitude!, longitude!);
@@ -57,9 +59,12 @@ class FindMyLocationReport {
     {
       await Future.delayed(const Duration(
           milliseconds: 1)); //Is needed otherwise is executed synchron
-      if (isEncrypted()) {
+      final encryptedResult = result;
+      if (isEncrypted() && encryptedResult != null) {
         FindMyReport report = FindMyReport(
-            base64Decode(result["payload"]), id!, result["statusCode"]);
+            base64Decode(encryptedResult['payload'] as String),
+            id!,
+            encryptedResult['statusCode'] as int);
 
         FindMyLocationReport decryptedReport =
             await DecryptReports.decryptReport(

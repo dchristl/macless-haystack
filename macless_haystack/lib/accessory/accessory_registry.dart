@@ -7,6 +7,7 @@ import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/findMy/find_my_controller.dart';
 import 'package:macless_haystack/findMy/models.dart';
+import 'package:macless_haystack/location/location_model.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:macless_haystack/preferences/user_preferences_model.dart';
 
@@ -14,6 +15,7 @@ const accessoryStorageKey = 'ACCESSORIES';
 const historyStorageKey = 'HISTORY';
 
 class AccessoryRegistry extends ChangeNotifier {
+  final LocationModel locationModel;
   var _storage = const FlutterSecureStorage();
   List<Accessory> _accessories = [];
   bool loading = false;
@@ -27,7 +29,7 @@ class AccessoryRegistry extends ChangeNotifier {
   /// Creates the accessory registry.
   ///
   /// This is used to manage the accessories of the user.
-  AccessoryRegistry() : super();
+  AccessoryRegistry({required this.locationModel}) : super();
 
   /// A list of the user's accessories.
   UnmodifiableListView<Accessory> get accessories =>
@@ -43,8 +45,9 @@ class AccessoryRegistry extends ChangeNotifier {
       final serialized = await _storage.read(key: accessoryStorageKey);
       if (serialized != null) {
         final List accessoryJson = json.decode(serialized);
-        final loadedAccessories =
-            accessoryJson.map((val) => Accessory.fromJson(val)).toList();
+        final loadedAccessories = accessoryJson
+            .map((val) => Accessory.fromJson(val, locationModel: locationModel))
+            .toList();
         _accessories = loadedAccessories;
         await clearInvalidAccessories(_accessories);
         if (_accessories.length != loadedAccessories.length) {
@@ -112,7 +115,7 @@ class AccessoryRegistry extends ChangeNotifier {
 
     var reportsForAccessories = await Future.wait(runningLocationRequests);
     int out = 0;
-    Map<Accessory, Future<List<Pair<dynamic, dynamic>>>> historyEntries = {};
+    Map<Accessory, Future<List<LocationHistoryEntry>>> historyEntries = {};
     for (var i = 0; i < currentAccessories.length; i++) {
       var accessory = currentAccessories.elementAt(i);
       var reports = reportsForAccessories.elementAt(i);
@@ -149,13 +152,12 @@ class AccessoryRegistry extends ChangeNotifier {
   }
 
   Future<void> _storeHistory(
-      Map<Accessory, Future<List<Pair<dynamic, dynamic>>>>
-          historyEntries) async {
-    Map<String, List<Pair<dynamic, dynamic>>> historyEntriesAsJson = {};
+      Map<Accessory, Future<List<LocationHistoryEntry>>> historyEntries) async {
+    Map<String, List<LocationHistoryEntry>> historyEntriesAsJson = {};
     for (var entry in historyEntries.entries) {
       Accessory key = entry.key;
-      Future<List<Pair<dynamic, dynamic>>> future = entry.value;
-      List<Pair<dynamic, dynamic>> result = await future;
+      Future<List<LocationHistoryEntry>> future = entry.value;
+      List<LocationHistoryEntry> result = await future;
       var nowMinusDays = DateTime.now().subtract(const Duration(days: 7));
       var upperDayLimit =
           DateTime(nowMinusDays.year, nowMinusDays.month, nowMinusDays.day);
@@ -187,6 +189,7 @@ class AccessoryRegistry extends ChangeNotifier {
 
   /// Adds a new accessory to this registry.
   Future<void> addAccessory(Accessory accessory) async {
+    accessory.locationModel = locationModel;
     Accessory? foundOne;
     for (var acc in _accessories) {
       if (accessory.hashedPublicKey == acc.hashedPublicKey) {
@@ -213,7 +216,7 @@ class AccessoryRegistry extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<List<Pair<dynamic, dynamic>>> fillLocationHistory(
+  Future<List<LocationHistoryEntry>> fillLocationHistory(
       List<FindMyLocationReport> reports, Accessory accessory) async {
     List<FindMyLocationReport> decryptedReports = [];
     //Decrypt only reports that are not already decrypted
