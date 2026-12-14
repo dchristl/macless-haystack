@@ -202,7 +202,6 @@ class _DashboardState extends State<Dashboard> {
         appBar: AppBar(
           title: _buildTitle(context),
           actions: <Widget>[
-            if (_selectedIndex == 1) const ItemExportMenu(accessory: null),
             if (_selectedIndex == 0)
               IconButton(
                 tooltip: AppLocalizations.of(context).settings,
@@ -215,6 +214,7 @@ class _DashboardState extends State<Dashboard> {
                 },
                 icon: const Icon(Icons.settings),
               ),
+            if (_selectedIndex == 1) const ItemExportMenu(),
           ],
         ),
         body: _tabs[_selectedIndex]['body'](context),

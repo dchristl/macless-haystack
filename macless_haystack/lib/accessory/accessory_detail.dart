@@ -6,6 +6,7 @@ import 'package:macless_haystack/accessory/accessory_icon_selector.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/item_management/accessory_name_input.dart';
+import 'package:macless_haystack/item_management/item_export.dart';
 import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryDetail extends StatefulWidget {
@@ -175,6 +176,43 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
         child: ListView(
           shrinkWrap: true,
           children: [
+            ListTile(
+              leading: const Icon(Icons.file_upload_outlined),
+              title: Text(AppLocalizations.of(context).exportAccessoryJson),
+              onTap: () async {
+                final exportMenu = ItemExportMenu(accessory: widget.accessory);
+                Navigator.pop(context);
+                await exportMenu.exportAccessoryJson();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.key_outlined),
+              title: Text(
+                  AppLocalizations.of(context).exportHashedAdvertisementKey),
+              onTap: () async {
+                final exportMenu = ItemExportMenu(accessory: widget.accessory);
+                Navigator.pop(context);
+                await exportMenu.exportHashedAdvertisementKey();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.bluetooth),
+              title: Text(AppLocalizations.of(context).exportAdvertisementKey),
+              onTap: () async {
+                final exportMenu = ItemExportMenu(accessory: widget.accessory);
+                Navigator.pop(context);
+                await exportMenu.exportAdvertisementKey();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: Text(AppLocalizations.of(context).exportPrivateKey),
+              onTap: () async {
+                final exportMenu = ItemExportMenu(accessory: widget.accessory);
+                Navigator.pop(context);
+                await exportMenu.exportPrivateKey();
+              },
+            ),
             ListTile(
               leading: const Icon(Icons.restore),
               title: Text(AppLocalizations.of(context).resetAccessory),
