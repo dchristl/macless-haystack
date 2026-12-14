@@ -17,6 +17,7 @@ This project tries to unify several projects for an easy-to-use and easy-to-setu
   - [Server setup](#server-setup)
   - [Frontend setup](#frontend-setup)
 - [Problems / Issues / Questions](#problems--issues--questions)
+- [Support the project](#support-the-project)
 - [Included projects and changes](#included-projects-and-changes)
 - [Screenshots](#screenshots)
 
@@ -161,6 +162,11 @@ The application stores only the most recent seven days of location history.
 ### Problems / Issues / Questions
 
 If you have any problems, issues or questions, please check the [FAQ](FAQ.md) first. If this doesn't help you, create a new issue.
+
+## Support the project
+
+If you like this project and want to support its development, you can
+[buy me a coffee](https://www.buymeacoffee.com/dchristl).
 
 ## Included projects and changes
 

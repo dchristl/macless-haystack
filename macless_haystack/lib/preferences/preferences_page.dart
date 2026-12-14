@@ -4,6 +4,7 @@ import 'package:macless_haystack/location/location_model.dart';
 import 'package:macless_haystack/preferences/user_preferences_model.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:macless_haystack/build_info.dart';
+import 'package:macless_haystack/deployment/hyperlink.dart';
 
 class PreferencesPage extends StatefulWidget {
   /// Displays this preferences page with information about the app.
@@ -171,6 +172,13 @@ class _PreferencesPageState extends State<PreferencesPage> {
       onPressed: () => showAboutDialog(
         context: context,
         applicationVersion: appBuildInfo,
+        children: const <Widget>[
+          Text('If you like this project, you can support its development:'),
+          Hyperlink(
+            target: 'https://www.buymeacoffee.com/dchristl',
+            text: 'Buy me a coffee',
+          ),
+        ],
       ),
     );
   }
