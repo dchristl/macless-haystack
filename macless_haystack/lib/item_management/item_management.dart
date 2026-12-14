@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_detail.dart';
 import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/no_accessories.dart';
-import 'package:macless_haystack/item_management/item_export.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:intl/intl.dart';
 import 'package:macless_haystack/l10n/app_localizations.dart';
@@ -54,7 +53,6 @@ class KeyManagement extends StatelessWidget {
                   icon: accessory.icon,
                   color: accessory.color,
                 ),
-                trailing: ItemExportMenu(accessory: accessory),
               ));
             }).toList(),
           ),

@@ -355,6 +355,12 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get editAccessory;
 
+  /// No description provided for @accessoryActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessory actions'**
+  String get accessoryActions;
+
   /// No description provided for @allAccessoryDataDeleted.
   ///
   /// In en, this message translates to:
@@ -468,6 +474,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export Private Key (Base64)'**
   String get exportPrivateKey;
+
+  /// No description provided for @exportKeysForAccessory.
+  ///
+  /// In en, this message translates to:
+  /// **'Export keys for {name}'**
+  String exportKeysForAccessory(String name);
 
   /// No description provided for @keyOverview.
   ///

@@ -37,7 +37,7 @@ class NoAccessoriesPlaceholder extends StatelessWidget {
           const SizedBox(height: 20),
           ElevatedButton.icon(
             onPressed: () {
-              const NewKeyAction().showCreationSheet(context);
+              const NewKeyAction().importFromJson(context);
             },
             icon: const Icon(Icons.add),
             label: Text(l10n.addAccessory),

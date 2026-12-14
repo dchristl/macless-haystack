@@ -15,7 +15,7 @@ import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class ItemExportMenu extends StatelessWidget {
   /// The accessory to export from
-  final Accessory accessory;
+  final Accessory? accessory;
 
   /// Displays a bottom sheet with export options.
   ///
@@ -27,10 +27,13 @@ class ItemExportMenu extends StatelessWidget {
   });
 
   /// Shows the export options for the [accessory].
-  void showKeyExportSheet(BuildContext context, Accessory accessory) {
+  void showKeyExportSheet(BuildContext outerContext) {
     showModalBottomSheet(
-        context: context,
+        context: outerContext,
         builder: (BuildContext context) {
+          final l10n = AppLocalizations.of(context);
+          final registry =
+              Provider.of<AccessoryRegistry>(context, listen: false);
           return SafeArea(
             child: ListView(
               physics: const NeverScrollableScrollPhysics(),
@@ -45,8 +48,7 @@ class ItemExportMenu extends StatelessWidget {
                   ),
                 ),
                 ListTile(
-                  title: Text(
-                      AppLocalizations.of(context).exportAllAccessoriesJson),
+                  title: Text(l10n.exportAllAccessoriesJson),
                   onTap: () async {
                     var accessories =
                         Provider.of<AccessoryRegistry>(context, listen: false)
@@ -57,51 +59,65 @@ class ItemExportMenu extends StatelessWidget {
                     }
                   },
                 ),
-                ListTile(
-                  title: Text(AppLocalizations.of(context).exportAccessoryJson),
-                  onTap: () async {
-                    await _exportAccessoriesAsJSON([accessory]);
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                ListTile(
-                  title: Text(AppLocalizations.of(context)
-                      .exportHashedAdvertisementKey),
-                  onTap: () async {
-                    var advertisementKey =
-                        await accessory.getHashedAdvertisementKey();
-                    SharePlus.instance
-                        .share(ShareParams(text: advertisementKey));
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                ListTile(
-                  title:
-                      Text(AppLocalizations.of(context).exportAdvertisementKey),
-                  onTap: () async {
-                    var advertisementKey =
-                        await accessory.getAdvertisementKey();
-                    SharePlus.instance
-                        .share(ShareParams(text: advertisementKey));
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                ListTile(
-                  title: Text(AppLocalizations.of(context).exportPrivateKey),
-                  onTap: () async {
-                    var privateKey = await accessory.getPrivateKey();
-                    SharePlus.instance.share(ShareParams(text: privateKey));
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
+                if (accessory == null)
+                  ...registry.accessories.map(
+                    (item) => ListTile(
+                      title: Text(l10n.exportKeysForAccessory(item.name)),
+                      onTap: () {
+                        Navigator.pop(context);
+                        ItemExportMenu(accessory: item)
+                            .showKeyExportSheet(outerContext);
+                      },
+                    ),
+                  ),
+                if (accessory != null) ...[
+                  ListTile(
+                    title:
+                        Text(AppLocalizations.of(context).exportAccessoryJson),
+                    onTap: () async {
+                      await _exportAccessoriesAsJSON([accessory!]);
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                  ),
+                  ListTile(
+                    title: Text(AppLocalizations.of(context)
+                        .exportHashedAdvertisementKey),
+                    onTap: () async {
+                      var advertisementKey =
+                          await accessory!.getHashedAdvertisementKey();
+                      SharePlus.instance
+                          .share(ShareParams(text: advertisementKey));
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                  ),
+                  ListTile(
+                    title: Text(
+                        AppLocalizations.of(context).exportAdvertisementKey),
+                    onTap: () async {
+                      var advertisementKey =
+                          await accessory!.getAdvertisementKey();
+                      SharePlus.instance
+                          .share(ShareParams(text: advertisementKey));
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                  ),
+                  ListTile(
+                    title: Text(AppLocalizations.of(context).exportPrivateKey),
+                    onTap: () async {
+                      var privateKey = await accessory!.getPrivateKey();
+                      SharePlus.instance.share(ShareParams(text: privateKey));
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                  ),
+                ],
               ],
             ),
           );
@@ -204,10 +220,11 @@ class ItemExportMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
+      tooltip: AppLocalizations.of(context).accessoryActions,
       onPressed: () {
-        showKeyExportSheet(context, accessory);
+        showKeyExportSheet(context);
       },
-      icon: const Icon(Icons.open_in_new),
+      icon: const Icon(Icons.more_vert),
     );
   }
 }

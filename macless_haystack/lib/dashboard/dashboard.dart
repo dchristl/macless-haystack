@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/dashboard/accessory_map_list_vert.dart';
 import 'package:macless_haystack/item_management/item_management.dart';
+import 'package:macless_haystack/item_management/item_export.dart';
 import 'package:macless_haystack/item_management/new_item_action.dart';
 import 'package:macless_haystack/location/location_model.dart';
 import 'package:macless_haystack/preferences/preferences_page.dart';
@@ -201,16 +202,18 @@ class _DashboardState extends State<Dashboard> {
         appBar: AppBar(
           title: _buildTitle(context),
           actions: <Widget>[
-            IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const PreferencesPage()),
-                );
-              },
-              icon: const Icon(Icons.settings),
-            ),
+            if (_selectedIndex == 1) const ItemExportMenu(accessory: null),
+            if (_selectedIndex == 0)
+              IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const PreferencesPage()),
+                  );
+                },
+                icon: const Icon(Icons.settings),
+              ),
           ],
         ),
         body: _tabs[_selectedIndex]['body'](context),

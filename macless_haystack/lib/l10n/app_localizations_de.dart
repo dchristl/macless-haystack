@@ -147,6 +147,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editAccessory => 'Bearbeiten';
 
   @override
+  String get accessoryActions => 'Zubehöraktionen';
+
+  @override
   String get allAccessoryDataDeleted =>
       'Alle aktuellen und historischen Daten wurden gelöscht';
 
@@ -207,6 +210,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportPrivateKey => 'Privaten Schlüssel exportieren (Base64)';
+
+  @override
+  String exportKeysForAccessory(String name) {
+    return 'Schlüssel für $name exportieren';
+  }
 
   @override
   String get keyOverview => 'Schlüsselübersicht';

@@ -59,6 +59,7 @@
   ,"resetAccessory": "Reset Accessory"
   ,"deleteAccessory": "Delete Accessory"
   ,"editAccessory": "Edit"
+  ,"accessoryActions": "Accessory actions"
   ,"allAccessoryDataDeleted": "All current and historical data deleted"
   ,"pickAColor": "Pick a color"
   ,"color": "Color"
@@ -83,6 +84,12 @@
   ,"exportHashedAdvertisementKey": "Export Hashed Advertisement Key (Base64)"
   ,"exportAdvertisementKey": "Export Advertisement Key (Base64)"
   ,"exportPrivateKey": "Export Private Key (Base64)"
+  ,"exportKeysForAccessory": "Export keys for {name}"
+  ,"@exportKeysForAccessory": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
   ,"keyOverview": "Key Overview"
   ,"privateKey": "Private Key:"
   ,"privateKeyDescription": "Secret key used for location report decryption."
