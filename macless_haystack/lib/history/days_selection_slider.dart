@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class DaysSelectionSlider extends StatefulWidget {
   /// The number of days currently selected.
@@ -28,9 +29,9 @@ class _DaysSelectionSliderState extends State<DaysSelectionSlider> {
       padding: const EdgeInsets.all(12.0),
       child: Column(
         children: [
-          const Center(
+          Center(
             child: Text(
-              'How many days back?',
+              AppLocalizations.of(context).howManyDaysBack,
               style: TextStyle(fontSize: 20),
             ),
           ),
@@ -38,7 +39,6 @@ class _DaysSelectionSliderState extends State<DaysSelectionSlider> {
             children: [
               const Text('1', style: TextStyle(fontWeight: FontWeight.bold)),
               Expanded(
-
                 child: Slider(
                   value: widget.numberOfDays,
                   min: 1,

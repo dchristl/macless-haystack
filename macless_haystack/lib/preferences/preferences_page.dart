@@ -5,6 +5,7 @@ import 'package:macless_haystack/preferences/user_preferences_model.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:macless_haystack/build_info.dart';
 import 'package:macless_haystack/deployment/hyperlink.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class PreferencesPage extends StatefulWidget {
   /// Displays this preferences page with information about the app.
@@ -52,9 +53,10 @@ class _PreferencesPageState extends State<PreferencesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(l10n.settings),
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -63,31 +65,31 @@ class _PreferencesPageState extends State<PreferencesPage> {
           getFetchOnStartupTile(),
           _textSettingTile(
             controller: _urlController,
-            label: 'Url to macless haystack endpoint',
+            label: l10n.endpointUrl,
             obscureText: false,
             onChanged: (value) => Settings.setValue(endpointUrl, value),
           ),
           _textSettingTile(
             controller: _userController,
-            label: 'Username for endpoint',
+            label: l10n.endpointUsername,
             obscureText: false,
             onChanged: (value) => Settings.setValue(endpointUser, value),
           ),
           _textSettingTile(
             controller: _passwordController,
-            label: 'Password for endpoint',
+            label: l10n.endpointPassword,
             obscureText: true,
             onChanged: (value) => Settings.setValue(endpointPass, value),
           ),
           ListTile(
-            title: const Text('Number of days to fetch location'),
+            title: Text(l10n.daysToFetch),
             trailing: DropdownButton<int>(
               value: _numberOfDays,
               items: List.generate(
                 8,
                 (index) => DropdownMenuItem<int>(
                   value: index,
-                  child: Text(index == 0 ? 'latest location only' : '$index'),
+                  child: Text(index == 0 ? l10n.latestLocationOnly : '$index'),
                 ),
               ),
               onChanged: (value) {
@@ -136,12 +138,12 @@ class _PreferencesPageState extends State<PreferencesPage> {
               actions: <Widget>[
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(AppLocalizations.of(context).cancel),
                 ),
                 TextButton(
                   onPressed: () =>
                       Navigator.pop(context, dialogController.text),
-                  child: const Text('Save'),
+                  child: Text(AppLocalizations.of(context).save),
                 ),
               ],
             );
@@ -159,8 +161,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
   TextButton getAbout() {
     return TextButton(
       style: ButtonStyle(
-        padding:
-            WidgetStateProperty.all<EdgeInsets>(const EdgeInsets.all(10)),
+        padding: WidgetStateProperty.all<EdgeInsets>(const EdgeInsets.all(10)),
         foregroundColor: WidgetStateProperty.resolveWith<Color?>(
           (Set<WidgetState> states) => Colors.white,
         ),
@@ -168,15 +169,15 @@ class _PreferencesPageState extends State<PreferencesPage> {
           (Set<WidgetState> states) => Colors.indigo,
         ),
       ),
-      child: const Text('About'),
+      child: Text(AppLocalizations.of(context).about),
       onPressed: () => showAboutDialog(
         context: context,
         applicationVersion: appBuildInfo,
-        children: const <Widget>[
-          Text('If you like this project, you can support its development:'),
+        children: <Widget>[
+          Text(AppLocalizations.of(context).supportDevelopment),
           Hyperlink(
             target: 'https://www.buymeacoffee.com/dchristl',
-            text: 'Buy me a coffee',
+            text: AppLocalizations.of(context).buyMeACoffee,
           ),
         ],
       ),
@@ -190,7 +191,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
             defaultValue: false,
           ) ??
           false,
-      title: const Text('Show this devices location'),
+      title: Text(AppLocalizations.of(context).showDeviceLocation),
       onChanged: (showLocation) async {
         await Settings.setValue(locationAccessWantedKey, showLocation);
         if (!mounted) {
@@ -221,7 +222,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
             defaultValue: true,
           ) ??
           true,
-      title: const Text('Fetch locations on startup'),
+      title: Text(AppLocalizations.of(context).fetchLocationsOnStartup),
       onChanged: (value) async {
         await Settings.setValue(fetchLocationOnStartupKey, value);
         setState(() {});

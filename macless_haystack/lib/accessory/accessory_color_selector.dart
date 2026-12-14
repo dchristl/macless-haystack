@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as flutter_material;
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryColorSelector {
   /// Displays the color selector with the [initialColor] preselected.
@@ -16,7 +17,7 @@ class AccessoryColorSelector {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Pick a color'),
+          title: Text(AppLocalizations.of(context).pickAColor),
           content: SingleChildScrollView(
               child: flutter_material.MaterialApp(
             debugShowCheckedModeBanner: false,
@@ -34,10 +35,10 @@ class AccessoryColorSelector {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             ElevatedButton(
-              child: const Text('Save'),
+              child: Text(AppLocalizations.of(context).save),
               onPressed: () {
                 Navigator.pop(context, currentColor);
               },

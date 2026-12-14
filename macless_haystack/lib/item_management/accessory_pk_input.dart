@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryPrivateKeyInput extends StatelessWidget {
   final ValueChanged<String?> changeListener;
@@ -16,25 +17,25 @@ class AccessoryPrivateKeyInput extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
       child: TextFormField(
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           hintText: 'SGVsbG8gV29ybGQhCg==',
-          labelText: 'Private Key (Base64)',
+          labelText: AppLocalizations.of(context).privateKeyBase64,
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {
-            return 'Private key must be provided.';
+            return AppLocalizations.of(context).privateKeyRequired;
           }
           try {
-            var removeEscaping = value
-              .replaceAll('\\', '').replaceAll('\n', '');
+            var removeEscaping =
+                value.replaceAll('\\', '').replaceAll('\n', '');
             base64Decode(removeEscaping);
           } catch (e) {
-            return 'Value must be valid base64 key.';
+            return AppLocalizations.of(context).invalidBase64Key;
           }
           return null;
         },
         onSaved: (newValue) =>
-          changeListener(newValue?.replaceAll('\\', '').replaceAll('\n', '')),
+            changeListener(newValue?.replaceAll('\\', '').replaceAll('\n', '')),
       ),
     );
   }

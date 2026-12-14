@@ -12,7 +12,6 @@ import 'package:macless_haystack/findMy/find_my_controller.dart';
 import 'package:macless_haystack/findMy/decrypt_reports.dart';
 import 'package:macless_haystack/accessory/accessory_battery.dart';
 
-
 /// Represents a decrypted FindMyReport.
 class FindMyLocationReport {
   static final logger = Logger(
@@ -33,7 +32,7 @@ class FindMyLocationReport {
   String? hash;
 
   FindMyLocationReport(this.latitude, this.longitude, this.accuracy,
-       this.timestamp, this.confidence, this.batteryStatus);
+      this.timestamp, this.confidence, this.batteryStatus);
 
   FindMyLocationReport.withHash(
       this.latitude, this.longitude, this.timestamp, this.hash) {
@@ -59,7 +58,8 @@ class FindMyLocationReport {
       await Future.delayed(const Duration(
           milliseconds: 1)); //Is needed otherwise is executed synchron
       if (isEncrypted()) {
-        FindMyReport report = FindMyReport(base64Decode(result["payload"]), id!, result["statusCode"]);
+        FindMyReport report = FindMyReport(
+            base64Decode(result["payload"]), id!, result["statusCode"]);
 
         FindMyLocationReport decryptedReport =
             await DecryptReports.decryptReport(
@@ -106,8 +106,8 @@ class FindMyReport {
 
   FindMyReport(this.payload, this.id, this.statusCode);
 
-  FindMyReport.completeInit( this.payload, this.id,
-      this.statusCode, this.confidence, this.timestamp);
+  FindMyReport.completeInit(
+      this.payload, this.id, this.statusCode, this.confidence, this.timestamp);
 }
 
 class FindMyKeyPair {

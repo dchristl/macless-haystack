@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:macless_haystack/item_management/web_download.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class ItemExportMenu extends StatelessWidget {
   /// The accessory to export from
@@ -44,7 +45,8 @@ class ItemExportMenu extends StatelessWidget {
                   ),
                 ),
                 ListTile(
-                  title: const Text('Export All Accessories (JSON)'),
+                  title: Text(
+                      AppLocalizations.of(context).exportAllAccessoriesJson),
                   onTap: () async {
                     var accessories =
                         Provider.of<AccessoryRegistry>(context, listen: false)
@@ -56,7 +58,7 @@ class ItemExportMenu extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  title: const Text('Export Accessory (JSON)'),
+                  title: Text(AppLocalizations.of(context).exportAccessoryJson),
                   onTap: () async {
                     await _exportAccessoriesAsJSON([accessory]);
                     if (context.mounted) {
@@ -65,7 +67,8 @@ class ItemExportMenu extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  title: const Text('Export Hashed Advertisement Key (Base64)'),
+                  title: Text(AppLocalizations.of(context)
+                      .exportHashedAdvertisementKey),
                   onTap: () async {
                     var advertisementKey =
                         await accessory.getHashedAdvertisementKey();
@@ -77,7 +80,8 @@ class ItemExportMenu extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  title: const Text('Export Advertisement Key (Base64)'),
+                  title:
+                      Text(AppLocalizations.of(context).exportAdvertisementKey),
                   onTap: () async {
                     var advertisementKey =
                         await accessory.getAdvertisementKey();
@@ -89,7 +93,7 @@ class ItemExportMenu extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  title: const Text('Export Private Key (Base64)'),
+                  title: Text(AppLocalizations.of(context).exportPrivateKey),
                   onTap: () async {
                     var privateKey = await accessory.getPrivateKey();
                     SharePlus.instance.share(ShareParams(text: privateKey));
@@ -164,28 +168,29 @@ class ItemExportMenu extends StatelessWidget {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Key Overview'),
-          content: const SingleChildScrollView(
+          title: Text(AppLocalizations.of(context).keyOverview),
+          content: SingleChildScrollView(
             child: ListBody(
               children: <Widget>[
-                Text('Private Key:',
+                Text(AppLocalizations.of(context).privateKey,
                     style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('Secret key used for location report decryption.'),
-                Text('Advertisement Key:',
+                Text(AppLocalizations.of(context).privateKeyDescription),
+                Text(AppLocalizations.of(context).advertisementKey,
                     style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('Shortened public key sent out over Bluetooth.'),
-                Text('Hashed Advertisement Key:',
+                Text(AppLocalizations.of(context).advertisementKeyDescription),
+                Text(AppLocalizations.of(context).hashedAdvertisementKey,
                     style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('Used to retrieve location reports from the server'),
-                Text('Accessory:',
+                Text(AppLocalizations.of(context)
+                    .hashedAdvertisementKeyDescription),
+                Text(AppLocalizations.of(context).accessory,
                     style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('A file containing all information about the accessory.'),
+                Text(AppLocalizations.of(context).accessoryDescription),
               ],
             ),
           ),
           actions: <Widget>[
             TextButton(
-              child: const Text('Close'),
+              child: Text(AppLocalizations.of(context).close),
               onPressed: () {
                 Navigator.of(context, rootNavigator: true).pop();
               },

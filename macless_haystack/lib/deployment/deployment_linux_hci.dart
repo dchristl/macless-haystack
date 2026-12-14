@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/deployment/code_block.dart';
 import 'package:macless_haystack/deployment/deployment_details.dart';
 import 'package:macless_haystack/deployment/hyperlink.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class DeploymentInstructionsLinux extends StatelessWidget {
   final String advertisementKey;
@@ -15,20 +16,17 @@ class DeploymentInstructionsLinux extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DeploymentDetails(
-      title: 'Linux HCI Deployment',
+      title: AppLocalizations.of(context).deploymentLinuxTitle,
       steps: [
-        const Step(
-          title: Text('Requirements'),
-          content: Text('Install the hcitool software on a Bluetooth '
-              'Low Energy Linux device, for example a Raspberry Pi. '
-              'Additionally Pyhton 3 needs to be installed.'),
+        Step(
+          title: Text(AppLocalizations.of(context).requirements),
+          content: Text(AppLocalizations.of(context).firmwareLinuxRequirements),
         ),
-        const Step(
-          title: Text('Download'),
+        Step(
+          title: Text(AppLocalizations.of(context).download),
           content: Column(
             children: [
-              Text('Next download the python script that '
-                  'configures the HCI tool to send out BLE advertisements.'),
+              Text(AppLocalizations.of(context).firmwareLinuxDownload),
               Hyperlink(
                   target:
                       'https://raw.githubusercontent.com/seemoo-lab/openhaystack/main/Firmware/Linux_HCI/HCI.py'),
@@ -39,10 +37,10 @@ class DeploymentInstructionsLinux extends StatelessWidget {
           ),
         ),
         Step(
-          title: const Text('Usage'),
+          title: Text(AppLocalizations.of(context).usage),
           content: Column(
             children: [
-              const Text('To start the BLE advertisements run the script.'),
+              Text(AppLocalizations.of(context).firmwareLinuxUsage),
               CodeBlock(text: 'sudo python3 HCI.py --key $advertisementKey'),
             ],
           ),

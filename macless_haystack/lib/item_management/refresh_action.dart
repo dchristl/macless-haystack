@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class RefreshAction extends StatefulWidget {
   final AsyncCallback callback;
@@ -40,7 +41,9 @@ class _RefreshingWidgetState extends State<RefreshAction> {
     return FloatingActionButton(
       heroTag: null,
       onPressed: _isRefreshing ? null : _refresh,
-      tooltip: _isRefreshing ? 'Updating locations' : 'Refresh locations',
+      tooltip: _isRefreshing
+          ? AppLocalizations.of(context).updatingLocationsTooltip
+          : AppLocalizations.of(context).refreshLocations,
       child: _isRefreshing
           ? const SizedBox(
               width: 22,

@@ -5,6 +5,7 @@ import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/history/days_selection_slider.dart';
 import 'package:macless_haystack/history/location_popup.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 import 'dart:math';
 
@@ -80,7 +81,8 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
         title: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              "${widget.accessory.name} (${filteredEntries.length} history reports)",
+              AppLocalizations.of(context).historyReports(
+                  widget.accessory.name, filteredEntries.length),
             )),
       ),
       body: SafeArea(

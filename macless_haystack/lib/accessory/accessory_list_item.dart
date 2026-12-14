@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import 'accessory_battery.dart';
@@ -15,6 +16,7 @@ class AccessoryListItem extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final bool showInactiveDivider;
+  final bool isSelected;
 
   const AccessoryListItem({
     super.key,
@@ -24,6 +26,7 @@ class AccessoryListItem extends StatefulWidget {
     this.distance,
     this.herePlace,
     this.showInactiveDivider = false,
+    this.isSelected = false,
   });
 
   @override
@@ -50,9 +53,10 @@ class AccessoryListItemState extends State<AccessoryListItem> {
     return FutureBuilder<Placemark?>(
       future: widget.accessory.place,
       builder: (BuildContext context, AsyncSnapshot<Placemark?> snapshot) {
+        final l10n = AppLocalizations.of(context);
         String locationString = widget.accessory.lastLocation != null
             ? '${widget.accessory.lastLocation!.latitude.toStringAsFixed(4)}, ${widget.accessory.lastLocation!.longitude.toStringAsFixed(4)}'
-            : 'No location available';
+            : l10n.locationUnavailable;
 
         if (snapshot.hasData && snapshot.data != null) {
           Placemark place = snapshot.data!;
@@ -62,15 +66,13 @@ class AccessoryListItemState extends State<AccessoryListItem> {
             locationString = '${place.locality}, ${place.country}';
           }
         }
-        // Format published date in a human readable way
-        String? dateString = widget.accessory.datePublished != null &&
-                widget.accessory.datePublished != DateTime(1970)
-            ? ' · ${DateFormat.yMMMd(Platform.localeName).format(widget.accessory.datePublished!)} ${DateFormat.jm(Platform.localeName).format(widget.accessory.datePublished!)}'
-            : '';
-
+        final dateString =
+            _formatLocationAge(widget.accessory.datePublished, l10n);
         final item = AnimatedContainer(
             duration: const Duration(milliseconds: 300), // Sanfter Übergang
-            color: _tileColor,
+            color: widget.isSelected
+                ? Theme.of(context).colorScheme.primaryContainer
+                : _tileColor,
             child: ListTile(
               onTap: widget.onTap,
               title: Row(
@@ -78,7 +80,9 @@ class AccessoryListItemState extends State<AccessoryListItem> {
                 children: [
                   Text(
                     widget.accessory.name +
-                        (widget.accessory.isActive ? '' : ' (inactive)'),
+                        (widget.accessory.isActive
+                            ? ''
+                            : ' (${l10n.inactiveAccessories.toLowerCase()})'),
                     style: TextStyle(
                       color: widget.accessory.isActive
                           ? Theme.of(context).colorScheme.onSurface
@@ -115,7 +119,7 @@ class AccessoryListItemState extends State<AccessoryListItem> {
             ListTile(
               dense: true,
               title: Text(
-                'Inactive accessories',
+                l10n.inactiveAccessories,
                 style: TextStyle(
                   color: Theme.of(context).disabledColor,
                   fontWeight: FontWeight.w600,
@@ -127,6 +131,28 @@ class AccessoryListItemState extends State<AccessoryListItem> {
         );
       },
     );
+  }
+
+  String _formatLocationAge(DateTime? date, AppLocalizations l10n) {
+    if (date == null || date == DateTime(1970)) {
+      return '';
+    }
+
+    final age = DateTime.now().difference(date);
+    if (age.isNegative || age.inMinutes < 1) {
+      return l10n.justNow;
+    }
+    if (age.inMinutes < 60) {
+      return l10n.minutesAgo(age.inMinutes);
+    }
+    if (age.inHours < 24) {
+      return l10n.hoursAgo(age.inHours);
+    }
+    if (age.inDays < 7) {
+      return l10n.daysAgo(age.inDays);
+    }
+
+    return ' · ${DateFormat.yMMMd(Platform.localeName).format(date)}';
   }
 
   Widget _buildIcon() {

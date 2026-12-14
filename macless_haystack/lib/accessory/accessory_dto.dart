@@ -59,7 +59,7 @@ class AccessoryDTO {
         privateKey = json['privateKey'],
         icon = json['icon'],
         oldestRelevantSymmetricKey = json['oldestRelevantSymmetricKey'] ?? '',
-  /*isDeployed is only for migration an can be removed in the future*/
+        /*isDeployed is only for migration an can be removed in the future*/
         isActive = json['isDeployed'] ?? json['isActive'],
         additionalKeys = json['additionalKeys']?.cast<String>() ?? List.empty();
 
@@ -70,14 +70,14 @@ class AccessoryDTO {
   ///   var accessoryDTO = AccessoryDTO(...);
   ///   jsonEncode(accessoryDTO);
   /// ```
-  Map<String, dynamic> toJson() =>  {
-          // Without derivation (skip rolling key params)
-          'id': id,
-          'colorComponents': colorComponents,
-          'name': name,
-          'privateKey': privateKey,
-          'icon': icon,
-          'isActive': isActive,
-          'additionalKeys': additionalKeys
-        };
+  Map<String, dynamic> toJson() => {
+        // Without derivation (skip rolling key params)
+        'id': id,
+        'colorComponents': colorComponents,
+        'name': name,
+        'privateKey': privateKey,
+        'icon': icon,
+        'isActive': isActive,
+        'additionalKeys': additionalKeys
+      };
 }

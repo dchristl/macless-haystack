@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryIdInput extends StatelessWidget {
- final  ValueChanged<String?> changeListener;
+  final ValueChanged<String?> changeListener;
 
   /// Displays an input field with validation for an accessory ID.
   const AccessoryIdInput({
@@ -14,16 +15,16 @@ class AccessoryIdInput extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
       child: TextFormField(
-        decoration: const InputDecoration(
-          labelText: 'ID',
+        decoration: InputDecoration(
+          labelText: AppLocalizations.of(context).idLabel,
         ),
         validator: (value) {
           if (value == null) {
-            return 'ID must be provided.';
+            return AppLocalizations.of(context).idRequired;
           }
           int? parsed = int.tryParse(value);
           if (parsed == null) {
-            return 'ID must be an integer value.';
+            return AppLocalizations.of(context).idInteger;
           }
           return null;
         },

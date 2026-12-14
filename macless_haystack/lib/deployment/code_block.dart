@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class CodeBlock extends StatelessWidget {
   final String text;
@@ -30,7 +31,7 @@ class CodeBlock extends StatelessWidget {
             top: 0,
             right: 5,
             child: OutlinedButton(
-              child: const Text('Copy'),
+              child: Text(AppLocalizations.of(context).copy),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: text));
               },

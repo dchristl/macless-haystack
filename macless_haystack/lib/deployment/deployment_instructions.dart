@@ -5,26 +5,19 @@ import 'package:macless_haystack/deployment/deployment_esp32.dart';
 import 'package:macless_haystack/deployment/deployment_linux_hci.dart';
 import 'package:macless_haystack/deployment/deployment_nrf51.dart';
 import 'package:macless_haystack/deployment/hyperlink.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DeploymentInstructions extends StatefulWidget {
   final String advertisementKey;
 
-  /// Displays deployment instructions for an already created accessory.
-  ///
-  /// Provides general information about the created accessory and deployment.
-  /// Deployment guides for special hardware can be accessed separately.
-  ///
-  /// The deployment instructions are customized with the [advertisementKey].
   const DeploymentInstructions({
     super.key,
     this.advertisementKey = '<ADVERTISEMENT_KEY>',
   });
-  @override
-  State<StatefulWidget> createState() {
-    return _DeploymentInstructionsState();
-  }
 
+  @override
+  State<StatefulWidget> createState() => _DeploymentInstructionsState();
 }
 
 class _DeploymentInstructionsState extends State<DeploymentInstructions> {
@@ -32,10 +25,9 @@ class _DeploymentInstructionsState extends State<DeploymentInstructions> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('How to Deploy'),
-      ),
+      appBar: AppBar(title: Text(l10n.howToDeploy)),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -43,22 +35,14 @@ class _DeploymentInstructionsState extends State<DeploymentInstructions> {
               ListTile(
                 title: RichText(
                   text: TextSpan(
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontSize: 18,
+                    ),
                     children: [
+                      TextSpan(text: '${l10n.deploymentCongratulations} '),
                       TextSpan(
-                        text: 'Congratulations, you successfully created '
-                            'your accessory!\nThe next step is to deploy the generated '
-                            'key to a Bluetooth device. OpenHaystack currently '
-                            'supports three different deployment targets:\n'
-                            'Nordic nRF51, Espressif ESP32 and the generic Linux HCI '
-                            'platform.\nAdditional information about the deployment '
-                            'can be found on ',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontSize: 18,
-                        ),
-                      ),
-                      TextSpan(
-                        text: 'GitHub',
+                        text: l10n.github,
                         style: const TextStyle(
                           color: Colors.blue,
                           decoration: TextDecoration.underline,
@@ -70,10 +54,7 @@ class _DeploymentInstructionsState extends State<DeploymentInstructions> {
                                 'https://github.com/seemoo-lab/openhaystack/'));
                           },
                       ),
-                      const TextSpan(
-                        text: '.',
-                        style: TextStyle(color: Colors.black, fontSize: 18),
-                      ),
+                      const TextSpan(text: '.'),
                     ],
                   ),
                 ),
@@ -85,164 +66,41 @@ class _DeploymentInstructionsState extends State<DeploymentInstructions> {
                   });
                 },
                 children: [
-                  ExpansionPanel(
-                    headerBuilder: (BuildContext context, bool isExpanded) {
-                      return const ListTile(
-                        title: Text('Nordic vRF51'),
-                      );
-                    },
-                    body: Column(
-                      children: <Widget>[
-                        const ListTile(
-                          title: Text(
-                              'For this firmware you need a nFR51822 platform '
-                              'microcontroller. The provided firmware will send out '
-                              'the created key so it can be found by Apple\'s Find My '
-                              'network.'),
-                        ),
-                        const ListTile(
-                          title: Hyperlink(
-                            text: 'See deployment guide on GitHub',
-                            target:
-                                'https://github.com/seemoo-lab/openhaystack/tree/main/Firmware/Microbit_v1',
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            OutlinedButton(
-                              child: const Text('Send per mail'),
-                              onPressed: () async {
-                                await launchUrl(Uri.parse(
-                                    DeploymentEmail.getMicrobitDeploymentEmail(
-                                        widget.advertisementKey)));
-                              },
-                            ),
-                            ElevatedButton(
-                              child: const Text('Continue'),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) =>
-                                          DeploymentInstructionsNRF51(
-                                            advertisementKey:
-                                                widget.advertisementKey,
-                                          )),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    isExpanded: _expanded[0],
+                  _buildTargetPanel(
+                    context,
+                    index: 0,
+                    title: l10n.nordicNrf51,
+                    description: l10n.deploymentRequirementNrf51,
+                    guide:
+                        'https://github.com/seemoo-lab/openhaystack/tree/main/Firmware/Microbit_v1',
+                    email: DeploymentEmail.getMicrobitDeploymentEmail(
+                        widget.advertisementKey),
+                    next: () => DeploymentInstructionsNRF51(
+                        advertisementKey: widget.advertisementKey),
                   ),
-                  ExpansionPanel(
-                    headerBuilder: (BuildContext context, bool isExpanded) {
-                      return const ListTile(
-                        title: Text('Espressif ESP32'),
-                      );
-                    },
-                    body: Column(
-                      children: <Widget>[
-                        const ListTile(
-                          title: Text(
-                              'For this firmware you need an ESP32 platform '
-                              'microcontroller. The provided firmware will send out '
-                              'the created key so it can be found by Apple\'s Find My '
-                              'network.'),
-                        ),
-                       const  ListTile(
-                          title: Hyperlink(
-                            text: 'See deployment guide on GitHub',
-                            target:
-                                'https://github.com/seemoo-lab/openhaystack/tree/main/Firmware/ESP32',
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            OutlinedButton(
-                              child: const Text('Send per mail'),
-                              onPressed: () async {
-                                await launchUrl(Uri.parse(
-                                    DeploymentEmail.getESP32DeploymentEmail(
-                                        widget.advertisementKey)));
-                              },
-                            ),
-                            ElevatedButton(
-                              child: const Text('Continue'),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) =>
-                                          DeploymentInstructionsESP32(
-                                            advertisementKey:
-                                                widget.advertisementKey,
-                                          )),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    isExpanded: _expanded[1],
+                  _buildTargetPanel(
+                    context,
+                    index: 1,
+                    title: l10n.espressifEsp32,
+                    description: l10n.deploymentRequirementEsp32,
+                    guide:
+                        'https://github.com/seemoo-lab/openhaystack/tree/main/Firmware/ESP32',
+                    email: DeploymentEmail.getESP32DeploymentEmail(
+                        widget.advertisementKey),
+                    next: () => DeploymentInstructionsESP32(
+                        advertisementKey: widget.advertisementKey),
                   ),
-                  ExpansionPanel(
-                    headerBuilder: (BuildContext context, bool isExpanded) {
-                      return const ListTile(
-                        title: Text('Linux HCI'),
-                      );
-                    },
-                    body: Column(
-                      children: <Widget>[
-                        const ListTile(
-                          title: Text(
-                              'This method only requires a Bluetooth enabled '
-                              'Linux device. Using the hcitool and a provided script '
-                              'the devices advertises the created key so it can be '
-                              'found by Apple\'s Find My network.'),
-                        ),
-                       const  ListTile(
-                          title: Hyperlink(
-                            text: 'See deployment guide on GitHub',
-                            target:
-                                'https://github.com/seemoo-lab/openhaystack/tree/main/Firmware/Linux_HCI',
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            OutlinedButton(
-                              child: const Text('Send per mail'),
-                              onPressed: () async {
-                                await launchUrl(Uri.parse(
-                                    DeploymentEmail.getLinuxHCIDeploymentEmail(
-                                        widget.advertisementKey)));
-                              },
-                            ),
-                            ElevatedButton(
-                              child: const Text('Continue'),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) =>
-                                          DeploymentInstructionsLinux(
-                                            advertisementKey:
-                                                widget.advertisementKey,
-                                          )),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    isExpanded: _expanded[2],
+                  _buildTargetPanel(
+                    context,
+                    index: 2,
+                    title: l10n.linuxHci,
+                    description: l10n.deploymentRequirementLinux,
+                    guide:
+                        'https://github.com/seemoo-lab/openhaystack/tree/main/Firmware/Linux_HCI',
+                    email: DeploymentEmail.getLinuxHCIDeploymentEmail(
+                        widget.advertisementKey),
+                    next: () => DeploymentInstructionsLinux(
+                        advertisementKey: widget.advertisementKey),
                   ),
                 ],
               ),
@@ -250,6 +108,50 @@ class _DeploymentInstructionsState extends State<DeploymentInstructions> {
           ),
         ),
       ),
+    );
+  }
+
+  ExpansionPanel _buildTargetPanel(
+    BuildContext context, {
+    required int index,
+    required String title,
+    required String description,
+    required String guide,
+    required String email,
+    required Widget Function() next,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    return ExpansionPanel(
+      headerBuilder: (context, isExpanded) => ListTile(title: Text(title)),
+      body: Column(
+        children: <Widget>[
+          ListTile(title: Text(description)),
+          ListTile(
+            title: Hyperlink(text: l10n.seeDeploymentGuide, target: guide),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              OutlinedButton(
+                onPressed: () async {
+                  await launchUrl(Uri.parse(email));
+                },
+                child: Text(l10n.sendByMail),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => next()),
+                  );
+                },
+                child: Text(l10n.continueLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+      isExpanded: _expanded[index],
     );
   }
 }

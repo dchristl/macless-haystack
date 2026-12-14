@@ -4,7 +4,6 @@ import 'package:macless_haystack/placeholder/avatar_placeholder.dart';
 import 'package:macless_haystack/placeholder/text_placeholder.dart';
 
 class AccessoryListItemPlaceholder extends StatelessWidget {
-
   /// A placeholder for an [AccessoryListItem] showing a loading animation.
   const AccessoryListItemPlaceholder({
     super.key,

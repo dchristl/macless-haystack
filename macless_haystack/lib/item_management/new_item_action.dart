@@ -1,9 +1,9 @@
-
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/item_management/item_creation.dart';
 import 'package:macless_haystack/item_management/item_file_import.dart';
 import 'package:macless_haystack/item_management/item_import.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class NewKeyAction extends StatelessWidget {
   /// If the action button is small.
@@ -27,7 +27,7 @@ class NewKeyAction extends StatelessWidget {
               shrinkWrap: true,
               children: [
                 ListTile(
-                  title: const Text('Import Accessory'),
+                  title: Text(AppLocalizations.of(context).importAccessory),
                   leading: const Icon(Icons.import_export),
                   onTap: () {
                     Navigator.pushReplacement(
@@ -38,13 +38,14 @@ class NewKeyAction extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  title: const Text('Import from JSON File'),
+                  title: Text(AppLocalizations.of(context).importFromJson),
                   leading: const Icon(Icons.description),
                   onTap: () async {
                     final result = await FilePicker.pickFile(
                       type: FileType.custom,
                       allowedExtensions: ['json'],
-                      dialogTitle: 'Select accessory configuration',
+                      dialogTitle: AppLocalizations.of(context)
+                          .selectAccessoryConfiguration,
                     );
 
                     if (result != null && context.mounted) {
@@ -62,7 +63,7 @@ class NewKeyAction extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  title: const Text('Create new Accessory'),
+                  title: Text(AppLocalizations.of(context).createNewAccessory),
                   leading: const Icon(Icons.add_box),
                   onTap: () {
                     Navigator.pushReplacement(
@@ -86,7 +87,7 @@ class NewKeyAction extends StatelessWidget {
       onPressed: () {
         showCreationSheet(context);
       },
-      tooltip: 'Create',
+      tooltip: AppLocalizations.of(context).create,
       child: const Icon(Icons.add),
     );
   }

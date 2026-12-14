@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/deployment/code_block.dart';
 import 'package:macless_haystack/deployment/deployment_details.dart';
 import 'package:macless_haystack/deployment/hyperlink.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class DeploymentInstructionsNRF51 extends StatelessWidget {
   final String advertisementKey;
@@ -15,19 +16,17 @@ class DeploymentInstructionsNRF51 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DeploymentDetails(
-      title: 'nRF51822 Deployment',
+      title: AppLocalizations.of(context).deploymentNrf51Title,
       steps: [
-        const Step(
-          title: Text('Requirements'),
-          content: Text('To build the firmware the GNU Arm Embedded '
-              'Toolchain is required.'),
+        Step(
+          title: Text(AppLocalizations.of(context).requirements),
+          content: Text(AppLocalizations.of(context).firmwareNrf51Requirements),
         ),
-        const Step(
-          title: Text('Download'),
+        Step(
+          title: Text(AppLocalizations.of(context).download),
           content: Column(
             children: [
-              Text('Download the firmware source code from GitHub '
-                  'and navigate to the given folder.'),
+              Text(AppLocalizations.of(context).firmwareDownload),
               Hyperlink(target: 'https://github.com/seemoo-lab/openhaystack'),
               CodeBlock(
                   text:
@@ -36,28 +35,23 @@ class DeploymentInstructionsNRF51 extends StatelessWidget {
           ),
         ),
         Step(
-          title: const Text('Build'),
+          title: Text(AppLocalizations.of(context).build),
           content: Column(
             children: [
-              const Text('Replace the public_key in main.c (initially '
-                  'OFFLINEFINEINGPUBLICKEYHERE!) with the actual '
-                  'advertisement key. Then execute make to create the '
-                  'firmware.'),
+              Text(AppLocalizations.of(context).firmwareNrf51Build),
               CodeBlock(
                   text: 'static char public_key[28] = "$advertisementKey";'),
               const CodeBlock(text: 'make'),
             ],
           ),
         ),
-        const Step(
-          title: Text('Firmware Deployment'),
+        Step(
+          title: Text(AppLocalizations.of(context).firmwareDeployment),
           content: Column(
             children: [
-              Text('If the firmware is built successfully it can '
-                  'be deployed to the microcontroller with the following '
-                  'command.'),
+              Text(AppLocalizations.of(context).firmwareNrf51Deployment),
               Text(
-                'Please fill in the volume of your microcontroller.',
+                AppLocalizations.of(context).fillMicrocontrollerVolume,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                 ),

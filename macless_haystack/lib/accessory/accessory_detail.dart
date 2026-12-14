@@ -6,6 +6,7 @@ import 'package:macless_haystack/accessory/accessory_icon_selector.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/item_management/accessory_name_input.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryDetail extends StatefulWidget {
   final Accessory accessory;
@@ -119,7 +120,7 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
               ),
               SwitchListTile(
                 value: newAccessory.isActive,
-                title: const Text('Is Active'),
+                title: Text(AppLocalizations.of(context).isActive),
                 onChanged: (checked) {
                   setState(() {
                     newAccessory.isActive = checked;
@@ -141,13 +142,14 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
                             accessoryRegistry.editAccessory(
                                 widget.accessory, newAccessory);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Changes saved!'),
+                              SnackBar(
+                                content: Text(
+                                    AppLocalizations.of(context).changesSaved),
                               ),
                             );
                           }
                         },
-                  child: const Text('Save'),
+                  child: Text(AppLocalizations.of(context).save),
                 ),
               ),
               ListTile(
@@ -161,13 +163,14 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
                         Provider.of<AccessoryRegistry>(context, listen: false);
                     accessoryRegistry.deleteData(widget.accessory);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content:
-                            Text('All current and historical data deleted'),
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context).allAccessoryDataDeleted,
+                        ),
                       ),
                     );
                   },
-                  child: const Text('Reset Accessory'),
+                  child: Text(AppLocalizations.of(context).resetAccessory),
                 ),
               ),
               ListTile(
@@ -179,8 +182,8 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
                       },
                     ),
                   ),
-                  child: const Text(
-                    'Delete Accessory',
+                  child: Text(
+                    AppLocalizations.of(context).deleteAccessory,
                     style: TextStyle(color: Colors.white),
                   ),
                   onPressed: () {

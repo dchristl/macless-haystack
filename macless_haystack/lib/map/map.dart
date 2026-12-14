@@ -4,16 +4,21 @@ import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 import 'package:macless_haystack/location/location_model.dart';
 import 'package:provider/provider.dart';
 
 class AccessoryMap extends StatefulWidget {
   final MapController? mapController;
+  final ValueChanged<Accessory>? onAccessorySelected;
+  final Accessory? selectedAccessory;
 
   /// Displays a map with all accessories at their latest position.
   const AccessoryMap({
     super.key,
     this.mapController,
+    this.onAccessorySelected,
+    this.selectedAccessory,
   });
 
   @override
@@ -108,6 +113,7 @@ class _AccessoryMapState extends State<AccessoryMap> {
         (BuildContext context, AccessoryRegistry accessoryRegistry,
             LocationModel locationModel, Widget? child) {
       var accessories = accessoryRegistry.accessories;
+      final l10n = AppLocalizations.of(context);
 
       final map = FlutterMap(
         mapController: _mapController,
@@ -173,12 +179,28 @@ class _AccessoryMapState extends State<AccessoryMap> {
                   .where((accessory) => accessory.isActive)
                   .where((accessory) => accessory.lastLocation != null)
                   .map((accessory) => Marker(
+                        key: ValueKey(accessory.id),
                         rotate: true,
                         width: 50,
                         height: 50,
                         point: accessory.lastLocation!,
-                        child: AccessoryIcon(
-                            icon: accessory.icon, color: accessory.color),
+                        child: Semantics(
+                          button: true,
+                          label: l10n.showAccessory(accessory.name),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              widget.onAccessorySelected?.call(accessory);
+                            },
+                            child: AccessoryIcon(
+                              icon: accessory.icon,
+                              color:
+                                  accessory.id == widget.selectedAccessory?.id
+                                      ? Theme.of(context).colorScheme.primary
+                                      : accessory.color,
+                            ),
+                          ),
+                        ),
                       )),
             ],
           ),
@@ -216,15 +238,47 @@ class _AccessoryMapState extends State<AccessoryMap> {
       return Stack(
         children: [
           map,
+          if (!accessoryRegistry.loading &&
+              accessories.any((accessory) => accessory.isActive) &&
+              !accessories.any((accessory) =>
+                  accessory.isActive && accessory.lastLocation != null))
+            Positioned(
+              top: 12,
+              left: 12,
+              right: 12,
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.location_off,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.noLocationData,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           Positioned(
             right: 12,
             bottom: 12,
-            child: FloatingActionButton.small(
-              heroTag: null,
-              tooltip: 'Fit all accessories',
-              onPressed: () => fitToContent(accessories, locationModel.here,
-                  delayed: false, force: true),
-              child: const Icon(Icons.zoom_out_map),
+            child: Semantics(
+              button: true,
+              label: l10n.fitAllAccessoriesOnMap,
+              child: FloatingActionButton.small(
+                heroTag: null,
+                tooltip: l10n.fitAllAccessories,
+                onPressed: () => fitToContent(accessories, locationModel.here,
+                    delayed: false, force: true),
+                child: const Icon(Icons.zoom_out_map),
+              ),
             ),
           ),
         ],

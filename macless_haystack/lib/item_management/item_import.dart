@@ -8,6 +8,7 @@ import 'package:macless_haystack/item_management/accessory_icon_input.dart';
 import 'package:macless_haystack/item_management/accessory_id_input.dart';
 import 'package:macless_haystack/item_management/accessory_name_input.dart';
 import 'package:macless_haystack/item_management/accessory_pk_input.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryImport extends StatefulWidget {
   /// Displays an input form to manually import an accessory.
@@ -43,9 +44,8 @@ class _AccessoryImportState extends State<AccessoryImport> {
         } catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content:
-                    Text('Key import failed. Check if private key is correct.'),
+              SnackBar(
+                content: Text(AppLocalizations.of(context).keyImportFailed),
               ),
             );
           }
@@ -67,16 +67,15 @@ class _AccessoryImportState extends State<AccessoryImport> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Import Accessory'),
+        title: Text(AppLocalizations.of(context).importAccessory),
       ),
       body: SingleChildScrollView(
         child: Form(
           key: _formKey,
           child: Column(
             children: [
-              const ListTile(
-                title: Text(
-                    'Please enter the accessory parameters. They can be found in the exported accessory file.'),
+              ListTile(
+                title: Text(AppLocalizations.of(context).keyImportDescription),
               ),
               AccessoryIdInput(
                 changeListener: (id) => setState(() {
@@ -121,7 +120,7 @@ class _AccessoryImportState extends State<AccessoryImport> {
               ),
               SwitchListTile(
                 value: newAccessory.isActive,
-                title: const Text('Is Active'),
+                title: Text(AppLocalizations.of(context).isActive),
                 onChanged: (checked) {
                   setState(() {
                     newAccessory.isActive = checked;
@@ -130,7 +129,7 @@ class _AccessoryImportState extends State<AccessoryImport> {
               ),
               ListTile(
                 title: ElevatedButton(
-                  child: const Text('Import'),
+                  child: Text(AppLocalizations.of(context).import),
                   onPressed: () => importKey(context),
                 ),
               ),

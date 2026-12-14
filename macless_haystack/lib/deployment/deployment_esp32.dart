@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/deployment/code_block.dart';
 import 'package:macless_haystack/deployment/deployment_details.dart';
 import 'package:macless_haystack/deployment/hyperlink.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class DeploymentInstructionsESP32 extends StatelessWidget {
   final String advertisementKey;
@@ -15,20 +16,17 @@ class DeploymentInstructionsESP32 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DeploymentDetails(
-      title: 'ESP32 Deployment',
+      title: AppLocalizations.of(context).deploymentEsp32Title,
       steps: [
-        const Step(
-          title: Text('Requirements'),
-          content: Text('To build the firmware for the ESP32 Espressif\'s '
-              'IoT Development Framework (ESP-IDF) is required. Additionally '
-              'Python 3 and the venv module need to be installed.'),
+        Step(
+          title: Text(AppLocalizations.of(context).requirements),
+          content: Text(AppLocalizations.of(context).firmwareEsp32Requirements),
         ),
-        const Step(
-          title: Text('Download'),
+        Step(
+          title: Text(AppLocalizations.of(context).download),
           content: Column(
             children: [
-              Text('Download the firmware source code from GitHub '
-                  'and navigate to the given folder.'),
+              Text(AppLocalizations.of(context).firmwareDownload),
               Hyperlink(target: 'https://github.com/seemoo-lab/openhaystack'),
               CodeBlock(
                   text:
@@ -36,26 +34,22 @@ class DeploymentInstructionsESP32 extends StatelessWidget {
             ],
           ),
         ),
-        const Step(
-          title: Text('Build'),
+        Step(
+          title: Text(AppLocalizations.of(context).build),
           content: Column(
             children: [
-              Text(
-                  'Execute the ESP-IDF build command to create the ESP32 firmware.'),
+              Text(AppLocalizations.of(context).firmwareEsp32Build),
               CodeBlock(text: 'idf.py build'),
             ],
           ),
         ),
         Step(
-          title: const Text('Firmware Deployment'),
+          title: Text(AppLocalizations.of(context).firmwareDeployment),
           content: Column(
             children: [
-              const Text('If the firmware is built successfully it can '
-                  'be flashed onto the ESP32. This action is performed by '
-                  'the flash_esp32.sh script that is provided with the '
-                  'advertisement key of the newly created accessory.'),
-              const Text(
-                'Please fill in the serial port of your microcontroller.',
+              Text(AppLocalizations.of(context).firmwareEsp32Deployment),
+              Text(
+                AppLocalizations.of(context).fillSerialPort,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                 ),
