@@ -133,178 +133,183 @@ class AppLocalizationsFr extends AppLocalizations {
       'Récupérer les emplacements au démarrage';
 
   @override
-  String get isActive => 'Is Active';
+  String get isActive => 'Actif';
 
   @override
-  String get changesSaved => 'Changes saved!';
+  String get changesSaved => 'Modifications enregistrées !';
 
   @override
-  String get resetAccessory => 'Reset Accessory';
+  String get resetAccessory => 'Réinitialiser l\'accessoire';
 
   @override
-  String get deleteAccessory => 'Delete Accessory';
+  String get deleteAccessory => 'Supprimer l\'accessoire';
+
+  @override
+  String get editAccessory => 'Modifier';
 
   @override
   String get allAccessoryDataDeleted =>
-      'All current and historical data deleted';
+      'Toutes les données actuelles et historiques ont été supprimées';
 
   @override
-  String get pickAColor => 'Pick a color';
+  String get pickAColor => 'Choisir une couleur';
 
   @override
-  String get color => 'Color';
+  String get color => 'Couleur';
 
   @override
-  String get icon => 'Icon';
+  String get icon => 'Icône';
 
   @override
-  String get change => 'Change';
+  String get change => 'Modifier';
 
   @override
-  String get importAccessory => 'Import Accessory';
+  String get importAccessory => 'Importer un accessoire';
 
   @override
-  String get importFromJson => 'Import from JSON File';
+  String get importFromJson => 'Importer depuis un fichier JSON';
 
   @override
-  String get selectAccessoryConfiguration => 'Select accessory configuration';
+  String get selectAccessoryConfiguration =>
+      'Sélectionner la configuration de l\'accessoire';
 
   @override
-  String get createNewAccessory => 'Create new Accessory';
+  String get createNewAccessory => 'Créer un nouvel accessoire';
 
   @override
-  String get create => 'Create';
+  String get create => 'Créer';
 
   @override
   String lastSeen(String time) {
-    return 'Last seen: $time';
+    return 'Vu pour la dernière fois : $time';
   }
 
   @override
-  String get never => 'Never';
+  String get never => 'Jamais';
 
   @override
   String get keyImportFailed =>
-      'Key import failed. Check if private key is correct.';
+      'Échec de l\'importation de la clé. Vérifiez la clé privée.';
 
   @override
-  String get import => 'Import';
+  String get import => 'Importer';
 
   @override
-  String get exportAllAccessoriesJson => 'Export All Accessories (JSON)';
+  String get exportAllAccessoriesJson => 'Exporter tous les accessoires (JSON)';
 
   @override
-  String get exportAccessoryJson => 'Export Accessory (JSON)';
+  String get exportAccessoryJson => 'Exporter l\'accessoire (JSON)';
 
   @override
   String get exportHashedAdvertisementKey =>
-      'Export Hashed Advertisement Key (Base64)';
+      'Exporter la clé d\'annonce hachée (Base64)';
 
   @override
-  String get exportAdvertisementKey => 'Export Advertisement Key (Base64)';
+  String get exportAdvertisementKey => 'Exporter la clé d\'annonce (Base64)';
 
   @override
-  String get exportPrivateKey => 'Export Private Key (Base64)';
+  String get exportPrivateKey => 'Exporter la clé privée (Base64)';
 
   @override
-  String get keyOverview => 'Key Overview';
+  String get keyOverview => 'Aperçu des clés';
 
   @override
-  String get privateKey => 'Private Key:';
+  String get privateKey => 'Clé privée :';
 
   @override
   String get privateKeyDescription =>
-      'Secret key used for location report decryption.';
+      'Clé secrète utilisée pour déchiffrer les rapports de localisation.';
 
   @override
-  String get advertisementKey => 'Advertisement Key:';
+  String get advertisementKey => 'Clé d\'annonce :';
 
   @override
   String get advertisementKeyDescription =>
-      'Shortened public key sent out over Bluetooth.';
+      'Clé publique raccourcie envoyée par Bluetooth.';
 
   @override
-  String get hashedAdvertisementKey => 'Hashed Advertisement Key:';
+  String get hashedAdvertisementKey => 'Clé d\'annonce hachée :';
 
   @override
   String get hashedAdvertisementKeyDescription =>
-      'Used to retrieve location reports from the server';
+      'Utilisée pour récupérer les rapports de localisation du serveur.';
 
   @override
-  String get accessory => 'Accessory:';
+  String get accessory => 'Accessoire :';
 
   @override
   String get accessoryDescription =>
-      'A file containing all information about the accessory.';
+      'Fichier contenant toutes les informations sur l\'accessoire.';
 
   @override
-  String get close => 'Close';
+  String get close => 'Fermer';
 
   @override
-  String get createOnly => 'Create only';
+  String get createOnly => 'Créer uniquement';
 
   @override
-  String get createAndDeploy => 'Create and Deploy';
+  String get createAndDeploy => 'Créer et déployer';
 
   @override
   String get secureKeyPairNotice =>
-      'A secure key pair will be generated for you automatically.';
+      'Une paire de clés sécurisée sera générée automatiquement.';
 
   @override
-  String get selectAccessories => 'Select Accessories';
+  String get selectAccessories => 'Sélectionner les accessoires';
 
   @override
   String successfullyImported(int count) {
-    return 'Successfully imported $count accessories.';
+    return '$count accessoires importés avec succès.';
   }
 
   @override
   String get parseJsonError =>
-      'Could not parse JSON file. Please check if the file is formatted correctly.';
+      'Impossible d\'analyser le fichier JSON. Vérifiez son format.';
 
   @override
-  String get importError => 'An error occurred.';
+  String get importError => 'Une erreur est survenue.';
 
   @override
   String get unknownImportError =>
-      'An unknown error occurred. Please try again.';
+      'Une erreur inconnue est survenue. Veuillez réessayer.';
 
   @override
   String get id => 'ID';
 
   @override
-  String get name => 'Name';
+  String get name => 'Nom';
 
   @override
-  String get additionalKeys => 'Additional keys';
+  String get additionalKeys => 'Clés supplémentaires';
 
   @override
-  String get privateKeyBase64 => 'Private Key (Base64)';
+  String get privateKeyBase64 => 'Clé privée (Base64)';
 
   @override
-  String get privateKeyRequired => 'Private key must be provided.';
+  String get privateKeyRequired => 'La clé privée est obligatoire.';
 
   @override
-  String get invalidBase64Key => 'Value must be valid base64 key.';
+  String get invalidBase64Key => 'La valeur doit être une clé Base64 valide.';
 
   @override
-  String get idRequired => 'ID must be provided.';
+  String get idRequired => 'L\'ID est obligatoire.';
 
   @override
-  String get idInteger => 'ID must be an integer value.';
+  String get idInteger => 'L\'ID doit être un nombre entier.';
 
   @override
-  String get nameRequired => 'Name must be provided.';
+  String get nameRequired => 'Le nom est obligatoire.';
 
   @override
-  String get nameLength => 'Name must be a non-empty string of max length 30.';
+  String get nameLength =>
+      'Le nom doit être une chaîne non vide de 30 caractères maximum.';
 
   @override
-  String get howToDeploy => 'How to Deploy';
+  String get howToDeploy => 'Comment déployer';
 
   @override
   String get deploymentCongratulations =>
-      'Congratulations, you successfully created your accessory!\nThe next step is to deploy the generated key to a Bluetooth device. OpenHaystack currently supports three different deployment targets:\nNordic nRF51, Espressif ESP32 and the generic Linux HCI platform.\nAdditional information about the deployment can be found on';
+      'Félicitations, votre accessoire a été créé avec succès !\nL\'étape suivante consiste à déployer la clé générée sur un appareil Bluetooth. OpenHaystack prend actuellement en charge trois cibles de déploiement :\nNordic nRF51, Espressif ESP32 et la plateforme Linux HCI générique.\nVous trouverez plus d\'informations sur le déploiement sur';
 
   @override
   String get github => 'GitHub';
@@ -320,143 +325,143 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deploymentRequirementNrf51 =>
-      'For this firmware you need an nRF51822 platform microcontroller. The provided firmware will send out the created key so it can be found by Apple\'s Find My network.';
+      'Pour ce firmware, vous avez besoin d\'un microcontrôleur nRF51822. Le firmware fourni émettra la clé créée afin qu\'elle puisse être trouvée sur le réseau Localiser d\'Apple.';
 
   @override
   String get deploymentRequirementEsp32 =>
-      'For this firmware you need an ESP32 platform microcontroller. The provided firmware will send out the created key so it can be found by Apple\'s Find My network.';
+      'Pour ce firmware, vous avez besoin d\'un microcontrôleur ESP32. Le firmware fourni émettra la clé créée afin qu\'elle puisse être trouvée sur le réseau Localiser d\'Apple.';
 
   @override
   String get deploymentRequirementLinux =>
-      'This method only requires a Bluetooth enabled Linux device. Using hcitool and a provided script, the device advertises the created key so it can be found by Apple\'s Find My network.';
+      'Cette méthode nécessite uniquement un appareil Linux compatible Bluetooth. Avec hcitool et un script fourni, l\'appareil annonce la clé créée afin qu\'elle puisse être trouvée sur le réseau Localiser d\'Apple.';
 
   @override
-  String get seeDeploymentGuide => 'See deployment guide on GitHub';
+  String get seeDeploymentGuide => 'Voir le guide de déploiement sur GitHub';
 
   @override
-  String get sendByMail => 'Send by mail';
+  String get sendByMail => 'Envoyer par e-mail';
 
   @override
-  String get continueLabel => 'Continue';
+  String get continueLabel => 'Continuer';
 
   @override
-  String get requirements => 'Requirements';
+  String get requirements => 'Prérequis';
 
   @override
-  String get download => 'Download';
+  String get download => 'Télécharger';
 
   @override
-  String get build => 'Build';
+  String get build => 'Compiler';
 
   @override
-  String get firmwareDeployment => 'Firmware Deployment';
+  String get firmwareDeployment => 'Déploiement du firmware';
 
   @override
-  String get usage => 'Usage';
+  String get usage => 'Utilisation';
 
   @override
-  String get stepContinue => 'CONTINUE';
+  String get stepContinue => 'CONTINUER';
 
   @override
-  String get finish => 'FINISH';
+  String get finish => 'TERMINER';
 
   @override
-  String get back => 'BACK';
+  String get back => 'RETOUR';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'Copier';
 
   @override
-  String get refreshLocations => 'Refresh locations';
+  String get refreshLocations => 'Actualiser les emplacements';
 
   @override
-  String get updatingLocationsTooltip => 'Updating locations';
+  String get updatingLocationsTooltip => 'Actualisation des emplacements';
 
   @override
-  String get howManyDaysBack => 'How many days back?';
+  String get howManyDaysBack => 'Combien de jours en arrière ?';
 
   @override
-  String get deploymentNrf51Title => 'nRF51822 Deployment';
+  String get deploymentNrf51Title => 'Déploiement nRF51822';
 
   @override
-  String get deploymentEsp32Title => 'ESP32 Deployment';
+  String get deploymentEsp32Title => 'Déploiement ESP32';
 
   @override
-  String get deploymentLinuxTitle => 'Linux HCI Deployment';
+  String get deploymentLinuxTitle => 'Déploiement Linux HCI';
 
   @override
   String get firmwareNrf51Requirements =>
-      'To build the firmware the GNU Arm Embedded Toolchain is required.';
+      'La GNU Arm Embedded Toolchain est nécessaire pour compiler le firmware.';
 
   @override
   String get firmwareDownload =>
-      'Download the firmware source code from GitHub and navigate to the given folder.';
+      'Téléchargez le code source du firmware depuis GitHub et accédez au dossier indiqué.';
 
   @override
   String get firmwareNrf51Build =>
-      'Replace the public_key in main.c (initially OFFLINEFINEINGPUBLICKEYHERE!) with the actual advertisement key. Then execute make to create the firmware.';
+      'Remplacez public_key dans main.c (initialement OFFLINEFINEINGPUBLICKEYHERE !) par la clé d\'annonce réelle. Exécutez ensuite make pour créer le firmware.';
 
   @override
   String get firmwareNrf51Deployment =>
-      'If the firmware is built successfully it can be deployed to the microcontroller with the following command.';
+      'Si le firmware est compilé avec succès, il peut être déployé sur le microcontrôleur avec la commande suivante.';
 
   @override
   String get fillMicrocontrollerVolume =>
-      'Please fill in the volume of your microcontroller.';
+      'Indiquez le volume de votre microcontrôleur.';
 
   @override
   String get firmwareEsp32Requirements =>
-      'To build the firmware for the ESP32 Espressif\'s IoT Development Framework (ESP-IDF) is required. Additionally Python 3 and the venv module need to be installed.';
+      'Pour compiler le firmware ESP32, l\'IoT Development Framework d\'Espressif (ESP-IDF), Python 3 et le module venv sont nécessaires.';
 
   @override
   String get firmwareEsp32Build =>
-      'Execute the ESP-IDF build command to create the ESP32 firmware.';
+      'Exécutez la commande de compilation ESP-IDF pour créer le firmware ESP32.';
 
   @override
   String get firmwareEsp32Deployment =>
-      'If the firmware is built successfully it can be flashed onto the ESP32. This action is performed by the flash_esp32.sh script that is provided with the advertisement key of the newly created accessory.';
+      'Si le firmware est compilé avec succès, il peut être flashé sur l\'ESP32 avec le script flash_esp32.sh et la clé d\'annonce du nouvel accessoire.';
 
   @override
   String get fillSerialPort =>
-      'Please fill in the serial port of your microcontroller.';
+      'Indiquez le port série de votre microcontrôleur.';
 
   @override
   String get firmwareLinuxRequirements =>
-      'Install the hcitool software on a Bluetooth Low Energy Linux device, for example a Raspberry Pi. Additionally Python 3 needs to be installed.';
+      'Installez hcitool sur un appareil Linux Bluetooth Low Energy, par exemple un Raspberry Pi. Python 3 doit également être installé.';
 
   @override
   String get firmwareLinuxDownload =>
-      'Next download the python script that configures the HCI tool to send out BLE advertisements.';
+      'Téléchargez ensuite le script Python qui configure l\'outil HCI pour envoyer des annonces BLE.';
 
   @override
   String get firmwareLinuxUsage =>
-      'To start the BLE advertisements run the script.';
+      'Exécutez le script pour démarrer les annonces BLE.';
 
   @override
-  String get colorLabel => 'Color: ';
+  String get colorLabel => 'Couleur : ';
 
   @override
-  String get iconLabel => 'Icon: ';
+  String get iconLabel => 'Icône : ';
 
   @override
-  String get nameLabel => 'Name';
+  String get nameLabel => 'Nom';
 
   @override
   String get idLabel => 'ID';
 
   @override
   String get keyImportDescription =>
-      'Please enter the accessory parameters. They can be found in the exported accessory file.';
+      'Saisissez les paramètres de l\'accessoire. Ils se trouvent dans le fichier d\'accessoire exporté.';
 
   @override
-  String get exportKeyExplanation => 'Key Overview';
+  String get exportKeyExplanation => 'Aperçu des clés';
 
   @override
   String get deploymentKeyPlaceholder => '<ADVERTISEMENT_KEY>';
 
   @override
   String inactiveAccessoriesSkipped(int count) {
-    return ' $count inactive accessories skipped.';
+    return ' $count accessoires inactifs ignorés.';
   }
 
   @override
@@ -465,30 +470,30 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get justNow => ' · just now';
+  String get justNow => ' · à l\'instant';
 
   @override
   String minutesAgo(int count) {
-    return ' · $count min ago';
+    return ' · il y a $count min';
   }
 
   @override
   String hoursAgo(int count) {
-    return ' · $count h ago';
+    return ' · il y a $count h';
   }
 
   @override
   String daysAgo(int count) {
-    return ' · $count d ago';
+    return ' · il y a $count j';
   }
 
   @override
   String historyReports(String name, int count) {
-    return '$name ($count history reports)';
+    return '$name ($count rapports historiques)';
   }
 
   @override
   String latitudeLongitude(String latitude, String longitude) {
-    return 'Lat: $latitude, Lng: $longitude';
+    return 'Lat : $latitude, Lng : $longitude';
   }
 }

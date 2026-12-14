@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/accessory/accessory_list_item.dart';
 import 'package:macless_haystack/accessory/accessory_list_item_placeholder.dart';
+import 'package:macless_haystack/accessory/accessory_detail.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/accessory/no_accessories.dart';
 import 'package:macless_haystack/history/accessory_history.dart';
@@ -112,6 +113,9 @@ class _AccessoryListState extends State<AccessoryList> {
                     children: accessories.asMap().entries.map((entry) {
                       final index = entry.key;
                       final accessory = entry.value;
+                      final actionColor = Theme.of(context).colorScheme.primary;
+                      final actionForegroundColor =
+                          Theme.of(context).colorScheme.onPrimary;
                       // Calculate distance from users devices location
                       Widget? trailing;
                       if (locationModel.here != null &&
@@ -127,25 +131,39 @@ class _AccessoryListState extends State<AccessoryList> {
                       // Get human readable location
                       return Slidable(
                         key: ValueKey(accessory),
-                        startActionPane: !accessory.isActive
-                            ? null
-                            : ActionPane(
-                                key: ValueKey(accessory),
-                                motion: const ScrollMotion(),
-                                dragDismissible: false,
-                                children: [
-                                    SlidableAction(
-                                      onPressed: (context) async {
-                                        await widget
-                                            .loadLocationUpdates(accessory);
-                                      },
-                                      foregroundColor:
-                                          Theme.of(context).primaryColor,
-                                      icon: Icons.refresh,
-                                      label:
-                                          AppLocalizations.of(context).refresh,
+                        startActionPane: ActionPane(
+                          key: ValueKey(accessory),
+                          motion: const ScrollMotion(),
+                          dragDismissible: false,
+                          children: [
+                            SlidableAction(
+                              onPressed: (context) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => AccessoryDetail(
+                                      accessory: accessory,
                                     ),
-                                  ]),
+                                  ),
+                                );
+                              },
+                              backgroundColor: actionColor,
+                              foregroundColor: actionForegroundColor,
+                              icon: Icons.edit,
+                              label: AppLocalizations.of(context).editAccessory,
+                            ),
+                            if (accessory.isActive)
+                              SlidableAction(
+                                onPressed: (context) async {
+                                  await widget.loadLocationUpdates(accessory);
+                                },
+                                backgroundColor: actionColor,
+                                foregroundColor: actionForegroundColor,
+                                icon: Icons.refresh,
+                                label: AppLocalizations.of(context).refresh,
+                              ),
+                          ],
+                        ),
                         endActionPane: ActionPane(
                           motion: const DrawerMotion(),
                           children: [
@@ -161,7 +179,8 @@ class _AccessoryListState extends State<AccessoryList> {
                                         accessory.name);
                                   }
                                 },
-                                foregroundColor: Theme.of(context).primaryColor,
+                                backgroundColor: actionColor,
+                                foregroundColor: actionForegroundColor,
                                 icon: Icons.directions,
                                 label: AppLocalizations.of(context).navigate,
                               ),
@@ -176,7 +195,8 @@ class _AccessoryListState extends State<AccessoryList> {
                                             )),
                                   );
                                 },
-                                backgroundColor: Theme.of(context).primaryColor,
+                                backgroundColor: actionColor,
+                                foregroundColor: actionForegroundColor,
                                 icon: Icons.history,
                                 label: AppLocalizations.of(context).history,
                               ),
@@ -191,8 +211,8 @@ class _AccessoryListState extends State<AccessoryList> {
                                   accessoryRegistry.editAccessory(
                                       accessory, newAccessory);
                                 },
-                                backgroundColor: Colors.green,
-                                foregroundColor: Colors.white,
+                                backgroundColor: actionColor,
+                                foregroundColor: actionForegroundColor,
                                 icon: Icons.toggle_on_outlined,
                                 label: AppLocalizations.of(context).activate,
                               ),

@@ -142,6 +142,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccessory => 'Delete Accessory';
 
   @override
+  String get editAccessory => 'Edit';
+
+  @override
   String get allAccessoryDataDeleted =>
       'All current and historical data deleted';
 

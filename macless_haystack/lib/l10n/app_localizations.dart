@@ -349,6 +349,12 @@ abstract class AppLocalizations {
   /// **'Delete Accessory'**
   String get deleteAccessory;
 
+  /// No description provided for @editAccessory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAccessory;
+
   /// No description provided for @allAccessoryDataDeleted.
   ///
   /// In en, this message translates to:

@@ -58,6 +58,7 @@
   ,"changesSaved": "Changes saved!"
   ,"resetAccessory": "Reset Accessory"
   ,"deleteAccessory": "Delete Accessory"
+  ,"editAccessory": "Edit"
   ,"allAccessoryDataDeleted": "All current and historical data deleted"
   ,"pickAColor": "Pick a color"
   ,"color": "Color"
