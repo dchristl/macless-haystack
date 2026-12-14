@@ -9,6 +9,7 @@
   "noNewLocations": "Não foram encontradas novas localizações.",
   "newLocationReportsFound": "Foram encontrados {count} novos relatórios de localização.{inactiveMessage}",
   "couldNotUpdateLocations": "Não foi possível atualizar as localizações. Verifique o endpoint e tente novamente.",
+  "couldNotLoadAccessories": "Não foi possível carregar os acessórios do armazenamento seguro.",
   "retry": "Tentar novamente",
   "noLocationData": "Ainda não existem dados de localização. Atualize para obter os relatórios mais recentes.",
   "fitAllAccessories": "Mostrar todos os acessórios",

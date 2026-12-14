@@ -9,6 +9,7 @@
   "noNewLocations": "Nessuna nuova posizione trovata.",
   "newLocationReportsFound": "Trovati {count} nuovi report di posizione.{inactiveMessage}",
   "couldNotUpdateLocations": "Impossibile aggiornare le posizioni. Controlla l'endpoint e riprova.",
+  "couldNotLoadAccessories": "Impossibile caricare gli accessori dall'archiviazione sicura.",
   "retry": "Riprova",
   "noLocationData": "Nessun dato di posizione. Aggiorna per ottenere gli ultimi report.",
   "fitAllAccessories": "Mostra tutti gli accessori",

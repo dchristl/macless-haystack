@@ -9,6 +9,7 @@
   "noNewLocations": "Keine neuen Standorte gefunden.",
   "newLocationReportsFound": "{count} neue Standortberichte gefunden.{inactiveMessage}",
   "couldNotUpdateLocations": "Standorte konnten nicht aktualisiert werden. Prüfe den Endpoint und versuche es erneut.",
+  "couldNotLoadAccessories": "Zubehör konnte nicht aus dem sicheren Speicher geladen werden.",
   "retry": "Erneut versuchen",
   "noLocationData": "Noch keine Standortdaten. Aktualisiere, um die neuesten Berichte abzurufen.",
   "fitAllAccessories": "Alle Zubehörteile anzeigen",

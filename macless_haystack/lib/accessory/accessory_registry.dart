@@ -18,6 +18,7 @@ class AccessoryRegistry extends ChangeNotifier {
   List<Accessory> _accessories = [];
   bool loading = false;
   bool initialLoadFinished = false;
+  Object? storageError;
 
   var logger = Logger(
     printer: PrettyPrinter(methodCount: 0),
@@ -35,32 +36,35 @@ class AccessoryRegistry extends ChangeNotifier {
   /// Loads the user's accessories from persistent storage.
   Future<void> loadAccessories() async {
     loading = true;
-
-    String? serialized;
+    storageError = null;
+    notifyListeners();
 
     try {
-      serialized = await _storage.read(key: accessoryStorageKey);
-    } catch (e) {
-      serialized = null;
-    }
-
-    if (serialized != null) {
-      List accessoryJson = json.decode(serialized);
-      List<Accessory> loadedAccessories =
-          accessoryJson.map((val) => Accessory.fromJson(val)).toList();
-      _accessories = loadedAccessories;
-      clearInvalidAccessories(_accessories);
-      if (_accessories.length != loadedAccessories.length) {
-        _storeAccessories();
+      final serialized = await _storage.read(key: accessoryStorageKey);
+      if (serialized != null) {
+        final List accessoryJson = json.decode(serialized);
+        final loadedAccessories =
+            accessoryJson.map((val) => Accessory.fromJson(val)).toList();
+        _accessories = loadedAccessories;
+        await clearInvalidAccessories(_accessories);
+        if (_accessories.length != loadedAccessories.length) {
+          await _storeAccessories();
+        }
+      } else {
+        _accessories = [];
       }
-    } else {
-      _accessories = [];
+      await loadHistory();
+    } catch (error, stackTrace) {
+      storageError = error;
+      logger.e(
+        'Could not load accessories from secure storage',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      loading = false;
+      notifyListeners();
     }
-    await loadHistory();
-
-    loading = false;
-
-    notifyListeners();
   }
 
   set setStorage(FlutterSecureStorage s) {
@@ -135,9 +139,9 @@ class AccessoryRegistry extends ChangeNotifier {
       historyEntries[accessory] = fillLocationHistory(reports, accessory);
     }
     // Store updated lastLocation and datePublished for accessories
-    _storeAccessories();
+    await _storeAccessories();
 
-    _storeHistory(historyEntries);
+    await _storeHistory(historyEntries);
 
     initialLoadFinished = true;
     notifyListeners();
@@ -172,7 +176,7 @@ class AccessoryRegistry extends ChangeNotifier {
     });
 
     var historyJson = jsonEncode(historyEntriesAsJson);
-    _storage.write(key: historyStorageKey, value: historyJson);
+    await _storage.write(key: historyStorageKey, value: historyJson);
   }
 
   /// Stores the user's accessories in persistent storage.
@@ -182,7 +186,7 @@ class AccessoryRegistry extends ChangeNotifier {
   }
 
   /// Adds a new accessory to this registry.
-  void addAccessory(Accessory accessory) {
+  Future<void> addAccessory(Accessory accessory) async {
     Accessory? foundOne;
     for (var acc in _accessories) {
       if (accessory.hashedPublicKey == acc.hashedPublicKey) {
@@ -195,18 +199,17 @@ class AccessoryRegistry extends ChangeNotifier {
     }
 
     _accessories.add(accessory);
-    _storeAccessories();
+    await _storeAccessories();
     notifyListeners();
   }
 
   /// Removes [accessory] from this registry.
-  void removeAccessory(Accessory accessory) {
+  Future<void> removeAccessory(Accessory accessory) async {
     _accessories.remove(accessory);
-    accessory.getHashedPublicKey().then((publicKey) {
-      _storage.delete(key: publicKey);
-    });
+    final publicKey = await accessory.getHashedPublicKey();
+    await _storage.delete(key: publicKey);
 
-    _storeAccessories();
+    await _storeAccessories();
     notifyListeners();
   }
 
@@ -272,18 +275,20 @@ class AccessoryRegistry extends ChangeNotifier {
             'Report skipped, because of anomaly data (lat: ${report.latitude}, lon: ${report.longitude}, acc: ${report.accuracy})');
       }
     }
-    _storeAccessories();
+    await _storeAccessories();
     return accessory.locationHistory;
   }
 
   /// Updates [oldAccessory] with the values from [newAccessory].
-  void editAccessory(Accessory oldAccessory, Accessory newAccessory) {
+  Future<void> editAccessory(
+      Accessory oldAccessory, Accessory newAccessory) async {
     oldAccessory.update(newAccessory);
-    _storeAccessories();
+    await _storeAccessories();
     notifyListeners();
   }
 
-  void clearInvalidAccessories(List<Accessory> loadedAccessories) async {
+  Future<void> clearInvalidAccessories(
+      List<Accessory> loadedAccessories) async {
     List<int> indicesToRemove = [];
     for (int i = 0; i < accessories.length; i++) {
       bool containsKey =
@@ -298,15 +303,15 @@ class AccessoryRegistry extends ChangeNotifier {
     }
   }
 
-  void deleteData(Accessory accessory) {
+  Future<void> deleteData(Accessory accessory) async {
     accessory.lastBatteryStatus = null;
     accessory.lastLocation = null;
     accessory.hashesWithTS.clear();
     accessory.datePublished = DateTime(1970);
     accessory.place = Future.value(null);
     accessory.locationHistory.clear();
-    _removeHistoryEntry(accessory);
-    _storeAccessories();
+    await _removeHistoryEntry(accessory);
+    await _storeAccessories();
     notifyListeners();
   }
 
@@ -322,11 +327,11 @@ class AccessoryRegistry extends ChangeNotifier {
     await _storage.write(key: historyStorageKey, value: jsonEncode(historyMap));
   }
 
-  void saveOrderUpdates(List<Accessory> newOrder) {
+  Future<void> saveOrderUpdates(List<Accessory> newOrder) async {
     final Map<Accessory, int> positionMap = {
       for (int i = 0; i < newOrder.length; i++) newOrder[i]: i,
     };
     _accessories.sort((a, b) => positionMap[a]!.compareTo(positionMap[b]!));
-    _storeAccessories();
+    await _storeAccessories();
   }
 }

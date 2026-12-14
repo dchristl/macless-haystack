@@ -41,6 +41,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível atualizar as localizações. Verifique o endpoint e tente novamente.';
 
   @override
+  String get couldNotLoadAccessories =>
+      'Não foi possível carregar os acessórios do armazenamento seguro.';
+
+  @override
   String get retry => 'Tentar novamente';
 
   @override

@@ -240,6 +240,6 @@ class _DashboardState extends State<Dashboard> {
   Future<void> saveAccessories(List<Accessory> accessories) async {
     var accessoryRegistry =
         Provider.of<AccessoryRegistry>(context, listen: false);
-    accessoryRegistry.saveOrderUpdates(accessories);
+    await accessoryRegistry.saveOrderUpdates(accessories);
   }
 }

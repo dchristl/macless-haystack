@@ -41,6 +41,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile aggiornare le posizioni. Controlla l\'endpoint e riprova.';
 
   @override
+  String get couldNotLoadAccessories =>
+      'Impossibile caricare gli accessori dall\'archiviazione sicura.';
+
+  @override
   String get retry => 'Riprova';
 
   @override

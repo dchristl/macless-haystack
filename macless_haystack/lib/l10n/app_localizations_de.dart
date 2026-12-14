@@ -41,6 +41,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Standorte konnten nicht aktualisiert werden. Prüfe den Endpoint und versuche es erneut.';
 
   @override
+  String get couldNotLoadAccessories =>
+      'Zubehör konnte nicht aus dem sicheren Speicher geladen werden.';
+
+  @override
   String get retry => 'Erneut versuchen';
 
   @override

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -50,10 +51,10 @@ class _ItemFileImportState extends State<ItemFileImport> {
   void initState() {
     super.initState();
 
-    _initStateAsync(widget.bytes);
+    unawaited(_initStateAsync(widget.bytes));
   }
 
-  void _initStateAsync(Uint8List bytes) async {
+  Future<void> _initStateAsync(Uint8List bytes) async {
     // Parse the JSON file and read all contained accessories
     try {
       var accessoryDTOs = await _parseAccessories(bytes);
@@ -95,7 +96,7 @@ class _ItemFileImportState extends State<ItemFileImport> {
       var shouldImport = selected?[i] ?? false;
 
       if (shouldImport) {
-        _importAccessory(registry, accessoryDTO);
+        await _importAccessory(registry, accessoryDTO);
       }
     }
 
@@ -105,19 +106,20 @@ class _ItemFileImportState extends State<ItemFileImport> {
                 element ? previousValue + 1 : previousValue) ??
         0;
     if (nrOfImports > 0) {
+      if (!mounted) {
+        return;
+      }
       var snackbar = SnackBar(
         content: Text(
           AppLocalizations.of(context).successfullyImported(nrOfImports),
         ),
       );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(snackbar);
-      }
+      ScaffoldMessenger.of(context).showSnackBar(snackbar);
     }
   }
 
   /// Import a specific [accessory] by converting the DTO to the internal representation.
-  void _importAccessory(
+  Future<void> _importAccessory(
       AccessoryRegistry registry, AccessoryDTO accessoryDTO) async {
     Color color = Colors.grey;
     if (accessoryDTO.colorComponents.length == 4) {
@@ -156,7 +158,7 @@ class _ItemFileImportState extends State<ItemFileImport> {
         lastBatteryStatus: null,
         additionalKeys: additionalPublicKeys);
 
-    registry.addAccessory(newAccessory);
+    await registry.addAccessory(newAccessory);
   }
 
   @override

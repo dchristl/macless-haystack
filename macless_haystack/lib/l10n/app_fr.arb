@@ -9,6 +9,7 @@
   "noNewLocations": "Aucun nouvel emplacement trouvé.",
   "newLocationReportsFound": "{count} nouveaux rapports d'emplacement trouvés.{inactiveMessage}",
   "couldNotUpdateLocations": "Impossible de mettre à jour les emplacements. Vérifiez le endpoint et réessayez.",
+  "couldNotLoadAccessories": "Impossible de charger les accessoires depuis le stockage sécurisé.",
   "retry": "Réessayer",
   "noLocationData": "Aucune donnée d'emplacement. Actualisez pour récupérer les derniers rapports.",
   "fitAllAccessories": "Afficher tous les accessoires",

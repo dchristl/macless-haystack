@@ -41,6 +41,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not update locations. Check the endpoint and try again.';
 
   @override
+  String get couldNotLoadAccessories =>
+      'Could not load accessories from secure storage.';
+
+  @override
   String get retry => 'Retry';
 
   @override

@@ -17,13 +17,17 @@ class UserPreferences extends ChangeNotifier {
   /// The shared preferences storage.
   SharedPreferences? _prefs;
 
-  /// Manages information about the users preferences.
-  UserPreferences() {
-    _initializeAsync();
+  UserPreferences._();
+
+  /// Creates initialized user preferences.
+  static Future<UserPreferences> create() async {
+    final preferences = UserPreferences._();
+    await preferences._initialize();
+    return preferences;
   }
 
   /// Initialize shared preferences access
-  void _initializeAsync() async {
+  Future<void> _initialize() async {
     _prefs = await SharedPreferences.getInstance();
 
     // For Debugging:

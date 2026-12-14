@@ -145,10 +145,13 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
     );
   }
 
-  void _resetAccessory() {
+  Future<void> _resetAccessory() async {
     final accessoryRegistry =
         Provider.of<AccessoryRegistry>(context, listen: false);
-    accessoryRegistry.deleteData(widget.accessory);
+    await accessoryRegistry.deleteData(widget.accessory);
+    if (!mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(AppLocalizations.of(context).allAccessoryDataDeleted),
@@ -156,13 +159,13 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
     );
   }
 
-  void _saveChanges() {
+  Future<void> _saveChanges() async {
     if (_formKey.currentState?.validate() != true) {
       return;
     }
     final accessoryRegistry =
         Provider.of<AccessoryRegistry>(context, listen: false);
-    accessoryRegistry.editAccessory(widget.accessory, newAccessory);
+    await accessoryRegistry.editAccessory(widget.accessory, newAccessory);
   }
 
   void _showActionSheet() {
@@ -175,9 +178,9 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
             ListTile(
               leading: const Icon(Icons.restore),
               title: Text(AppLocalizations.of(context).resetAccessory),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                _resetAccessory();
+                await _resetAccessory();
               },
             ),
             ListTile(
@@ -186,9 +189,9 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
                 color: Theme.of(context).colorScheme.error,
               ),
               title: Text(AppLocalizations.of(context).deleteAccessory),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                _deleteAccessory();
+                await _deleteAccessory();
               },
             ),
           ],
@@ -197,10 +200,12 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
     );
   }
 
-  void _deleteAccessory() {
+  Future<void> _deleteAccessory() async {
     final accessoryRegistry =
         Provider.of<AccessoryRegistry>(context, listen: false);
-    accessoryRegistry.removeAccessory(widget.accessory);
-    Navigator.pop(context);
+    await accessoryRegistry.removeAccessory(widget.accessory);
+    if (mounted) {
+      Navigator.pop(context);
+    }
   }
 }

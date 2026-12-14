@@ -21,6 +21,7 @@
     }
   },
   "couldNotUpdateLocations": "Could not update locations. Check the endpoint and try again.",
+  "couldNotLoadAccessories": "Could not load accessories from secure storage.",
   "retry": "Retry",
   "noLocationData": "No location data yet. Refresh to fetch the latest reports.",
   "fitAllAccessories": "Fit all accessories",

@@ -202,13 +202,13 @@ class _AccessoryListState extends State<AccessoryList> {
                               ),
                             if (!accessory.isActive)
                               SlidableAction(
-                                onPressed: (context) {
+                                onPressed: (context) async {
                                   var accessoryRegistry =
                                       Provider.of<AccessoryRegistry>(context,
                                           listen: false);
                                   var newAccessory = accessory.clone();
                                   newAccessory.isActive = true;
-                                  accessoryRegistry.editAccessory(
+                                  await accessoryRegistry.editAccessory(
                                       accessory, newAccessory);
                                 },
                                 backgroundColor: actionColor,

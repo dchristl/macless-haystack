@@ -13,18 +13,31 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Settings.init();
   await initializeDateFormatting();
-  runApp(const MyApp());
+  final userPreferences = await UserPreferences.create();
+  final accessoryRegistry = AccessoryRegistry();
+  await accessoryRegistry.loadAccessories();
+  runApp(MyApp(
+    userPreferences: userPreferences,
+    accessoryRegistry: accessoryRegistry,
+  ));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final UserPreferences userPreferences;
+  final AccessoryRegistry accessoryRegistry;
+
+  const MyApp({
+    super.key,
+    required this.userPreferences,
+    required this.accessoryRegistry,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (ctx) => AccessoryRegistry()),
-        ChangeNotifierProvider(create: (ctx) => UserPreferences()),
+        ChangeNotifierProvider.value(value: accessoryRegistry),
+        ChangeNotifierProvider.value(value: userPreferences),
         ChangeNotifierProvider(create: (ctx) => LocationModel()),
       ],
       child: MaterialApp(
@@ -51,20 +64,6 @@ class AppLayout extends StatefulWidget {
 
 class _AppLayoutState extends State<AppLayout> {
   @override
-  initState() {
-    super.initState();
-
-    var accessoryRegistry =
-        Provider.of<AccessoryRegistry>(context, listen: false);
-    accessoryRegistry.loadAccessories();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
   void didChangeDependencies() {
     // Precache logo for faster load times (e.g. on the splash screen)
     precacheImage(const AssetImage('assets/OpenHaystackIcon.png'), context);
@@ -73,9 +72,13 @@ class _AppLayoutState extends State<AppLayout> {
 
   @override
   Widget build(BuildContext context) {
-    bool isInitialized = context.watch<UserPreferences>().initialized;
-    bool isLoading = context.watch<AccessoryRegistry>().loading;
-    if (!isInitialized || isLoading) {
+    final accessoryRegistry = context.watch<AccessoryRegistry>();
+    if (accessoryRegistry.storageError != null) {
+      return Center(
+        child: Text(AppLocalizations.of(context).couldNotLoadAccessories),
+      );
+    }
+    if (accessoryRegistry.loading) {
       return const Splashscreen();
     }
 

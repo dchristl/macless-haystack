@@ -157,6 +157,12 @@ abstract class AppLocalizations {
   /// **'Could not update locations. Check the endpoint and try again.'**
   String get couldNotUpdateLocations;
 
+  /// No description provided for @couldNotLoadAccessories.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load accessories from secure storage.'**
+  String get couldNotLoadAccessories;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:

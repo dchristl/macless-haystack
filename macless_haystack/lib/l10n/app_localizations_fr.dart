@@ -41,6 +41,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de mettre à jour les emplacements. Vérifiez le endpoint et réessayez.';
 
   @override
+  String get couldNotLoadAccessories =>
+      'Impossible de charger les accessoires depuis le stockage sécurisé.';
+
+  @override
   String get retry => 'Réessayer';
 
   @override
