@@ -19,17 +19,14 @@ class AccessoryColorSelector {
         return AlertDialog(
           title: Text(AppLocalizations.of(context).pickAColor),
           content: SingleChildScrollView(
-              child: flutter_material.MaterialApp(
-            debugShowCheckedModeBanner: false,
-            home: flutter_material.Material(
-              type: flutter_material.MaterialType.transparency,
-              child: ColorPicker(
-                hexInputBar: true,
-                pickerColor: currentColor,
-                onColorChanged: (Color newColor) {
-                  currentColor = newColor;
-                },
-              ),
+              child: flutter_material.Material(
+            type: flutter_material.MaterialType.transparency,
+            child: ColorPicker(
+              hexInputBar: true,
+              pickerColor: currentColor,
+              onColorChanged: (Color newColor) {
+                currentColor = newColor;
+              },
             ),
           )),
           actions: <Widget>[

@@ -104,10 +104,11 @@ class ServerHandler(BaseHTTPRequestHandler):
 
     def addCORSHeaders(self):
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, OPTIONS')
-        self.send_header("Access-Control-Allow-Headers", "X-Requested-With")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Headers", "Authorization")
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header(
+            "Access-Control-Allow-Headers",
+            "X-Requested-With, Content-Type, Authorization",
+        )
         self.send_header("Access-Control-Allow-Private-Network","true")
 
     def authenticate(self):
