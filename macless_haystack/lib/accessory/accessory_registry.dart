@@ -35,6 +35,16 @@ class AccessoryRegistry extends ChangeNotifier {
   UnmodifiableListView<Accessory> get accessories =>
       UnmodifiableListView(_accessories);
 
+  /// Replaces the in-memory data for an explicitly enabled demo session.
+  void setDemoAccessories(List<Accessory> demoAccessories) {
+    _accessories = demoAccessories;
+    for (final accessory in _accessories) {
+      accessory.locationModel = locationModel;
+    }
+    initialLoadFinished = true;
+    notifyListeners();
+  }
+
   /// Loads the user's accessories from persistent storage.
   Future<void> loadAccessories() async {
     loading = true;

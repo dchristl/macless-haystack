@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:logger/logger.dart';
 import 'package:macless_haystack/item_management/refresh_action.dart';
+import 'package:macless_haystack/demo/demo_data.dart';
 import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/dashboard/accessory_map_list_vert.dart';
@@ -65,12 +66,13 @@ class _DashboardState extends State<Dashboard> {
     var locationPreferenceKnown =
         userPreferences.locationPreferenceKnown ?? false;
     var locationAccessWanted = userPreferences.locationAccessWanted ?? false;
-    if (!locationPreferenceKnown || locationAccessWanted) {
+    if (!isDemoMode && (!locationPreferenceKnown || locationAccessWanted)) {
       locationModel.requestLocationUpdates();
     }
     // Load new location reports on app start
-    if (Settings.getValue<bool>(fetchLocationOnStartupKey,
-        defaultValue: true)!) {
+    if (!isDemoMode &&
+        Settings.getValue<bool>(fetchLocationOnStartupKey,
+            defaultValue: true)!) {
       loadLocationUpdates(null);
     }
   }

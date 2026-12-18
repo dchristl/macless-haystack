@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/dashboard/dashboard.dart';
+import 'package:macless_haystack/demo/demo_data.dart';
 import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/location/location_model.dart';
@@ -17,23 +18,66 @@ Future<void> main() async {
   final locationModel = LocationModel();
   final accessoryRegistry = AccessoryRegistry(locationModel: locationModel);
   await accessoryRegistry.loadAccessories();
+  if (isDemoMode) {
+    accessoryRegistry
+        .setDemoAccessories(await DemoData.createAccessories(locationModel));
+  }
   runApp(MyApp(
     userPreferences: userPreferences,
     accessoryRegistry: accessoryRegistry,
     locationModel: locationModel,
+    locale: _demoLocale,
+    themeMode: _demoThemeMode,
   ));
+}
+
+const _demoLocaleName =
+    String.fromEnvironment('MACLESS_DEMO_LOCALE', defaultValue: '');
+const _demoThemeName =
+    String.fromEnvironment('MACLESS_DEMO_THEME', defaultValue: '');
+
+Locale? get _demoLocale {
+  if (!isDemoMode) {
+    return null;
+  }
+  switch (_demoLocaleName) {
+    case 'de':
+      return const Locale('de');
+    case 'en':
+      return const Locale('en');
+    default:
+      return null;
+  }
+}
+
+ThemeMode get _demoThemeMode {
+  if (!isDemoMode) {
+    return ThemeMode.system;
+  }
+  switch (_demoThemeName) {
+    case 'light':
+      return ThemeMode.light;
+    case 'dark':
+      return ThemeMode.dark;
+    default:
+      return ThemeMode.system;
+  }
 }
 
 class MyApp extends StatelessWidget {
   final UserPreferences userPreferences;
   final AccessoryRegistry accessoryRegistry;
   final LocationModel locationModel;
+  final Locale? locale;
+  final ThemeMode themeMode;
 
   const MyApp({
     super.key,
     required this.userPreferences,
     required this.accessoryRegistry,
     required this.locationModel,
+    this.locale,
+    this.themeMode = ThemeMode.system,
   });
 
   @override
@@ -51,8 +95,10 @@ class MyApp extends StatelessWidget {
           GlobalMaterialLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
+        locale: locale,
         theme: ThemeData(primarySwatch: Colors.blue),
         darkTheme: ThemeData.dark(),
+        themeMode: themeMode,
         home: const AppLayout(),
       ),
     );

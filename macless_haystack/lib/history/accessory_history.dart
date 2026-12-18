@@ -121,7 +121,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                   TileLayer(
                       tileProvider: NetworkTileProvider(),
                       urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
                       userAgentPackageName: 'de.dchristl.headlesshaystack',
                       tileBuilder: (context, child, tile) {
                         var isDark =

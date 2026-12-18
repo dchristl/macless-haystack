@@ -170,7 +170,7 @@ class _AccessoryMapState extends State<AccessoryMap> {
                     )
                   : child;
             },
-            urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            urlTemplate: "https://tile.openstreetmap.de/{z}/{x}/{y}.png",
             userAgentPackageName: 'de.dchristl.headlesshaystack',
           ),
           MarkerLayer(
