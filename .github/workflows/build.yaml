@@ -31,11 +31,6 @@ jobs:
             exit 1
           fi
           echo "Tag ${TAG} does not exist"
-      - name: Remove old artifacts
-        uses: c-hive/gha-remove-artifacts@v1.8.0
-        with:
-          age: '90 seconds'
-          skip-recent: 3
 
   docker:
     needs: prepare
