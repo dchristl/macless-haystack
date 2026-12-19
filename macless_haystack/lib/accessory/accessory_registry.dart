@@ -84,28 +84,20 @@ class AccessoryRegistry extends ChangeNotifier {
   Future<int> loadLocationReports(
       Iterable<Accessory> currentAccessories) async {
     final accessories = currentAccessories.toList(growable: false);
-    List<Future<List<FindMyLocationReport>>> runningLocationRequests = [];
 
     // request location updates for all accessories simultaneously
     String? url = Settings.getValue<String>(endpointUrl);
-    for (var i = 0; i < accessories.length; i++) {
-      var accessory = accessories[i];
-
-      var keyPair =
+    final runningLocationRequests = accessories.map((accessory) async {
+      final keyPair =
           await FindMyController.getKeyPair(accessory.hashedPublicKey);
-
-      List<FindMyKeyPair> hashedPublicKeys = await Future.wait(
+      final hashedPublicKeys = await Future.wait(
         accessory.additionalKeys.map(FindMyController.getKeyPair),
       );
-
       hashedPublicKeys.add(keyPair);
+      return FindMyController.computeResults(hashedPublicKeys, url);
+    }).toList(growable: false);
 
-      var locationRequest =
-          FindMyController.computeResults(hashedPublicKeys, url);
-      runningLocationRequests.add(locationRequest);
-    }
-
-    var reportsForAccessories = await Future.wait(runningLocationRequests);
+    final reportsForAccessories = await Future.wait(runningLocationRequests);
     int out = 0;
     Map<Accessory, Future<List<Pair<dynamic, dynamic>>>> historyEntries = {};
     for (var i = 0; i < accessories.length; i++) {
@@ -210,7 +202,7 @@ class AccessoryRegistry extends ChangeNotifier {
 
   Future<List<Pair<dynamic, dynamic>>> fillLocationHistory(
       List<FindMyLocationReport> reports, Accessory accessory) async {
-    List<FindMyLocationReport> decryptedReports = [];
+    final reportsToDecrypt = <FindMyLocationReport>[];
     //Decrypt only reports that are not already decrypted
     int count = 0;
     //This will be achieved by saving the hash(payload) of all already decrypted reports
@@ -219,12 +211,13 @@ class AccessoryRegistry extends ChangeNotifier {
       if (!accessory.containsHash(currHash)) {
         accessory.addDecryptedHash(currHash);
         logger.d('Decrypting report $i of ${reports.length} with id $currHash');
-        await reports[i].decrypt();
-        decryptedReports.add(reports[i]);
+        reportsToDecrypt.add(reports[i]);
       } else {
         count++;
       }
     }
+    await Future.wait(reportsToDecrypt.map((report) => report.decrypt()));
+    final decryptedReports = reportsToDecrypt;
     logger.d(
         '${reports.length - count} reports decrypted. Decryption of $count reports skipped, because they are already fetched and decrypted.');
     //All hashes, that are not in the reports anymore can be deleted, because they are out of time
