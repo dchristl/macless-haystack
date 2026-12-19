@@ -7,6 +7,11 @@ import 'package:pointycastle/src/utils.dart' as pc_utils;
 import 'package:macless_haystack/findMy/models.dart';
 import 'package:macless_haystack/accessory/accessory_battery.dart';
 
+/// AES-GCM and secp224r1 helpers for decrypting Find My reports.
+///
+/// The implementation follows the report payload layout: timestamp and
+/// confidence, ephemeral public key, encrypted coordinates/status, and
+/// authentication tag.
 class DecryptReports {
   /// Decrypts a given [FindMyReport] with the given private key.
   static Future<FindMyLocationReport> decryptReport(

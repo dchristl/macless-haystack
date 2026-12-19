@@ -72,8 +72,7 @@ class _DeploymentDetailsState extends State<DeploymentDetails> {
           onStepContinue: () {
             // Continue button clicked
             if (_index == stepCount - 1) {
-              // TODO: Mark accessory as deployed
-              // Deployment finished
+              // Deployment is complete; close the detail and deployment pages.
               Navigator.pop(context);
               Navigator.pop(context);
             } else {

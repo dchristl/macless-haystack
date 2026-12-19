@@ -45,16 +45,24 @@ class FindMyLocationReport {
     hash = result['payload'] as String?;
   }
 
+  /// Returns the report coordinates as a simple [Location] value.
   Location get location => Location(latitude!, longitude!);
 
+  /// Whether this report still contains encrypted data.
   bool isEncrypted() {
     return latitude == null;
   }
 
+  /// Returns the hashed advertisement key associated with this report.
   String? getId() {
     return id;
   }
 
+  /// Decrypts this report and replaces its transient payload with coordinates,
+  /// timestamp, accuracy, confidence, and battery status.
+  ///
+  /// The private key and encrypted result are removed after a successful
+  /// decryption because they are no longer needed.
   Future<void> decrypt() async {
     {
       await Future.delayed(const Duration(
@@ -93,6 +101,7 @@ class FindMyLocationReport {
   }
 }
 
+/// A latitude/longitude pair returned by a report.
 class Location {
   double latitude;
   double longitude;
@@ -115,6 +124,7 @@ class FindMyReport {
       this.payload, this.id, this.statusCode, this.confidence, this.timestamp);
 }
 
+/// An EC key pair used to derive and resolve Find My advertisement keys.
 class FindMyKeyPair {
   final ECPublicKey _publicKey;
   final ECPrivateKey _privateKey;

@@ -21,7 +21,7 @@ class LocationModel extends ChangeNotifier {
   /// Requests access to the device location from the user.
   ///
   /// Initializes the location services and requests location
-  /// access from the user if not granged.
+  /// access from the user if it is not already granted.
   /// Returns if location access was granted.
   Future<bool> requestLocationAccess() async {
     bool serviceEnabled;

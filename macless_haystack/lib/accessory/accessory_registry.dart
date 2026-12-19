@@ -84,6 +84,8 @@ class AccessoryRegistry extends ChangeNotifier {
     _storage = s;
   }
 
+  /// Loads persisted location history and attaches matching entries to the
+  /// current in-memory accessories.
   Future<void> loadHistory() async {
     String? history = await _storage.read(key: historyStorageKey);
     if (history != null) {
@@ -226,6 +228,10 @@ class AccessoryRegistry extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Decrypts and merges [reports] into [accessory] history.
+  ///
+  /// Already decrypted reports are skipped using their payload hashes.
+  /// Coordinates outside valid latitude/longitude ranges are ignored.
   Future<List<LocationHistoryEntry>> fillLocationHistory(
       List<FindMyLocationReport> reports, Accessory accessory) async {
     List<FindMyLocationReport> decryptedReports = [];
@@ -300,6 +306,7 @@ class AccessoryRegistry extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Removes loaded accessories whose private key is no longer in secure storage.
   Future<void> clearInvalidAccessories(
       List<Accessory> loadedAccessories) async {
     List<int> indicesToRemove = [];
@@ -316,6 +323,7 @@ class AccessoryRegistry extends ChangeNotifier {
     }
   }
 
+  /// Clears report-derived state and persisted history for [accessory].
   Future<void> deleteData(Accessory accessory) async {
     accessory.lastBatteryStatus = null;
     accessory.lastLocation = null;
@@ -340,6 +348,7 @@ class AccessoryRegistry extends ChangeNotifier {
     await _storage.write(key: historyStorageKey, value: jsonEncode(historyMap));
   }
 
+  /// Persists a reordered [newOrder] without changing accessory data.
   Future<void> saveOrderUpdates(List<Accessory> newOrder) async {
     final Map<Accessory, int> positionMap = {
       for (int i = 0; i < newOrder.length; i++) newOrder[i]: i,

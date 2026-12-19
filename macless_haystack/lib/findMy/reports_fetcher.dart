@@ -6,14 +6,19 @@ import 'package:logger/logger.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ReportsFetcher {
-  /// Fetches the location reports corresponding to the given hashed advertisement
-  /// key.
-  /// Throws [Exception] if no answer was received.
-  ///
   static var logger = Logger(
     printer: PrettyPrinter(methodCount: 0),
   );
 
+  /// Fetches encrypted location reports for [hashedAdvertisementKeys].
+  ///
+  /// Sends an HTTP POST containing the hashed advertisement keys and the
+  /// requested number of days. Authentication is optional and is sent as HTTP
+  /// Basic authentication when [user] or [pass] is not empty.
+  ///
+  /// On native platforms certificate errors are ignored to support local
+  /// endpoints with self-signed certificates. Throws [Exception] for
+  /// authentication failures, invalid responses, and non-success status codes.
   static Future<List> fetchLocationReports(
       Iterable<String> hashedAdvertisementKeys,
       int daysToFetch,

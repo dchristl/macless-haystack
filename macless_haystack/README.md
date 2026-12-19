@@ -46,6 +46,17 @@ Keys can be generated or imported from the running application.
 - `test/`: unit and widget tests
 - `assets/`: application icons and other bundled assets
 
+The feature-oriented source layout separates accessories, Find My report
+handling, location state, history, preferences, deployment instructions,
+item import/export and the dashboard. `main.dart` initializes providers and
+presents the root `MaterialApp`; `Provider` supplies the shared
+`AccessoryRegistry`, `LocationModel` and `UserPreferences` instances.
+
+Persistent accessory and history data is stored with
+`flutter_secure_storage`. The Find My report flow fetches encrypted reports
+from the endpoint, derives and caches private keys, decrypts reports locally
+and merges valid coordinates into accessory history.
+
 ### Building
 
 The project currently supports Android, Linux and web targets. iOS is not

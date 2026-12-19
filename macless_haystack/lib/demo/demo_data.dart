@@ -7,6 +7,10 @@ import 'package:macless_haystack/location/location_model.dart';
 
 const isDemoMode = bool.fromEnvironment('MACLESS_DEMO');
 
+/// Describes one deterministic accessory fixture used for screenshots and tests.
+///
+/// Demo private keys are intentionally fixed so the same public-key identifiers
+/// and history can be recreated on every run.
 class DemoAccessorySpec {
   final String id;
   final String name;
@@ -32,7 +36,13 @@ class DemoAccessorySpec {
   DateTime get datePublished => history.last.end;
 }
 
+/// Provides deterministic test accessories and location history.
+///
+/// The demo is enabled with `MACLESS_DEMO=true`. Locale and theme can be
+/// selected with `MACLESS_DEMO_LOCALE=de|en` and
+/// `MACLESS_DEMO_THEME=light|dark`.
 class DemoData {
+  /// The four accessories included in demo sessions.
   static final specs = <DemoAccessorySpec>[
     DemoAccessorySpec(
       id: 'demo-1',
@@ -140,6 +150,7 @@ class DemoData {
     ),
   ];
 
+  /// Imports demo keys and creates the in-memory accessory registry entries.
   static Future<List<Accessory>> createAccessories(
       LocationModel locationModel) async {
     final accessories = <Accessory>[];
@@ -167,6 +178,10 @@ class DemoData {
     return accessories;
   }
 
+  /// Builds the complete deterministic history for [spec].
+  ///
+  /// San Francisco uses several city locations to render multiple map markers
+  /// and lines. Other fixtures use their base locations for the generated reports.
   static List<LocationHistoryEntry> historyFor(DemoAccessorySpec spec) {
     final history = spec.history
         .map(

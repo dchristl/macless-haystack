@@ -11,6 +11,7 @@ import 'package:logger/logger.dart';
 
 import '../findMy/models.dart';
 
+/// A location observed during a specific time interval.
 class LocationHistoryEntry {
   final LatLng location;
   final DateTime start;
