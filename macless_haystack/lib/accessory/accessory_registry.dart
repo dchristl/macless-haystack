@@ -43,7 +43,7 @@ class AccessoryRegistry extends ChangeNotifier {
     } catch (e) {
       serialized = null;
     }
-    
+
     if (serialized != null) {
       List accessoryJson = json.decode(serialized);
       List<Accessory> loadedAccessories =
@@ -83,21 +83,20 @@ class AccessoryRegistry extends ChangeNotifier {
   /// Fetches new location reports and matches them to their accessory.
   Future<int> loadLocationReports(
       Iterable<Accessory> currentAccessories) async {
+    final accessories = currentAccessories.toList(growable: false);
     List<Future<List<FindMyLocationReport>>> runningLocationRequests = [];
 
     // request location updates for all accessories simultaneously
     String? url = Settings.getValue<String>(endpointUrl);
-    for (var i = 0; i < currentAccessories.length; i++) {
-      var accessory = currentAccessories.elementAt(i);
+    for (var i = 0; i < accessories.length; i++) {
+      var accessory = accessories[i];
 
       var keyPair =
           await FindMyController.getKeyPair(accessory.hashedPublicKey);
 
-      List<FindMyKeyPair> hashedPublicKeys =
-          await Stream.fromIterable(accessory.additionalKeys)
-              .asyncMap((hashedPublicKey) =>
-                  FindMyController.getKeyPair(hashedPublicKey))
-              .toList();
+      List<FindMyKeyPair> hashedPublicKeys = await Future.wait(
+        accessory.additionalKeys.map(FindMyController.getKeyPair),
+      );
 
       hashedPublicKeys.add(keyPair);
 
@@ -109,8 +108,8 @@ class AccessoryRegistry extends ChangeNotifier {
     var reportsForAccessories = await Future.wait(runningLocationRequests);
     int out = 0;
     Map<Accessory, Future<List<Pair<dynamic, dynamic>>>> historyEntries = {};
-    for (var i = 0; i < currentAccessories.length; i++) {
-      var accessory = currentAccessories.elementAt(i);
+    for (var i = 0; i < accessories.length; i++) {
+      var accessory = accessories[i];
       var reports = reportsForAccessories.elementAt(i);
       out += reports.length;
       logger.i(
@@ -119,7 +118,8 @@ class AccessoryRegistry extends ChangeNotifier {
       if (reports.where((element) => !element.isEncrypted()).isNotEmpty) {
         var lastReport =
             reports.where((element) => !element.isEncrypted()).first;
-        var reportDate = lastReport.timestamp ?? DateTime.fromMicrosecondsSinceEpoch(0);
+        var reportDate =
+            lastReport.timestamp ?? DateTime.fromMicrosecondsSinceEpoch(0);
         if (accessory.datePublished != null &&
             reportDate.isAfter(accessory.datePublished!)) {
           accessory.datePublished = reportDate;
@@ -164,9 +164,8 @@ class AccessoryRegistry extends ChangeNotifier {
       historyEntriesAsJson[key.id] = filtered;
     }
     //find all accessories not in list (inactive or single item refresh)
-    accessories
-        .where((a) => !historyEntriesAsJson.keys.toList().contains(a.id))
-        .forEach((a) {
+    final historyEntryIds = historyEntriesAsJson.keys.toSet();
+    accessories.where((a) => !historyEntryIds.contains(a.id)).forEach((a) {
       historyEntriesAsJson[a.id] = a.locationHistory;
     });
 
@@ -213,7 +212,6 @@ class AccessoryRegistry extends ChangeNotifier {
       List<FindMyLocationReport> reports, Accessory accessory) async {
     List<FindMyLocationReport> decryptedReports = [];
     //Decrypt only reports that are not already decrypted
-    Set<String> hashes = {};
     int count = 0;
     //This will be achieved by saving the hash(payload) of all already decrypted reports
     for (var i = 0; i < reports.length; i++) {
@@ -226,8 +224,6 @@ class AccessoryRegistry extends ChangeNotifier {
       } else {
         count++;
       }
-
-      hashes.add(currHash!);
     }
     logger.d(
         '${reports.length - count} reports decrypted. Decryption of $count reports skipped, because they are already fetched and decrypted.');
@@ -244,8 +240,7 @@ class AccessoryRegistry extends ChangeNotifier {
     if (decryptedReports.isNotEmpty) {
       var lastReport = decryptedReports[decryptedReports.length - 1];
       var oldTs = accessory.datePublished;
-      var latestReportTS =
-          lastReport.timestamp ??  DateTime(1971);
+      var latestReportTS = lastReport.timestamp ?? DateTime(1971);
 
       if (oldTs == null || oldTs.isBefore(latestReportTS)) {
         //only an actualization if oldTS is not set or is older than the latest of the new ones
