@@ -135,3 +135,4 @@ endpoint/venv/*
 *.iml
 .idea
 /macless_haystack/android/app/.cxx/**
+Dockerfile.local

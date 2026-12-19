@@ -24,10 +24,10 @@ applications and firmware for compatible tracking devices.
 
 ### 1. Prepare the endpoint
 
-You need Docker, an Apple ID with two-factor authentication and the proprietary
-`CoreADI.x86_64` library. Follow the [endpoint setup guide](docs/endpoint.md);
-the [FAQ](FAQ.md#how-do-i-install-coreadi) explains how to extract CoreADI from
-the iTunes installer.
+You need Docker and an Apple ID with two-factor authentication. On the first
+start, the endpoint downloads and extracts the proprietary `CoreADI.x86_64`
+library into the persistent Docker volume. See the [endpoint setup
+guide](docs/endpoint.md) for details.
 
 ### 2. Generate device keys
 
