@@ -12,6 +12,7 @@ import 'package:macless_haystack/preferences/user_preferences_model.dart';
 
 const accessoryStorageKey = 'ACCESSORIES';
 const historyStorageKey = 'HISTORY';
+const _decryptionBatchSize = 8;
 
 class AccessoryRegistry extends ChangeNotifier {
   var _storage = const FlutterSecureStorage();
@@ -216,7 +217,16 @@ class AccessoryRegistry extends ChangeNotifier {
         count++;
       }
     }
-    await Future.wait(reportsToDecrypt.map((report) => report.decrypt()));
+    for (var start = 0;
+        start < reportsToDecrypt.length;
+        start += _decryptionBatchSize) {
+      final end = (start + _decryptionBatchSize < reportsToDecrypt.length)
+          ? start + _decryptionBatchSize
+          : reportsToDecrypt.length;
+      await Future.wait(
+        reportsToDecrypt.sublist(start, end).map((report) => report.decrypt()),
+      );
+    }
     final decryptedReports = reportsToDecrypt;
     logger.d(
         '${reports.length - count} reports decrypted. Decryption of $count reports skipped, because they are already fetched and decrypted.');
