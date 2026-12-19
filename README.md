@@ -83,7 +83,6 @@ and [nrf5x-base](https://github.com/lab11/nrf5x-base).
 <details><summary>Android app</summary>
 
 ![Dashboard](images/history_mobile.png)
-![Dashboard](images/history_mobile_2.png)
 ![Accessories](images/accessories_mobile.png)
 ![Settings](images/settings_mobile.png)
 
