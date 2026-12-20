@@ -60,6 +60,14 @@ class AccessoryList extends StatefulWidget {
 }
 
 class _AccessoryListState extends State<AccessoryList> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer2<AccessoryRegistry, LocationModel>(
@@ -83,7 +91,9 @@ class _AccessoryListState extends State<AccessoryList> {
               placeholderList.add(const AccessoryListItemPlaceholder());
             }
             return Scrollbar(
+              controller: _scrollController,
               child: ListView(
+                controller: _scrollController,
                 children: placeholderList,
               ),
             );
@@ -116,7 +126,9 @@ class _AccessoryListState extends State<AccessoryList> {
             Expanded(
               child: SlidableAutoCloseBehavior(
                 child: Scrollbar(
+                  controller: _scrollController,
                   child: ReorderableListView(
+                    scrollController: _scrollController,
                     buildDefaultDragHandles: false,
                     onReorderItem: (int oldIndex, int newIndex) {
                       List<Accessory> copiedList = List.from(accessories);

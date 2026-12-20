@@ -79,48 +79,51 @@ class AccessoryListItemState extends State<AccessoryListItem> {
             color: widget.isSelected
                 ? Theme.of(context).colorScheme.primaryContainer
                 : _tileColor,
-            child: ListTile(
-              onTap: widget.onTap,
-              title: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.accessory.name +
-                        (widget.accessory.isActive
-                            ? ''
-                            : ' (${l10n.inactiveAccessories.toLowerCase()})'),
-                    style: TextStyle(
-                      color: widget.accessory.isActive
-                          ? Theme.of(context).colorScheme.onSurface
-                          : Theme.of(context).disabledColor,
+            child: Material(
+              color: Colors.transparent,
+              child: ListTile(
+                onTap: widget.onTap,
+                title: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.accessory.name +
+                          (widget.accessory.isActive
+                              ? ''
+                              : ' (${l10n.inactiveAccessories.toLowerCase()})'),
+                      style: TextStyle(
+                        color: widget.accessory.isActive
+                            ? Theme.of(context).colorScheme.onSurface
+                            : Theme.of(context).disabledColor,
+                      ),
                     ),
+                    const SizedBox(width: 5),
+                    _buildIcon(),
+                  ],
+                ),
+                subtitle: SingleChildScrollView(
+                  scrollDirection: Axis.vertical,
+                  child: Text(locationString + dateString),
+                ),
+                trailing: widget.distance == null && widget.dragHandle == null
+                    ? null
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.distance != null) widget.distance!,
+                          if (widget.distance != null &&
+                              widget.dragHandle != null)
+                            const SizedBox(width: 16),
+                          if (widget.dragHandle != null) widget.dragHandle!,
+                        ],
+                      ),
+                dense: true,
+                leading: GestureDetector(
+                  onLongPress: widget.onLongPress,
+                  child: AccessoryIcon(
+                    icon: widget.accessory.icon,
+                    color: widget.accessory.color,
                   ),
-                  const SizedBox(width: 5),
-                  _buildIcon(),
-                ],
-              ),
-              subtitle: SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: Text(locationString + dateString),
-              ),
-              trailing: widget.distance == null && widget.dragHandle == null
-                  ? null
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.distance != null) widget.distance!,
-                        if (widget.distance != null &&
-                            widget.dragHandle != null)
-                          const SizedBox(width: 16),
-                        if (widget.dragHandle != null) widget.dragHandle!,
-                      ],
-                    ),
-              dense: true,
-              leading: GestureDetector(
-                onLongPress: widget.onLongPress,
-                child: AccessoryIcon(
-                  icon: widget.accessory.icon,
-                  color: widget.accessory.color,
                 ),
               ),
             ));
