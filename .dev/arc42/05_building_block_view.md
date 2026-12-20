@@ -26,6 +26,8 @@ flowchart TB
 | `lib/main.dart` | Initialization, Provider wiring and splash/dashboard selection |
 | `accessory/` | Accessory model, registry, battery/icon display |
 | `findMy/` | Key pairs, report retrieval, cryptographic decryption |
+| `crypto_wasm/` | Rust WASM implementation of Find My crypto operations |
+| `web/crypto_wasm_bridge.js` + `findMy/wasm_decryptor_web.dart` | Load the module and bridge Dart calls |
 | `item_management/` | Accessory import, export and management |
 | `dashboard/` and `map/` | Dashboard, map and history display |
 | `preferences/` | Endpoint, authentication and runtime settings |
@@ -34,6 +36,9 @@ flowchart TB
 
 `AccessoryRegistry` coordinates persistence, report retrieval, decryption,
 history merging and notifications to Provider consumers.
+
+`DecryptReports` selects the Rust module for Dart-WASM builds. Other builds
+retain the Pointy Castle implementation.
 
 ## 5.3 Endpoint
 

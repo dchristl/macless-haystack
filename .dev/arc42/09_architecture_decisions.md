@@ -50,3 +50,19 @@ window.
 **Rationale:** Storage use and the privacy scope remain limited.
 
 **Consequence:** Older locations are no longer available in the client.
+
+## ADR-6: Rust WebAssembly crypto for Flutter Dart-WASM builds
+
+**Decision:** Use a separately loadable Rust WASM module for secp224r1 ECDH,
+SHA-256 key derivation and AES-GCM when Flutter runs the Dart-WASM build.
+Retain Pointy Castle for JavaScript and non-WASM targets.
+
+**Rationale:** Release benchmarking with the same valid report fixture showed
+about 40× lower per-report crypto time than Pointy Castle in Flutter WASM.
+Keeping Pointy Castle provides a fallback for JavaScript builds and platforms
+outside this web-specific integration.
+
+**Consequences:** CI must build and package the Rust module for
+`wasm32-unknown-unknown`. The crypto operation remains client-side. The
+performance result is a local synthetic benchmark, and the Rust `p224`
+implementation has not received an independent security audit.

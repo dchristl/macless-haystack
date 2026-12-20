@@ -7,7 +7,11 @@
 - UI imports use `material_ui` in this project.
 - Frontend persistence uses `flutter_secure_storage`,
   `flutter_settings_screens` and JSON serialization.
-- Client cryptography uses Pointy Castle and the `secp224r1` elliptic curve.
+- Report decryption stays client-side and uses the `secp224r1` curve.
+- Flutter Dart-WASM builds use a Rust WebAssembly crypto module for ECDH,
+  SHA-256 key derivation and AES-GCM. JavaScript and unsupported-browser builds
+  use the Pointy Castle implementation.
+- Android/Linux native FFI is not part of this web-specific crypto integration.
 - The endpoint is Python-based and runs as a Docker container.
 - The endpoint API is a simple HTTP(S) service on port 6176 with `GET /`,
   `GET /health` and `POST /`.

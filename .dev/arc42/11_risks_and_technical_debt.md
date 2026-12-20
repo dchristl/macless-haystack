@@ -9,6 +9,7 @@
 | Unencrypted endpoint default | Credentials and reports may be exposed on the network | Configure HTTPS and Basic Auth for untrusted networks |
 | Firmware board dependency | The wrong image may make a device unusable | Check board, pinout and flash instructions beforehand |
 | Browser CORS | The Web client cannot reach the endpoint | Configure HTTPS/CORS correctly; the endpoint currently allows all origins |
+| Rust `p224` crypto is unaudited | An implementation flaw could affect report confidentiality or integrity | Pointy Castle fallback and tampered-tag tests; audit before broader adoption |
 
 ## 11.2 Identified technical debt
 

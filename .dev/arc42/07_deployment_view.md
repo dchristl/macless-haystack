@@ -23,7 +23,7 @@ flowchart LR
 | Node | Artifacts / data |
 | --- | --- |
 | Docker host | Container, `config.ini`, CoreADI, auth file, certificates |
-| Browser | Flutter Web app, local settings, secure storage adapter |
+| Browser | Flutter Web app, local settings, Dart-WASM and Rust crypto assets; JavaScript fallback |
 | Android device | APK, local accessory data, private keys |
 | Linux desktop | Flutter Linux app, local accessory data, private keys |
 | Tracker | Firmware and binary `PREFIX_keyfile` |
@@ -34,6 +34,12 @@ flowchart LR
 - The endpoint can be operated locally or remotely.
 - HTTPS and endpoint Basic Authentication are intended for untrusted networks.
 - The Web frontend is built with a configurable base href.
+- CI packages the checked-in Rust crypto module with the Flutter Web build.
+  Flutter's loader can select the JavaScript build on browsers that do not
+  support the Dart-WASM renderer.
+- The generated Rust module is versioned at
+  `macless_haystack/web/crypto/findmy_decrypt_wasm.wasm`; the IDE run and CI use
+  this prebuilt asset. Rebuild it manually after changing the Rust crate.
 - Docker images are built for `linux/amd64` and `linux/arm64`.
 - On `dev`, CI publishes a development image; on `main`, it publishes the main
   image and creates release artifacts.

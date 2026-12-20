@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
+import 'package:macless_haystack/findMy/decrypt_reports.dart';
 import 'package:macless_haystack/findMy/models.dart';
 import 'package:macless_haystack/findMy/reports_fetcher.dart';
 import 'package:logger/logger.dart';
@@ -61,6 +62,7 @@ class FindMyController {
     Map<String, FindMyKeyPair> hashedKeyKeyPairsMap = {
       for (var e in keyPairs) e.getHashedAdvertisementKey(): e
     };
+    final decryptContexts = <String, DecryptReportsContext>{};
 
     List jsonResults = await ReportsFetcher.fetchLocationReports(
         hashedKeyKeyPairsMap.keys, daysToFetch, url, map['user'], map['pass']);
@@ -68,10 +70,18 @@ class FindMyController {
     for (var result in jsonResults) {
       FindMyKeyPair keyPair =
           hashedKeyKeyPairsMap[result['id']] as FindMyKeyPair;
+      final hashedAdvertisementKey = keyPair.getHashedAdvertisementKey();
+      final decryptContext = decryptContexts.putIfAbsent(
+        hashedAdvertisementKey,
+        () => DecryptReports.createContext(
+          base64Decode(keyPair.getBase64PrivateKey()),
+        ),
+      );
       var currentReport = FindMyLocationReport.decrypted(
         result,
-        keyPair.getBase64PrivateKey(),
-        keyPair.getHashedAdvertisementKey(),
+        null,
+        hashedAdvertisementKey,
+        decryptContext: decryptContext,
       );
       latest ??= currentReport;
       results.add(currentReport);

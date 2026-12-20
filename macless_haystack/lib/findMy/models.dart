@@ -27,20 +27,24 @@ class FindMyLocationReport {
   Map<String, dynamic>? result;
 
   String? base64privateKey;
+  final DecryptReportsContext? decryptContext;
 
   String? id;
   String? hash;
 
   FindMyLocationReport(this.latitude, this.longitude, this.accuracy,
-      this.timestamp, this.confidence, this.batteryStatus);
+      this.timestamp, this.confidence, this.batteryStatus,
+      {this.decryptContext});
 
   FindMyLocationReport.withHash(
-      this.latitude, this.longitude, this.timestamp, this.hash) {
+      this.latitude, this.longitude, this.timestamp, this.hash,
+      {this.decryptContext}) {
     accuracy = 50;
   }
 
   FindMyLocationReport.decrypted(
-      Map<String, dynamic> result, this.base64privateKey, this.id)
+      Map<String, dynamic> result, this.base64privateKey, this.id,
+      {this.decryptContext})
       : result = result {
     hash = result['payload'] as String?;
   }
@@ -74,9 +78,10 @@ class FindMyLocationReport {
             id!,
             encryptedResult['statusCode'] as int);
 
+        final context = decryptContext ??
+            DecryptReports.createContext(base64Decode(base64privateKey!));
         FindMyLocationReport decryptedReport =
-            await DecryptReports.decryptReport(
-                report, base64Decode(base64privateKey!));
+            await DecryptReports.decryptReport(report, context: context);
         latitude = correctCoordinate(decryptedReport.latitude!, 90);
         longitude = correctCoordinate(decryptedReport.longitude!, 180);
         accuracy = decryptedReport.accuracy;

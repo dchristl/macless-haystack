@@ -2,10 +2,21 @@
 
 ## 8.1 Cryptography and keys
 
-Keys are processed using `secp224r1`. SHA-256 hashes of public or advertisement
-key data are used as retrieval IDs. Private keys are stored in client secure
-storage under the hash. Report decryption itself is performed in the client
-using Pointy Castle.
+Keys use `secp224r1`. SHA-256 hashes of public or advertisement key data are
+used as retrieval IDs. Private keys are stored in client secure storage under
+the hash.
+
+Report decryption remains entirely client-side. In a Dart-WASM build,
+`DecryptReports` passes the private key and normalized report payload through
+the Dart/JavaScript bridge to the separately loaded Rust WASM module. The
+module performs secp224r1 ECDH, derives the AES key and nonce with the
+SHA-256-based counter KDF, then decrypts and authenticates the AES-GCM payload.
+The plaintext is returned to Dart for coordinate and status decoding. The
+module is initialized lazily and reused. JavaScript and unsupported-browser
+builds perform the same operation with Pointy Castle instead.
+
+Neither the private key nor decrypted coordinates are sent to the endpoint.
+Both implementations reject an invalid GCM authentication tag.
 
 ## 8.2 Data model and lifecycle
 

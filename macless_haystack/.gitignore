@@ -30,6 +30,7 @@
 .pub-cache/
 .pub/
 /build/
+/crypto_wasm/target/
 
 
 # Web related

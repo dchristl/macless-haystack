@@ -4,6 +4,9 @@ import 'package:pointycastle/export.dart';
 
 // ignore: implementation_imports
 import 'package:pointycastle/src/utils.dart' as pc_utils;
+import 'package:macless_haystack/findMy/wasm_decryptor_stub.dart'
+    if (dart.library.js_interop) 'package:macless_haystack/findMy/wasm_decryptor_web.dart'
+    as wasm_decryptor;
 import 'package:macless_haystack/findMy/models.dart';
 import 'package:macless_haystack/accessory/accessory_battery.dart';
 
@@ -12,11 +15,36 @@ import 'package:macless_haystack/accessory/accessory_battery.dart';
 /// The implementation follows the report payload layout: timestamp and
 /// confidence, ephemeral public key, encrypted coordinates/status, and
 /// authentication tag.
+class DecryptReportsContext {
+  final ECCurve_secp224r1 curve;
+  final Uint8List privateKeyBytes;
+
+  late final ECPrivateKey privateKey = ECPrivateKey(
+    pc_utils.decodeBigIntWithSign(1, privateKeyBytes),
+    curve,
+  );
+
+  DecryptReportsContext._(this.curve, this.privateKeyBytes);
+}
+
 class DecryptReports {
-  /// Decrypts a given [FindMyReport] with the given private key.
-  static Future<FindMyLocationReport> decryptReport(
-      FindMyReport report, Uint8List key) async {
-    final curveDomainParam = ECCurve_secp224r1();
+  static final _curveDomainParam = ECCurve_secp224r1();
+  static const _useRustWasmDecryptor =
+      bool.fromEnvironment('dart.tool.dart2wasm') &&
+          bool.fromEnvironment('USE_RUST_DECRYPTOR', defaultValue: true);
+
+  /// Creates reusable decryption state for reports sharing a private key.
+  static DecryptReportsContext createContext(Uint8List key) {
+    return DecryptReportsContext._(_curveDomainParam, Uint8List.fromList(key));
+  }
+
+  /// Decrypts a given [FindMyReport] with a private key or reusable context.
+  static Future<FindMyLocationReport> decryptReport(FindMyReport report,
+      {Uint8List? key, DecryptReportsContext? context}) async {
+    if (context == null && key == null) {
+      throw ArgumentError('Either key or context must be provided');
+    }
+    final decryptionContext = context ?? createContext(key!);
     var payloadData = report.payload;
     if (payloadData.length > 88) {
       final modifiedData = Uint8List(payloadData.length - 1);
@@ -31,16 +59,22 @@ class DecryptReports {
 
     _decodeTimeAndConfidence(payloadData, report);
 
-    final privateKey =
-        ECPrivateKey(pc_utils.decodeBigIntWithSign(1, key), curveDomainParam);
-
-    final decodePoint = curveDomainParam.curve.decodePoint(ephemeralKeyBytes);
-    final ephemeralPublicKey = ECPublicKey(decodePoint, curveDomainParam);
-
-    final Uint8List sharedKeyBytes = _ecdh(ephemeralPublicKey, privateKey);
-    final Uint8List derivedKey = _kdf(sharedKeyBytes, ephemeralKeyBytes);
-
-    final decryptedPayload = _decryptPayload(encData, derivedKey, tag);
+    final Uint8List decryptedPayload;
+    if (_useRustWasmDecryptor) {
+      decryptedPayload = await wasm_decryptor.decryptReport(
+        decryptionContext.privateKeyBytes,
+        payloadData,
+      );
+    } else {
+      final decodePoint =
+          decryptionContext.curve.curve.decodePoint(ephemeralKeyBytes);
+      final ephemeralPublicKey =
+          ECPublicKey(decodePoint, decryptionContext.curve);
+      final Uint8List sharedKeyBytes =
+          _ecdh(ephemeralPublicKey, decryptionContext.privateKey);
+      final Uint8List derivedKey = _kdf(sharedKeyBytes, ephemeralKeyBytes);
+      decryptedPayload = _decryptPayload(encData, derivedKey, tag);
+    }
     final locationReport = _decodePayload(decryptedPayload, report);
 
     return locationReport;
@@ -120,17 +154,22 @@ class DecryptReports {
     final aesGcm = GCMBlockCipher(AESEngine())
       ..init(
           false,
-          AEADParameters(
-              KeyParameter(decryptionKey), tag.lengthInBytes * 8, iv, tag));
+          AEADParameters(KeyParameter(decryptionKey), tag.lengthInBytes * 8, iv,
+              Uint8List(0)));
 
+    final ciphertextAndTag = Uint8List(cipherText.length + tag.length)
+      ..setRange(0, cipherText.length, cipherText)
+      ..setRange(cipherText.length, cipherText.length + tag.length, tag);
     final plainText = Uint8List(cipherText.length);
-    var offset = 0;
-    while (offset < cipherText.length) {
-      offset += aesGcm.processBlock(cipherText, offset, plainText, offset);
-    }
-
-    assert(offset == cipherText.length);
-    return plainText;
+    var offset = aesGcm.processBytes(
+      ciphertextAndTag,
+      0,
+      ciphertextAndTag.length,
+      plainText,
+      0,
+    );
+    offset += aesGcm.doFinal(plainText, offset);
+    return Uint8List.sublistView(plainText, 0, offset);
   }
 
   /// ANSI X.963 key derivation to calculate the actual (symmetric) advertisement

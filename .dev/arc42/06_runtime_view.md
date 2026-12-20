@@ -18,6 +18,7 @@ sequenceDiagram
     participant E as Endpoint
     participant A as Apple Find My
     participant D as DecryptReports
+    participant W as Rust crypto WASM
     participant S as Secure Storage
 
     U->>R: Refresh / automatic startup
@@ -28,6 +29,13 @@ sequenceDiagram
     A-->>E: Encrypted results
     E-->>C: JSON results
     C->>D: Decrypt report
+    alt Dart-WASM build selected by Flutter
+        D->>W: Private key + encrypted payload
+        W->>W: ECDH, SHA-256 KDF, AES-GCM and tag validation
+        W-->>D: Decrypted payload
+    else JavaScript or non-WASM fallback
+        D->>D: Pointy Castle ECDH, KDF and AES-GCM
+    end
     D-->>C: Coordinates, time, accuracy, battery
     C-->>R: FindMyLocationReport list
     R->>R: Hash deduplication, validation, history
@@ -35,10 +43,18 @@ sequenceDiagram
     R-->>U: Provider update / status message
 ```
 
+The Rust module is initialized on the first WASM decryption and reused for
+subsequent reports. Private keys and decrypted payloads remain in the browser;
+only encrypted reports are returned by the endpoint. If Flutter selects its
+JavaScript build because the browser cannot run the WASM renderer, decryption
+uses the Pointy Castle path.
+
 ## 6.3 Error paths
 
 - HTTP 401 is reported as an authentication error in the client.
 - Other HTTP status codes and network errors are propagated as errors.
+- Invalid report authentication tags or crypto-module failures reject the
+  report instead of producing coordinates.
 - The UI shows an error message when retrieval fails.
 - Invalid coordinates are discarded when adding them to history.
 - Reports that cannot be decrypted are not used as valid map positions.
