@@ -178,7 +178,7 @@ class ServerHandler(BaseHTTPRequestHandler):
         else:
             days = 7
         logger.debug('Querying for ' + str(days) + ' days')
-        unixEpoch = int(datetime.now().strftime('%s'))
+        unixEpoch = int(time.time())
         startdate = unixEpoch - (60 * 60 * 24 * days)
 
         datetime.fromtimestamp(startdate)
@@ -234,7 +234,7 @@ class ServerHandler(BaseHTTPRequestHandler):
 
     def getCurrentTimes(self):
         clientTime = datetime.now(timezone.utc).replace(microsecond=0).isoformat() + 'Z'
-        clientTimestamp = int(datetime.now().strftime('%s'))
+        clientTimestamp = int(time.time())
         return clientTime, time.tzname[1], clientTimestamp
 
 
