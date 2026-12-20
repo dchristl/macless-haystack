@@ -1,5 +1,5 @@
 import 'package:macless_haystack/findMy/models.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('identifies encrypted reports until they are decoded', () {

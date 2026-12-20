@@ -24,10 +24,10 @@ applications and firmware for compatible tracking devices.
 
 ### 1. Prepare the endpoint
 
-You need Docker, an Apple ID with two-factor authentication and the proprietary
-`CoreADI.x86_64` library. Follow the [endpoint setup guide](docs/endpoint.md);
-the [FAQ](FAQ.md#how-do-i-install-coreadi) explains how to extract CoreADI from
-the iTunes installer.
+You need Docker and an Apple ID with two-factor authentication. On the first
+start, the endpoint downloads and extracts the proprietary `CoreADI.x86_64`
+library into the persistent Docker volume. See the [endpoint setup
+guide](docs/endpoint.md) for details.
 
 ### 2. Generate device keys
 
@@ -83,7 +83,6 @@ and [nrf5x-base](https://github.com/lab11/nrf5x-base).
 <details><summary>Android app</summary>
 
 ![Dashboard](images/history_mobile.png)
-![Dashboard](images/history_mobile_2.png)
 ![Accessories](images/accessories_mobile.png)
 ![Settings](images/settings_mobile.png)
 
@@ -94,6 +93,7 @@ and [nrf5x-base](https://github.com/lab11/nrf5x-base).
 ![Dashboard](images/history_web.png)
 ![Dashboard](images/history_web_light.png)
 ![Accessories](images/accessories_web.png)
+![Settings](images/settings_web.png)
 
 </details>
 

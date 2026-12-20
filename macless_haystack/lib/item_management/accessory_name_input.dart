@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryNameInput extends StatelessWidget {
   final ValueChanged<String?>? onSaved;
   final ValueChanged<String>? onChanged;
+
   /// The initial accessory name
   final String? initialValue;
 
@@ -19,15 +21,15 @@ class AccessoryNameInput extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
       child: TextFormField(
-        decoration: const InputDecoration(
-          labelText: 'Name',
+        decoration: InputDecoration(
+          labelText: AppLocalizations.of(context).nameLabel,
         ),
         validator: (value) {
           if (value == null) {
-            return 'Name must be provided.';
+            return AppLocalizations.of(context).nameRequired;
           }
           if (value.isEmpty || value.length > 30) {
-            return 'Name must be a non empty string of max length 30.';
+            return AppLocalizations.of(context).nameLength;
           }
           return null;
         },

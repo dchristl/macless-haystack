@@ -1,0 +1,39 @@
+name: Check CoreADI Download URL
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-download-url:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Check configured Apple download URL
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          download_url="$(awk -F= '$1 == "coreadi_download_url" { print substr($0, index($0, "=") + 1); exit }' endpoint/data/config.ini)"
+          if [[ -z "$download_url" ]]; then
+            echo "coreadi_download_url is missing from endpoint/data/config.ini." >&2
+            exit 1
+          fi
+
+          echo "Checking ${download_url}"
+          curl \
+            --fail \
+            --location \
+            --retry 3 \
+            --retry-all-errors \
+            --connect-timeout 10 \
+            --max-time 60 \
+            --range 0-0 \
+            --output /dev/null \
+            "$download_url"

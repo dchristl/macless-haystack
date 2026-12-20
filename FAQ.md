@@ -45,14 +45,21 @@ docker start -ai macless-haystack
 
 #### How do I install CoreADI?
 
-Download the iTunes 12.8.3 for macOS installer from
+The Docker endpoint installs CoreADI automatically on its first start. It
+downloads the configured iTunes installer, extracts the proprietary library
+inside the container, and stores it persistently as `CoreADI.x86_64` in the
+`mh_data` volume. No manual installation is required.
+
+For offline installations, or if the automatic download is not possible, you
+can still extract the library manually. Download the required iTunes macOS
+installer from
 [Apple](https://support.apple.com/kb/DL1977). On Linux, install 7-Zip and
 `cpio`, then extract the installer:
 
 ```bash
 sudo apt-get install p7zip-full cpio
 mkdir -p /tmp/itunes
-7z x /path/to/iTunes12.8.3.dmg -o/tmp/itunes
+7z x /path/to/iTunes.dmg -o/tmp/itunes
 ```
 
 The CoreADI library is inside `Install iTunes.pkg`. Extract its payload and
@@ -73,7 +80,9 @@ The extracted library is located at:
 /tmp/coreadi/System/Library/PrivateFrameworks/CoreADI.framework/Versions/A/CoreADI
 ```
 
-Verify that it is a `Mach-O 64-bit x86_64` shared library. Copy it into the
+The Docker installer automatically selects the x86_64 slice when the download
+contains a universal Mach-O library. For a manual installation, verify that
+the file is a `Mach-O 64-bit x86_64` shared library, then copy it into the
 `mh_data` volume as `CoreADI.x86_64` before the first start. The os-findmy-e
 and FindMy runtimes are already included in the Docker image.
 

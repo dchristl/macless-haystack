@@ -1,0 +1,104 @@
+#!/bin/bash
+set -Eeuo pipefail
+
+data_dir="${COREADI_DATA_DIR:-/app/endpoint/data}"
+coreadi_path="$data_dir/CoreADI.x86_64"
+config_file="$data_dir/config.ini"
+
+if [[ -f "$coreadi_path" ]]; then
+    echo "CoreADI already exists at $coreadi_path."
+    exit 0
+fi
+
+download_url=""
+if [[ -f "$config_file" ]]; then
+    configured_download_url="$(python - "$config_file" <<'PY'
+import configparser
+import sys
+
+config = configparser.ConfigParser()
+config.read(sys.argv[1])
+print(config.get("Settings", "coreadi_download_url", fallback="").strip())
+PY
+    )"
+    if [[ -n "$configured_download_url" ]]; then
+        download_url="$configured_download_url"
+    fi
+fi
+
+if [[ -n "${COREADI_DOWNLOAD_URL:-}" ]]; then
+    download_url="$COREADI_DOWNLOAD_URL"
+fi
+
+if [[ -z "$download_url" ]]; then
+    echo "CoreADI download URL is missing from $config_file." >&2
+    echo "Set Settings.coreadi_download_url or COREADI_DOWNLOAD_URL." >&2
+    exit 1
+fi
+
+mkdir -p "$data_dir"
+work_dir="$(mktemp -d)"
+trap 'rm -rf "$work_dir"' EXIT
+
+if ! read -r -p "Press Enter to accept Apple's license agreement and start the CoreADI download (Ctrl+C to cancel): "; then
+    echo "Apple's license was not accepted; aborting the CoreADI download." >&2
+    exit 1
+fi
+
+echo "Starting the CoreADI download. By continuing, Apple's license agreement for the iTunes installer is automatically accepted."
+curl --fail --location --retry 3 --output "$work_dir/itunes.dmg" "$download_url"
+
+echo "Extracting CoreADI..."
+mkdir -p "$work_dir/itunes" "$work_dir/coreadi-pkg" \
+    "$work_dir/coreadi-payload" "$work_dir/coreadi"
+7z x "$work_dir/itunes.dmg" -o"$work_dir/itunes" >/dev/null
+7z e "$work_dir/itunes/iTunes/Install iTunes.pkg" \
+    "CoreADI.pkg/Payload" -o"$work_dir/coreadi-pkg" >/dev/null
+7z e "$work_dir/coreadi-pkg/Payload" -o"$work_dir/coreadi-payload" >/dev/null
+(cd "$work_dir/coreadi" && cpio -idmu < "$work_dir/coreadi-payload/Payload~" >/dev/null)
+
+extracted_coreadi="$work_dir/coreadi/System/Library/PrivateFrameworks/CoreADI.framework/Versions/A/CoreADI"
+if [[ ! -f "$extracted_coreadi" ]]; then
+    echo "CoreADI was not found in the downloaded iTunes installer." >&2
+    exit 1
+fi
+
+thin_coreadi="$work_dir/CoreADI.x86_64"
+python - "$extracted_coreadi" "$thin_coreadi" <<'PY'
+import struct
+import sys
+
+source_path, target_path = sys.argv[1:]
+data = open(source_path, "rb").read()
+
+thin_magic = b"\xcf\xfa\xed\xfe"
+fat_magic = 0xcafebabe
+fat64_magic = 0xcafebabf
+x86_64_cputype = 0x01000007
+
+if data[:4] == thin_magic:
+    open(target_path, "wb").write(data)
+    raise SystemExit
+
+magic = struct.unpack(">I", data[:4])[0]
+if magic not in (fat_magic, fat64_magic):
+    raise SystemExit(f"Unsupported CoreADI Mach-O format: {data[:4].hex()}")
+
+nfat_arch = struct.unpack(">I", data[4:8])[0]
+arch_size = 32 if magic == fat64_magic else 20
+for index in range(nfat_arch):
+    start = 8 + index * arch_size
+    cputype, cpusubtype = struct.unpack(">II", data[start:start + 8])
+    if magic == fat64_magic:
+        offset, size = struct.unpack(">QQ", data[start + 8:start + 24])
+    else:
+        offset, size = struct.unpack(">II", data[start + 8:start + 16])
+    if cputype == x86_64_cputype:
+        open(target_path, "wb").write(data[offset:offset + size])
+        break
+else:
+    raise SystemExit("The downloaded CoreADI does not contain an x86_64 slice.")
+PY
+
+install -m 0755 "$thin_coreadi" "$coreadi_path"
+echo "CoreADI installed at $coreadi_path."

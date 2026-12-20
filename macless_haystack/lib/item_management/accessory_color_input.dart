@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/accessory/accessory_color_selector.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryColorInput extends StatelessWidget {
   /// The inititial color value
   final Color color;
+
   /// Callback called when the color is changed. Parameter is null
   /// if color did not change
   final ValueChanged<Color?> changeListener;
@@ -20,17 +22,18 @@ class AccessoryColorInput extends StatelessWidget {
     return ListTile(
       title: Row(
         children: [
-          const Text('Color: '),
+          Text(AppLocalizations.of(context).colorLabel),
           Icon(
             Icons.circle,
             color: color,
           ),
           const Spacer(),
           OutlinedButton(
-            child: const Text('Change'),
+            child: Text(AppLocalizations.of(context).change),
             onPressed: () async {
-              Color? selectedColor = await AccessoryColorSelector
-                .showColorSelection(context, color);
+              Color? selectedColor =
+                  await AccessoryColorSelector.showColorSelection(
+                      context, color);
               changeListener(selectedColor);
             },
           ),

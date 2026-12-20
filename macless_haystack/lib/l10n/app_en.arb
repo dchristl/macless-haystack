@@ -1,0 +1,225 @@
+{
+  "@@locale": "en",
+  "appTitle": "Macless Haystack",
+  "locations": "Locations",
+  "accessories": "Accessories",
+  "updatingLocations": "Updating locations...",
+  "noUpdateYet": "No update yet",
+  "newReportsAt": "{count} new reports · {time}",
+  "@newReportsAt": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "time": {"type": "String"}
+    }
+  },
+  "noNewLocations": "No new locations found.",
+  "newLocationReportsFound": "{count} new location report(s) found.{inactiveMessage}",
+  "@newLocationReportsFound": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "inactiveMessage": {"type": "String"}
+    }
+  },
+  "couldNotUpdateLocations": "Could not update locations. Check the endpoint and try again.",
+  "couldNotLoadAccessories": "Could not load accessories from secure storage.",
+  "retry": "Retry",
+  "noLocationData": "No location data yet. Refresh to fetch the latest reports.",
+  "fitAllAccessories": "Fit all accessories",
+  "fitAllAccessoriesOnMap": "Fit all accessories on map",
+  "showAccessory": "Show {name}",
+  "@showAccessory": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "swipeForActions": "Swipe a device left or right for actions",
+  "noAccessories": "No accessories yet",
+  "addAccessoryHint": "Add or import an accessory to see its location here.",
+  "addAccessory": "Add accessory",
+  "locationUnavailable": "No location available",
+  "inactiveAccessories": "Inactive accessories",
+  "refresh": "Refresh",
+  "navigate": "Navigate",
+  "history": "History",
+  "activate": "Activate",
+  "settings": "Settings",
+  "endpointUrl": "URL for Macless Haystack endpoint",
+  "endpointUsername": "Username for endpoint",
+  "endpointPassword": "Password for endpoint",
+  "daysToFetch": "Number of days to fetch location",
+  "latestLocationOnly": "Latest location only",
+  "cancel": "Cancel",
+  "save": "Save",
+  "about": "About",
+  "supportDevelopment": "If you like this project, you can support its development:",
+  "buyMeACoffee": "Buy me a coffee",
+  "showDeviceLocation": "Show this device's location",
+  "fetchLocationsOnStartup": "Fetch locations on startup"
+  ,"isActive": "Is Active"
+  ,"changesSaved": "Changes saved!"
+  ,"resetAccessory": "Reset Accessory"
+  ,"deleteAccessory": "Delete Accessory"
+  ,"editAccessory": "Edit"
+  ,"accessoryActions": "Accessory actions"
+  ,"allAccessoryDataDeleted": "All current and historical data deleted"
+  ,"pickAColor": "Pick a color"
+  ,"color": "Color"
+  ,"icon": "Icon"
+  ,"change": "Change"
+  ,"importAccessory": "Import Accessory"
+  ,"importFromJson": "Import from JSON File"
+  ,"selectAccessoryConfiguration": "Select accessory configuration"
+  ,"createNewAccessory": "Create new Accessory"
+  ,"create": "Create"
+  ,"lastSeen": "Last seen: {time}"
+  ,"@lastSeen": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  }
+  ,"never": "Never"
+  ,"keyImportFailed": "Key import failed. Check if private key is correct."
+  ,"import": "Import"
+  ,"exportAllAccessoriesJson": "Export All Accessories (JSON)"
+  ,"exportAccessoryJson": "Export Accessory (JSON)"
+  ,"exportHashedAdvertisementKey": "Export Hashed Advertisement Key (Base64)"
+  ,"exportAdvertisementKey": "Export Advertisement Key (Base64)"
+  ,"exportPrivateKey": "Export Private Key (Base64)"
+  ,"exportKeysForAccessory": "Export keys for {name}"
+  ,"@exportKeysForAccessory": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
+  ,"keyOverview": "Key Overview"
+  ,"privateKey": "Private Key:"
+  ,"privateKeyDescription": "Secret key used for location report decryption."
+  ,"advertisementKey": "Advertisement Key:"
+  ,"advertisementKeyDescription": "Shortened public key sent out over Bluetooth."
+  ,"hashedAdvertisementKey": "Hashed Advertisement Key:"
+  ,"hashedAdvertisementKeyDescription": "Used to retrieve location reports from the server"
+  ,"accessory": "Accessory:"
+  ,"accessoryDescription": "A file containing all information about the accessory."
+  ,"close": "Close"
+  ,"createOnly": "Create only"
+  ,"createAndDeploy": "Create and Deploy"
+  ,"secureKeyPairNotice": "A secure key pair will be generated for you automatically."
+  ,"selectAccessories": "Select Accessories"
+  ,"successfullyImported": "Successfully imported {count} accessories."
+  ,"@successfullyImported": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
+  ,"parseJsonError": "Could not parse JSON file. Please check if the file is formatted correctly."
+  ,"importError": "An error occurred."
+  ,"unknownImportError": "An unknown error occurred. Please try again."
+  ,"id": "ID"
+  ,"name": "Name"
+  ,"additionalKeys": "Additional keys"
+  ,"privateKeyBase64": "Private Key (Base64)"
+  ,"privateKeyRequired": "Private key must be provided."
+  ,"invalidBase64Key": "Value must be valid base64 key."
+  ,"idRequired": "ID must be provided."
+  ,"idInteger": "ID must be an integer value."
+  ,"nameRequired": "Name must be provided."
+  ,"nameLength": "Name must be a non-empty string of max length 30."
+  ,"howToDeploy": "How to Deploy"
+  ,"deploymentCongratulations": "Congratulations, you successfully created your accessory!\nThe next step is to deploy the generated key to a Bluetooth device. OpenHaystack currently supports three different deployment targets:\nNordic nRF51, Espressif ESP32 and the generic Linux HCI platform.\nAdditional information about the deployment can be found on"
+  ,"github": "GitHub"
+  ,"nordicNrf51": "Nordic nRF51"
+  ,"espressifEsp32": "Espressif ESP32"
+  ,"linuxHci": "Linux HCI"
+  ,"deploymentRequirementNrf51": "For this firmware you need an nRF51822 platform microcontroller. The provided firmware will send out the created key so it can be found by Apple's Find My network."
+  ,"deploymentRequirementEsp32": "For this firmware you need an ESP32 platform microcontroller. The provided firmware will send out the created key so it can be found by Apple's Find My network."
+  ,"deploymentRequirementLinux": "This method only requires a Bluetooth enabled Linux device. Using hcitool and a provided script, the device advertises the created key so it can be found by Apple's Find My network."
+  ,"seeDeploymentGuide": "See deployment guide on GitHub"
+  ,"sendByMail": "Send by mail"
+  ,"continueLabel": "Continue"
+  ,"requirements": "Requirements"
+  ,"download": "Download"
+  ,"build": "Build"
+  ,"firmwareDeployment": "Firmware Deployment"
+  ,"usage": "Usage"
+  ,"stepContinue": "CONTINUE"
+  ,"finish": "FINISH"
+  ,"back": "BACK"
+  ,"copy": "Copy"
+  ,"refreshLocations": "Refresh locations"
+  ,"updatingLocationsTooltip": "Updating locations"
+  ,"howManyDaysBack": "How many days back?"
+  ,"deploymentNrf51Title": "nRF51822 Deployment"
+  ,"deploymentEsp32Title": "ESP32 Deployment"
+  ,"deploymentLinuxTitle": "Linux HCI Deployment"
+  ,"firmwareNrf51Requirements": "To build the firmware the GNU Arm Embedded Toolchain is required."
+  ,"firmwareDownload": "Download the firmware source code from GitHub and navigate to the given folder."
+  ,"firmwareNrf51Build": "Replace the public_key in main.c (initially OFFLINEFINEINGPUBLICKEYHERE!) with the actual advertisement key. Then execute make to create the firmware."
+  ,"firmwareNrf51Deployment": "If the firmware is built successfully it can be deployed to the microcontroller with the following command."
+  ,"fillMicrocontrollerVolume": "Please fill in the volume of your microcontroller."
+  ,"firmwareEsp32Requirements": "To build the firmware for the ESP32 Espressif's IoT Development Framework (ESP-IDF) is required. Additionally Python 3 and the venv module need to be installed."
+  ,"firmwareEsp32Build": "Execute the ESP-IDF build command to create the ESP32 firmware."
+  ,"firmwareEsp32Deployment": "If the firmware is built successfully it can be flashed onto the ESP32. This action is performed by the flash_esp32.sh script that is provided with the advertisement key of the newly created accessory."
+  ,"fillSerialPort": "Please fill in the serial port of your microcontroller."
+  ,"firmwareLinuxRequirements": "Install the hcitool software on a Bluetooth Low Energy Linux device, for example a Raspberry Pi. Additionally Python 3 needs to be installed."
+  ,"firmwareLinuxDownload": "Next download the python script that configures the HCI tool to send out BLE advertisements."
+  ,"firmwareLinuxUsage": "To start the BLE advertisements run the script."
+  ,"colorLabel": "Color: "
+  ,"iconLabel": "Icon: "
+  ,"nameLabel": "Name"
+  ,"idLabel": "ID"
+  ,"keyImportDescription": "Please enter the accessory parameters. They can be found in the exported accessory file."
+  ,"exportKeyExplanation": "Key Overview"
+  ,"deploymentKeyPlaceholder": "<ADVERTISEMENT_KEY>"
+  ,"inactiveAccessoriesSkipped": " {count} inactive accessories skipped."
+  ,"@inactiveAccessoriesSkipped": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
+  ,"distanceKilometers": "{distance} km"
+  ,"@distanceKilometers": {
+    "placeholders": {
+      "distance": {"type": "String"}
+    }
+  }
+  ,"justNow": " · just now"
+  ,"minutesAgo": " · {count} min ago"
+  ,"@minutesAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
+  ,"hoursAgo": " · {count} h ago"
+  ,"@hoursAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
+  ,"daysAgo": " · {count} d ago"
+  ,"@daysAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
+  ,"historyReports": "{name} ({count} history reports)"
+  ,"@historyReports": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  }
+  ,"latitudeLongitude": "Lat: {latitude}, Lng: {longitude}"
+  ,"@latitudeLongitude": {
+    "placeholders": {
+      "latitude": {"type": "String"},
+      "longitude": {"type": "String"}
+    }
+  }
+  ,"enableGeocoding": "Enable address lookup"
+  ,"geocodingDescriptionWebPrefix": "Coordinates are sent to the external service "
+  ,"geocodingDescriptionWebSuffix": "."
+  ,"geocodingDescriptionAndroid": "Coordinates are sent to the Android system geocoder."
+  ,"geocodingDescriptionSystem": "Coordinates are sent to the system geocoder."
+  ,"geocodingEnableHint": "Address lookup is disabled in Settings"
+  ,"geocodingRateLimitExceeded": "Photon request limit exceeded"
+}

@@ -7,6 +7,7 @@ import 'package:macless_haystack/item_management/accessory_color_input.dart';
 import 'package:macless_haystack/item_management/accessory_icon_input.dart';
 import 'package:macless_haystack/item_management/accessory_name_input.dart';
 import 'package:macless_haystack/deployment/deployment_instructions.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryGeneration extends StatefulWidget {
   /// Displays a page to create a new accessory.
@@ -48,7 +49,7 @@ class _AccessoryGenerationState extends State<AccessoryGeneration> {
         if (context.mounted) {
           AccessoryRegistry accessoryRegistry =
               Provider.of<AccessoryRegistry>(context, listen: false);
-          accessoryRegistry.addAccessory(newAccessory);
+          await accessoryRegistry.addAccessory(newAccessory);
         }
         return true;
       }
@@ -60,7 +61,7 @@ class _AccessoryGenerationState extends State<AccessoryGeneration> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create new Accessory'),
+        title: Text(AppLocalizations.of(context).createNewAccessory),
       ),
       body: SingleChildScrollView(
         child: Form(
@@ -94,13 +95,12 @@ class _AccessoryGenerationState extends State<AccessoryGeneration> {
                   }
                 },
               ),
-              const ListTile(
-                title: Text(
-                    'A secure key pair will be generated for you automatically.'),
+              ListTile(
+                title: Text(AppLocalizations.of(context).secureKeyPairNotice),
               ),
               SwitchListTile(
                 value: newAccessory.isActive,
-                title: const Text('Is Active'),
+                title: Text(AppLocalizations.of(context).isActive),
                 onChanged: (checked) {
                   setState(() {
                     newAccessory.isActive = checked;
@@ -109,7 +109,7 @@ class _AccessoryGenerationState extends State<AccessoryGeneration> {
               ),
               ListTile(
                 title: OutlinedButton(
-                  child: const Text('Create only'),
+                  child: Text(AppLocalizations.of(context).createOnly),
                   onPressed: () async {
                     var created = await createAccessory(context);
                     if (created && context.mounted) {
@@ -120,7 +120,7 @@ class _AccessoryGenerationState extends State<AccessoryGeneration> {
               ),
               ListTile(
                 title: ElevatedButton(
-                  child: const Text('Create and Deploy'),
+                  child: Text(AppLocalizations.of(context).createAndDeploy),
                   onPressed: () async {
                     var created = await createAccessory(context);
                     if (created && context.mounted) {

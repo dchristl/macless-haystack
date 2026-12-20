@@ -1,5 +1,5 @@
 import 'package:macless_haystack/accessory/accessory_dto.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('serializes the export fields without private key material', () {

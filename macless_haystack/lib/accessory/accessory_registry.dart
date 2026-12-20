@@ -7,17 +7,21 @@ import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/findMy/find_my_controller.dart';
 import 'package:macless_haystack/findMy/models.dart';
+import 'package:macless_haystack/location/location_model.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:macless_haystack/preferences/user_preferences_model.dart';
 
 const accessoryStorageKey = 'ACCESSORIES';
 const historyStorageKey = 'HISTORY';
+const _decryptionBatchSize = 8;
 
 class AccessoryRegistry extends ChangeNotifier {
+  final LocationModel locationModel;
   var _storage = const FlutterSecureStorage();
   List<Accessory> _accessories = [];
   bool loading = false;
   bool initialLoadFinished = false;
+  Object? storageError;
 
   var logger = Logger(
     printer: PrettyPrinter(methodCount: 0),
@@ -26,47 +30,71 @@ class AccessoryRegistry extends ChangeNotifier {
   /// Creates the accessory registry.
   ///
   /// This is used to manage the accessories of the user.
-  AccessoryRegistry() : super();
+  AccessoryRegistry({required this.locationModel}) : super();
 
   /// A list of the user's accessories.
   UnmodifiableListView<Accessory> get accessories =>
       UnmodifiableListView(_accessories);
 
+  /// Replaces the in-memory data for an explicitly enabled demo session.
+  void setDemoAccessories(List<Accessory> demoAccessories) {
+    _accessories = demoAccessories;
+    for (final accessory in _accessories) {
+      accessory.locationModel = locationModel;
+    }
+    initialLoadFinished = true;
+    notifyListeners();
+  }
+
   /// Loads the user's accessories from persistent storage.
   Future<void> loadAccessories() async {
     loading = true;
-
-    String? serialized;
+    storageError = null;
+    notifyListeners();
 
     try {
-      serialized = await _storage.read(key: accessoryStorageKey);
-    } catch (e) {
-      serialized = null;
-    }
-    
-    if (serialized != null) {
-      List accessoryJson = json.decode(serialized);
-      List<Accessory> loadedAccessories =
-          accessoryJson.map((val) => Accessory.fromJson(val)).toList();
-      _accessories = loadedAccessories;
-      clearInvalidAccessories(_accessories);
-      if (_accessories.length != loadedAccessories.length) {
-        _storeAccessories();
+      final serialized = await _storage.read(key: accessoryStorageKey);
+      if (serialized != null) {
+        final List accessoryJson = json.decode(serialized);
+        final loadedAccessories = accessoryJson
+            .map((val) => Accessory.fromJson(val, locationModel: locationModel))
+            .toList();
+        _accessories = loadedAccessories;
+        await clearInvalidAccessories(_accessories);
+        if (_accessories.length != loadedAccessories.length) {
+          await _storeAccessories();
+        }
+      } else {
+        _accessories = [];
       }
-    } else {
-      _accessories = [];
+      await loadHistory();
+    } catch (error, stackTrace) {
+      storageError = error;
+      logger.e(
+        'Could not load accessories from secure storage',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      loading = false;
+      notifyListeners();
     }
-    await loadHistory();
-
-    loading = false;
-
-    notifyListeners();
   }
 
   set setStorage(FlutterSecureStorage s) {
     _storage = s;
   }
 
+  /// Refreshes address lookups after the geocoding preference changes.
+  void refreshGeocoding() {
+    for (final accessory in _accessories) {
+      accessory.place = locationModel.getAddress(accessory.lastLocation);
+    }
+    notifyListeners();
+  }
+
+  /// Loads persisted location history and attaches matching entries to the
+  /// current in-memory accessories.
   Future<void> loadHistory() async {
     String? history = await _storage.read(key: historyStorageKey);
     if (history != null) {
@@ -83,34 +111,25 @@ class AccessoryRegistry extends ChangeNotifier {
   /// Fetches new location reports and matches them to their accessory.
   Future<int> loadLocationReports(
       Iterable<Accessory> currentAccessories) async {
-    List<Future<List<FindMyLocationReport>>> runningLocationRequests = [];
+    final accessories = currentAccessories.toList(growable: false);
 
     // request location updates for all accessories simultaneously
     String? url = Settings.getValue<String>(endpointUrl);
-    for (var i = 0; i < currentAccessories.length; i++) {
-      var accessory = currentAccessories.elementAt(i);
-
-      var keyPair =
+    final runningLocationRequests = accessories.map((accessory) async {
+      final keyPair =
           await FindMyController.getKeyPair(accessory.hashedPublicKey);
-
-      List<FindMyKeyPair> hashedPublicKeys =
-          await Stream.fromIterable(accessory.additionalKeys)
-              .asyncMap((hashedPublicKey) =>
-                  FindMyController.getKeyPair(hashedPublicKey))
-              .toList();
-
+      final hashedPublicKeys = await Future.wait(
+        accessory.additionalKeys.map(FindMyController.getKeyPair),
+      );
       hashedPublicKeys.add(keyPair);
+      return FindMyController.computeResults(hashedPublicKeys, url);
+    }).toList(growable: false);
 
-      var locationRequest =
-          FindMyController.computeResults(hashedPublicKeys, url);
-      runningLocationRequests.add(locationRequest);
-    }
-
-    var reportsForAccessories = await Future.wait(runningLocationRequests);
+    final reportsForAccessories = await Future.wait(runningLocationRequests);
     int out = 0;
-    Map<Accessory, Future<List<Pair<dynamic, dynamic>>>> historyEntries = {};
-    for (var i = 0; i < currentAccessories.length; i++) {
-      var accessory = currentAccessories.elementAt(i);
+    Map<Accessory, Future<List<LocationHistoryEntry>>> historyEntries = {};
+    for (var i = 0; i < accessories.length; i++) {
+      var accessory = accessories[i];
       var reports = reportsForAccessories.elementAt(i);
       out += reports.length;
       logger.i(
@@ -119,7 +138,8 @@ class AccessoryRegistry extends ChangeNotifier {
       if (reports.where((element) => !element.isEncrypted()).isNotEmpty) {
         var lastReport =
             reports.where((element) => !element.isEncrypted()).first;
-        var reportDate = lastReport.timestamp ?? DateTime.fromMicrosecondsSinceEpoch(0);
+        var reportDate =
+            lastReport.timestamp ?? DateTime.fromMicrosecondsSinceEpoch(0);
         if (accessory.datePublished != null &&
             reportDate.isAfter(accessory.datePublished!)) {
           accessory.datePublished = reportDate;
@@ -134,9 +154,9 @@ class AccessoryRegistry extends ChangeNotifier {
       historyEntries[accessory] = fillLocationHistory(reports, accessory);
     }
     // Store updated lastLocation and datePublished for accessories
-    _storeAccessories();
+    await _storeAccessories();
 
-    _storeHistory(historyEntries);
+    await _storeHistory(historyEntries);
 
     initialLoadFinished = true;
     notifyListeners();
@@ -144,13 +164,12 @@ class AccessoryRegistry extends ChangeNotifier {
   }
 
   Future<void> _storeHistory(
-      Map<Accessory, Future<List<Pair<dynamic, dynamic>>>>
-          historyEntries) async {
-    Map<String, List<Pair<dynamic, dynamic>>> historyEntriesAsJson = {};
+      Map<Accessory, Future<List<LocationHistoryEntry>>> historyEntries) async {
+    Map<String, List<LocationHistoryEntry>> historyEntriesAsJson = {};
     for (var entry in historyEntries.entries) {
       Accessory key = entry.key;
-      Future<List<Pair<dynamic, dynamic>>> future = entry.value;
-      List<Pair<dynamic, dynamic>> result = await future;
+      Future<List<LocationHistoryEntry>> future = entry.value;
+      List<LocationHistoryEntry> result = await future;
       var nowMinusDays = DateTime.now().subtract(const Duration(days: 7));
       var upperDayLimit =
           DateTime(nowMinusDays.year, nowMinusDays.month, nowMinusDays.day);
@@ -164,14 +183,13 @@ class AccessoryRegistry extends ChangeNotifier {
       historyEntriesAsJson[key.id] = filtered;
     }
     //find all accessories not in list (inactive or single item refresh)
-    accessories
-        .where((a) => !historyEntriesAsJson.keys.toList().contains(a.id))
-        .forEach((a) {
+    final historyEntryIds = historyEntriesAsJson.keys.toSet();
+    accessories.where((a) => !historyEntryIds.contains(a.id)).forEach((a) {
       historyEntriesAsJson[a.id] = a.locationHistory;
     });
 
     var historyJson = jsonEncode(historyEntriesAsJson);
-    _storage.write(key: historyStorageKey, value: historyJson);
+    await _storage.write(key: historyStorageKey, value: historyJson);
   }
 
   /// Stores the user's accessories in persistent storage.
@@ -181,7 +199,8 @@ class AccessoryRegistry extends ChangeNotifier {
   }
 
   /// Adds a new accessory to this registry.
-  void addAccessory(Accessory accessory) {
+  Future<void> addAccessory(Accessory accessory) async {
+    accessory.locationModel = locationModel;
     Accessory? foundOne;
     for (var acc in _accessories) {
       if (accessory.hashedPublicKey == acc.hashedPublicKey) {
@@ -194,26 +213,28 @@ class AccessoryRegistry extends ChangeNotifier {
     }
 
     _accessories.add(accessory);
-    _storeAccessories();
+    await _storeAccessories();
     notifyListeners();
   }
 
   /// Removes [accessory] from this registry.
-  void removeAccessory(Accessory accessory) {
+  Future<void> removeAccessory(Accessory accessory) async {
     _accessories.remove(accessory);
-    accessory.getHashedPublicKey().then((publicKey) {
-      _storage.delete(key: publicKey);
-    });
+    final publicKey = await accessory.getHashedPublicKey();
+    await _storage.delete(key: publicKey);
 
-    _storeAccessories();
+    await _storeAccessories();
     notifyListeners();
   }
 
-  Future<List<Pair<dynamic, dynamic>>> fillLocationHistory(
+  /// Decrypts and merges [reports] into [accessory] history.
+  ///
+  /// Already decrypted reports are skipped using their payload hashes.
+  /// Coordinates outside valid latitude/longitude ranges are ignored.
+  Future<List<LocationHistoryEntry>> fillLocationHistory(
       List<FindMyLocationReport> reports, Accessory accessory) async {
-    List<FindMyLocationReport> decryptedReports = [];
+    final reportsToDecrypt = <FindMyLocationReport>[];
     //Decrypt only reports that are not already decrypted
-    Set<String> hashes = {};
     int count = 0;
     //This will be achieved by saving the hash(payload) of all already decrypted reports
     for (var i = 0; i < reports.length; i++) {
@@ -221,14 +242,22 @@ class AccessoryRegistry extends ChangeNotifier {
       if (!accessory.containsHash(currHash)) {
         accessory.addDecryptedHash(currHash);
         logger.d('Decrypting report $i of ${reports.length} with id $currHash');
-        await reports[i].decrypt();
-        decryptedReports.add(reports[i]);
+        reportsToDecrypt.add(reports[i]);
       } else {
         count++;
       }
-
-      hashes.add(currHash!);
     }
+    for (var start = 0;
+        start < reportsToDecrypt.length;
+        start += _decryptionBatchSize) {
+      final end = (start + _decryptionBatchSize < reportsToDecrypt.length)
+          ? start + _decryptionBatchSize
+          : reportsToDecrypt.length;
+      await Future.wait(
+        reportsToDecrypt.sublist(start, end).map((report) => report.decrypt()),
+      );
+    }
+    final decryptedReports = reportsToDecrypt;
     logger.d(
         '${reports.length - count} reports decrypted. Decryption of $count reports skipped, because they are already fetched and decrypted.');
     //All hashes, that are not in the reports anymore can be deleted, because they are out of time
@@ -244,8 +273,7 @@ class AccessoryRegistry extends ChangeNotifier {
     if (decryptedReports.isNotEmpty) {
       var lastReport = decryptedReports[decryptedReports.length - 1];
       var oldTs = accessory.datePublished;
-      var latestReportTS =
-          lastReport.timestamp ??  DateTime(1971);
+      var latestReportTS = lastReport.timestamp ?? DateTime(1971);
 
       if (oldTs == null || oldTs.isBefore(latestReportTS)) {
         //only an actualization if oldTS is not set or is older than the latest of the new ones
@@ -272,18 +300,21 @@ class AccessoryRegistry extends ChangeNotifier {
             'Report skipped, because of anomaly data (lat: ${report.latitude}, lon: ${report.longitude}, acc: ${report.accuracy})');
       }
     }
-    _storeAccessories();
+    await _storeAccessories();
     return accessory.locationHistory;
   }
 
   /// Updates [oldAccessory] with the values from [newAccessory].
-  void editAccessory(Accessory oldAccessory, Accessory newAccessory) {
+  Future<void> editAccessory(
+      Accessory oldAccessory, Accessory newAccessory) async {
     oldAccessory.update(newAccessory);
-    _storeAccessories();
+    await _storeAccessories();
     notifyListeners();
   }
 
-  void clearInvalidAccessories(List<Accessory> loadedAccessories) async {
+  /// Removes loaded accessories whose private key is no longer in secure storage.
+  Future<void> clearInvalidAccessories(
+      List<Accessory> loadedAccessories) async {
     List<int> indicesToRemove = [];
     for (int i = 0; i < accessories.length; i++) {
       bool containsKey =
@@ -298,15 +329,16 @@ class AccessoryRegistry extends ChangeNotifier {
     }
   }
 
-  void deleteData(Accessory accessory) {
+  /// Clears report-derived state and persisted history for [accessory].
+  Future<void> deleteData(Accessory accessory) async {
     accessory.lastBatteryStatus = null;
     accessory.lastLocation = null;
     accessory.hashesWithTS.clear();
     accessory.datePublished = DateTime(1970);
     accessory.place = Future.value(null);
     accessory.locationHistory.clear();
-    _removeHistoryEntry(accessory);
-    _storeAccessories();
+    await _removeHistoryEntry(accessory);
+    await _storeAccessories();
     notifyListeners();
   }
 
@@ -322,11 +354,12 @@ class AccessoryRegistry extends ChangeNotifier {
     await _storage.write(key: historyStorageKey, value: jsonEncode(historyMap));
   }
 
-  void saveOrderUpdates(List<Accessory> newOrder) {
+  /// Persists a reordered [newOrder] without changing accessory data.
+  Future<void> saveOrderUpdates(List<Accessory> newOrder) async {
     final Map<Accessory, int> positionMap = {
       for (int i = 0; i < newOrder.length; i++) newOrder[i]: i,
     };
     _accessories.sort((a, b) => positionMap[a]!.compareTo(positionMap[b]!));
-    _storeAccessories();
+    await _storeAccessories();
   }
 }

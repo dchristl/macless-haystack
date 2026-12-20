@@ -5,6 +5,7 @@ const introductionShownKey = 'INTRODUCTION_SHOWN';
 const locationPreferenceKnownKey = 'LOCATION_PREFERENCE_KNOWN';
 const locationAccessWantedKey = 'LOCATION_PREFERENCE_WANTED';
 const fetchLocationOnStartupKey = 'FETCH_LOCATION_ON_STARTUP';
+const geocodingEnabledKey = 'GEOCODING_ENABLED';
 const endpointUrl = 'HAYSTACK_URL';
 const String endpointUser = 'HAYSTACK_USER';
 const String endpointPass = 'HAYSTACK_PASS';
@@ -17,13 +18,17 @@ class UserPreferences extends ChangeNotifier {
   /// The shared preferences storage.
   SharedPreferences? _prefs;
 
-  /// Manages information about the users preferences.
-  UserPreferences() {
-    _initializeAsync();
+  UserPreferences._();
+
+  /// Creates initialized user preferences.
+  static Future<UserPreferences> create() async {
+    final preferences = UserPreferences._();
+    await preferences._initialize();
+    return preferences;
   }
 
   /// Initialize shared preferences access
-  void _initializeAsync() async {
+  Future<void> _initialize() async {
     _prefs = await SharedPreferences.getInstance();
 
     // For Debugging:

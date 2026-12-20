@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -9,6 +10,7 @@ import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/findMy/find_my_controller.dart';
 import 'package:macless_haystack/item_management/loading_spinner.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class ItemFileImport extends StatefulWidget {
   /// The path to the file to import from.
@@ -49,10 +51,10 @@ class _ItemFileImportState extends State<ItemFileImport> {
   void initState() {
     super.initState();
 
-    _initStateAsync(widget.bytes);
+    unawaited(_initStateAsync(widget.bytes));
   }
 
-  void _initStateAsync(Uint8List bytes) async {
+  Future<void> _initStateAsync(Uint8List bytes) async {
     // Parse the JSON file and read all contained accessories
     try {
       var accessoryDTOs = await _parseAccessories(bytes);
@@ -65,8 +67,7 @@ class _ItemFileImportState extends State<ItemFileImport> {
     } catch (e) {
       setState(() {
         hasError = true;
-        errorText =
-            'Could not parse JSON file. Please check if the file is formatted correctly.';
+        errorText = AppLocalizations.of(context).parseJsonError;
       });
     }
   }
@@ -95,7 +96,7 @@ class _ItemFileImportState extends State<ItemFileImport> {
       var shouldImport = selected?[i] ?? false;
 
       if (shouldImport) {
-        _importAccessory(registry, accessoryDTO);
+        await _importAccessory(registry, accessoryDTO);
       }
     }
 
@@ -105,18 +106,20 @@ class _ItemFileImportState extends State<ItemFileImport> {
                 element ? previousValue + 1 : previousValue) ??
         0;
     if (nrOfImports > 0) {
+      if (!mounted) {
+        return;
+      }
       var snackbar = SnackBar(
         content: Text(
-            'Successfully imported ${nrOfImports.toString()} accessories.'),
+          AppLocalizations.of(context).successfullyImported(nrOfImports),
+        ),
       );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(snackbar);
-      }
+      ScaffoldMessenger.of(context).showSnackBar(snackbar);
     }
   }
 
   /// Import a specific [accessory] by converting the DTO to the internal representation.
-  void _importAccessory(
+  Future<void> _importAccessory(
       AccessoryRegistry registry, AccessoryDTO accessoryDTO) async {
     Color color = Colors.grey;
     if (accessoryDTO.colorComponents.length == 4) {
@@ -155,7 +158,7 @@ class _ItemFileImportState extends State<ItemFileImport> {
         lastBatteryStatus: null,
         additionalKeys: additionalPublicKeys);
 
-    registry.addAccessory(newAccessory);
+    await registry.addAccessory(newAccessory);
   }
 
   @override
@@ -166,13 +169,13 @@ class _ItemFileImportState extends State<ItemFileImport> {
         child: Column(
           children: [
             Text(
-              'An error occured.',
+              AppLocalizations.of(context).importError,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             Padding(
               padding: const EdgeInsets.only(top: 8.0),
               child: Text(
-                  errorText ?? 'An unknown error occured. Please try again.'),
+                  errorText ?? AppLocalizations.of(context).unknownImportError),
             ),
           ],
         ),
@@ -214,11 +217,14 @@ class _ItemFileImportState extends State<ItemFileImport> {
                               horizontal: 24.0, vertical: 8.0),
                           child: Column(
                             children: [
-                              _buildProperty('ID', accessory.id.toString()),
-                              _buildProperty('Name', accessory.name),
-                              _buildProperty('Color',
+                              _buildProperty(AppLocalizations.of(context).id,
+                                  accessory.id.toString()),
+                              _buildProperty(AppLocalizations.of(context).name,
+                                  accessory.name),
+                              _buildProperty(AppLocalizations.of(context).color,
                                   accessory.colorComponents.toString()),
-                              _buildProperty('Icon', accessory.icon),
+                              _buildProperty(AppLocalizations.of(context).icon,
+                                  accessory.icon),
                               _buildProperty(
                                   'privateKey',
                                   accessory.privateKey.replaceRange(
@@ -263,7 +269,7 @@ class _ItemFileImportState extends State<ItemFileImport> {
   Widget _buildScaffold(Widget body) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select Accessories'),
+        title: Text(AppLocalizations.of(context).selectAccessories),
         actions: [
           ElevatedButton(
             onPressed: () {
@@ -272,7 +278,7 @@ class _ItemFileImportState extends State<ItemFileImport> {
                 Navigator.of(context, rootNavigator: true).pop();
               }
             },
-            child: const Text('Import'),
+            child: Text(AppLocalizations.of(context).import),
           ),
         ],
       ),

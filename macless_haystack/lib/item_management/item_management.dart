@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_detail.dart';
 import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/no_accessories.dart';
-import 'package:macless_haystack/item_management/item_export.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:intl/intl.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class KeyManagement extends StatelessWidget {
   /// Displays a list of all accessories.
@@ -32,7 +32,7 @@ class KeyManagement extends StatelessWidget {
                       accessory.datePublished != DateTime(1970)
                   ? DateFormat('dd.MM.yyyy kk:mm')
                       .format(accessory.datePublished!)
-                  : 'Never';
+                  : AppLocalizations.of(context).never;
               return Material(
                   child: ListTile(
                 onTap: () {
@@ -46,12 +46,13 @@ class KeyManagement extends StatelessWidget {
                 },
                 dense: true,
                 title: Text(accessory.name),
-                subtitle: Text('Last seen: $lastSeen'),
+                subtitle: Text(
+                  AppLocalizations.of(context).lastSeen(lastSeen),
+                ),
                 leading: AccessoryIcon(
                   icon: accessory.icon,
                   color: accessory.color,
                 ),
-                trailing: ItemExportMenu(accessory: accessory),
               ));
             }).toList(),
           ),

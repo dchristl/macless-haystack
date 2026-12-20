@@ -13,7 +13,7 @@ class Hyperlink extends StatelessWidget {
     super.key,
     required this.target,
     text,
-  })  : _text = text ?? target;
+  }) : _text = text ?? target;
 
   @override
   Widget build(BuildContext context) {

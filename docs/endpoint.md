@@ -9,25 +9,20 @@ configuration, authentication state and CoreADI data in the persistent
 - [Docker Engine](https://docs.docker.com/engine/install/)
 - An Apple ID with two-factor authentication enabled
 - Access to SMS or a trusted Apple device for the first registration
-- The proprietary `CoreADI.x86_64` library
 
 If you do not have an Apple device for registration, [OSX-KVM](https://github.com/kholia/OSX-KVM)
 is an alternative.
 
 ## Install CoreADI
 
-CoreADI is not included in this repository because it is Apple's proprietary
-software. Follow the [FAQ extraction instructions](../FAQ.md#how-do-i-install-coreadi)
-to obtain it from the iTunes installer.
-
-Create the data volume and copy the extracted file into it:
-
-```bash
-docker volume create mh_data
-docker volume inspect mh_data
-sudo cp /path/to/CoreADI.x86_64 \
-  /var/lib/docker/volumes/mh_data/_data/CoreADI.x86_64
-```
+CoreADI is Apple's proprietary software and is not included in this repository.
+When the container starts, it automatically downloads the configured iTunes
+installer, extracts CoreADI and stores it in the persistent `mh_data` volume.
+The download and extraction happen only when `CoreADI.x86_64` is missing.
+The required download URL is configured as `coreadi_download_url` in
+`endpoint/data/config.ini`, so it can be updated through Git. The
+`COREADI_DOWNLOAD_URL` environment variable can override it for a single
+container run.
 
 ## Start the endpoint
 
@@ -37,6 +32,10 @@ docker run -it --restart unless-stopped --name macless-haystack \
   --volume mh_data:/app/endpoint/data \
   christld/macless-haystack
 ```
+
+On the first start, the container waits for you to press Enter before
+downloading the iTunes installer. Continuing automatically accepts Apple's
+license agreement for it; use `Ctrl+C` to cancel.
 
 On first start, the endpoint asks for the Apple ID, password, second-factor
 method and the initial 2FA code. Press Enter to use `trusteddevice`, or enter

@@ -1,9 +1,9 @@
-
 import 'package:universal_io/io.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class LocationPopup extends Marker {
   /// The location to display.
@@ -44,8 +44,10 @@ class LocationPopup extends Marker {
                     Expanded(
                         child: Center(
                             child: Text(
-                      'Lat: ${location.round(decimals: 2).latitude}, '
-                      'Lng: ${location.round(decimals: 2).longitude}',
+                      AppLocalizations.of(ctx).latitudeLongitude(
+                        location.round(decimals: 2).latitude.toString(),
+                        location.round(decimals: 2).longitude.toString(),
+                      ),
                     ))),
                   ],
                 ),

@@ -7,10 +7,12 @@ import 'package:provider/provider.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/accessory/accessory_list_item.dart';
 import 'package:macless_haystack/accessory/accessory_list_item_placeholder.dart';
+import 'package:macless_haystack/accessory/accessory_detail.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/accessory/no_accessories.dart';
 import 'package:macless_haystack/history/accessory_history.dart';
 import 'package:macless_haystack/location/location_model.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 import '../callbacks.dart';
 import 'accessory_model.dart';
@@ -19,6 +21,8 @@ class AccessoryList extends StatefulWidget {
   final LoadLocationUpdatesCallback loadLocationUpdates;
   final SaveOrderUpdatesCallback saveOrderUpdatesCallback;
   final void Function(LatLng point)? centerOnPoint;
+  final Accessory? selectedAccessory;
+  final ValueChanged<Accessory>? onAccessorySelected;
 
   /// Display a location overview all accessories in a concise list form.
   ///
@@ -29,6 +33,8 @@ class AccessoryList extends StatefulWidget {
     required this.loadLocationUpdates,
     this.centerOnPoint,
     required this.saveOrderUpdatesCallback,
+    this.selectedAccessory,
+    this.onAccessorySelected,
   });
 
   @override
@@ -72,120 +78,186 @@ class _AccessoryListState extends State<AccessoryList> {
           return const NoAccessoriesPlaceholder();
         }
         // Use pull to refresh method
-        return SlidableAutoCloseBehavior(
-          child: Scrollbar(
-            child: ReorderableListView(
-              onReorderItem: (int oldIndex, int newIndex) {
-                List<Accessory> copiedList = List.from(accessories);
-                final accessory = copiedList.removeAt(oldIndex);
-                copiedList.insert(newIndex, accessory);
-                setState(() {
-                  widget.saveOrderUpdatesCallback(copiedList);
-                });
-              },
-              children: accessories.map((accessory) {
-                // Calculate distance from users devices location
-                Widget? trailing;
-                if (locationModel.here != null &&
-                    accessory.lastLocation != null) {
-                  const Distance distance = Distance();
-                  final double km = distance.as(LengthUnit.Kilometer,
-                      locationModel.here!, accessory.lastLocation!);
-                  trailing = Text('$km km');
-                }
-                // Get human readable location
-                return Slidable(
-                  key: ValueKey(accessory),
-                  startActionPane: !accessory.isActive
-                      ? null
-                      : ActionPane(
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.swipe,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    AppLocalizations.of(context).swipeForActions,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SlidableAutoCloseBehavior(
+                child: Scrollbar(
+                  child: ReorderableListView(
+                    buildDefaultDragHandles: false,
+                    onReorderItem: (int oldIndex, int newIndex) {
+                      List<Accessory> copiedList = List.from(accessories);
+                      final accessory = copiedList.removeAt(oldIndex);
+                      copiedList.insert(newIndex, accessory);
+                      setState(() {
+                        widget.saveOrderUpdatesCallback(copiedList);
+                      });
+                    },
+                    children: accessories.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final accessory = entry.value;
+                      final actionColor = Theme.of(context).colorScheme.primary;
+                      final actionForegroundColor =
+                          Theme.of(context).colorScheme.onPrimary;
+                      // Calculate distance from users devices location
+                      Widget? trailing;
+                      if (locationModel.here != null &&
+                          accessory.lastLocation != null) {
+                        const Distance distance = Distance();
+                        final double km = distance.as(LengthUnit.Kilometer,
+                            locationModel.here!, accessory.lastLocation!);
+                        trailing = Text(
+                          AppLocalizations.of(context)
+                              .distanceKilometers(km.toStringAsFixed(1)),
+                        );
+                      }
+                      // Get human readable location
+                      return Slidable(
+                        key: ValueKey(accessory),
+                        startActionPane: ActionPane(
                           key: ValueKey(accessory),
                           motion: const ScrollMotion(),
                           dragDismissible: false,
                           children: [
+                            SlidableAction(
+                              onPressed: (context) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => AccessoryDetail(
+                                      accessory: accessory,
+                                    ),
+                                  ),
+                                );
+                              },
+                              backgroundColor: actionColor,
+                              foregroundColor: actionForegroundColor,
+                              icon: Icons.edit,
+                              label: AppLocalizations.of(context).editAccessory,
+                            ),
+                            if (accessory.isActive)
                               SlidableAction(
                                 onPressed: (context) async {
                                   await widget.loadLocationUpdates(accessory);
                                 },
-                                foregroundColor: Theme.of(context).primaryColor,
+                                backgroundColor: actionColor,
+                                foregroundColor: actionForegroundColor,
                                 icon: Icons.refresh,
-                                label: 'Refresh',
+                                label: AppLocalizations.of(context).refresh,
                               ),
-                            ]),
-                  endActionPane: ActionPane(
-                    motion: const DrawerMotion(),
-                    children: [
-                      if (accessory.isActive)
-                        SlidableAction(
-                          onPressed: (context) async {
-                            if (accessory.lastLocation != null &&
-                                accessory.isActive) {
-                              var loc = accessory.lastLocation!;
-                              await MapsLauncher.launchCoordinates(
-                                  loc.latitude, loc.longitude, accessory.name);
-                            }
-                          },
-                          foregroundColor: Theme.of(context).primaryColor,
-                          icon: Icons.directions,
-                          label: 'Navigate',
+                          ],
                         ),
-                      if (accessory.isActive)
-                        SlidableAction(
-                          onPressed: (context) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => AccessoryHistory(
-                                        accessory: accessory,
-                                      )),
-                            );
-                          },
-                          backgroundColor: Theme.of(context).primaryColor,
-                          icon: Icons.history,
-                          label: 'History',
+                        endActionPane: ActionPane(
+                          motion: const DrawerMotion(),
+                          children: [
+                            if (accessory.isActive)
+                              SlidableAction(
+                                onPressed: (context) async {
+                                  if (accessory.lastLocation != null &&
+                                      accessory.isActive) {
+                                    var loc = accessory.lastLocation!;
+                                    await MapsLauncher.launchCoordinates(
+                                        loc.latitude,
+                                        loc.longitude,
+                                        accessory.name);
+                                  }
+                                },
+                                backgroundColor: actionColor,
+                                foregroundColor: actionForegroundColor,
+                                icon: Icons.directions,
+                                label: AppLocalizations.of(context).navigate,
+                              ),
+                            if (accessory.isActive)
+                              SlidableAction(
+                                onPressed: (context) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) => AccessoryHistory(
+                                              accessory: accessory,
+                                            )),
+                                  );
+                                },
+                                backgroundColor: actionColor,
+                                foregroundColor: actionForegroundColor,
+                                icon: Icons.history,
+                                label: AppLocalizations.of(context).history,
+                              ),
+                            if (!accessory.isActive)
+                              SlidableAction(
+                                onPressed: (context) async {
+                                  var accessoryRegistry =
+                                      Provider.of<AccessoryRegistry>(context,
+                                          listen: false);
+                                  var newAccessory = accessory.clone();
+                                  newAccessory.isActive = true;
+                                  await accessoryRegistry.editAccessory(
+                                      accessory, newAccessory);
+                                },
+                                backgroundColor: actionColor,
+                                foregroundColor: actionForegroundColor,
+                                icon: Icons.toggle_on_outlined,
+                                label: AppLocalizations.of(context).activate,
+                              ),
+                          ],
                         ),
-                      if (!accessory.isActive)
-                        SlidableAction(
-                          onPressed: (context) {
-                            var accessoryRegistry =
-                                Provider.of<AccessoryRegistry>(context,
-                                    listen: false);
-                            var newAccessory = accessory.clone();
-                            newAccessory.isActive = true;
-                            accessoryRegistry.editAccessory(
-                                accessory, newAccessory);
-                          },
-                          backgroundColor: Colors.green,
-                          foregroundColor: Colors.white,
-                          icon: Icons.toggle_on_outlined,
-                          label: 'Activate',
-                        ),
-                    ],
-                  ),
-                  child: Builder(builder: (context) {
-                    return AccessoryListItem(
-                      accessory: accessory,
-                      distance: trailing,
-                      herePlace: locationModel.herePlace,
-                      onTap: () {
-                        if (accessory.isActive) {
-                          var lastLocation = accessory.lastLocation;
-                          if (lastLocation != null) {
-                            widget.centerOnPoint?.call(lastLocation);
-                          }
-                        }
-                      },
-                      onLongPress: !accessory.isActive
-                          ? null
-                          : () async {
-                              await widget.loadLocationUpdates(accessory);
+                        child: Builder(builder: (context) {
+                          return AccessoryListItem(
+                            accessory: accessory,
+                            isSelected: accessory == widget.selectedAccessory,
+                            distance: trailing,
+                            dragHandle: ReorderableDragStartListener(
+                              index: index,
+                              child: const Padding(
+                                padding: EdgeInsets.all(8),
+                                child: Icon(Icons.drag_handle),
+                              ),
+                            ),
+                            herePlace: locationModel.herePlace,
+                            showInactiveDivider: !accessory.isActive &&
+                                accessories.indexOf(accessory) ==
+                                    accessories
+                                        .indexWhere((item) => !item.isActive),
+                            onTap: () {
+                              widget.onAccessorySelected?.call(accessory);
+                              if (accessory.isActive) {
+                                var lastLocation = accessory.lastLocation;
+                                if (lastLocation != null) {
+                                  widget.centerOnPoint?.call(lastLocation);
+                                }
+                              }
                             },
-                    );
-                  }),
-                );
-              }).toList(),
+                            onLongPress: !accessory.isActive
+                                ? null
+                                : () async {
+                                    await widget.loadLocationUpdates(accessory);
+                                  },
+                          );
+                        }),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
             ),
-          ),
+          ],
         );
       },
     );

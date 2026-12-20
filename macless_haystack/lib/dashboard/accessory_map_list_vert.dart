@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_list.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
+import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:macless_haystack/location/location_model.dart';
 import 'package:macless_haystack/map/map.dart';
 import 'package:latlong2/latlong.dart';
@@ -28,6 +29,7 @@ class AccessoryMapListVertical extends StatefulWidget {
 
 class _AccessoryMapListVerticalState extends State<AccessoryMapListVertical> {
   final MapController _mapController = MapController();
+  Accessory? _selectedAccessory;
 
   void _centerPoint(LatLng point) {
     _mapController
@@ -45,6 +47,12 @@ class _AccessoryMapListVerticalState extends State<AccessoryMapListVertical> {
               fit: FlexFit.tight,
               child: AccessoryMap(
                 mapController: _mapController,
+                selectedAccessory: _selectedAccessory,
+                onAccessorySelected: (accessory) {
+                  setState(() {
+                    _selectedAccessory = accessory;
+                  });
+                },
               ),
             ),
             Flexible(
@@ -53,6 +61,12 @@ class _AccessoryMapListVerticalState extends State<AccessoryMapListVertical> {
                 loadLocationUpdates: widget.loadLocationUpdates,
                 saveOrderUpdatesCallback: widget.saveOrderUpdatesCallback,
                 centerOnPoint: _centerPoint,
+                selectedAccessory: _selectedAccessory,
+                onAccessorySelected: (accessory) {
+                  setState(() {
+                    _selectedAccessory = accessory;
+                  });
+                },
               ),
             ),
           ],

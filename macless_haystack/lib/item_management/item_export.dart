@@ -11,10 +11,11 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:macless_haystack/item_management/web_download.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class ItemExportMenu extends StatelessWidget {
   /// The accessory to export from
-  final Accessory accessory;
+  final Accessory? accessory;
 
   /// Displays a bottom sheet with export options.
   ///
@@ -22,82 +23,95 @@ class ItemExportMenu extends StatelessWidget {
   /// key parameters can be exported separately.
   const ItemExportMenu({
     super.key,
-    required this.accessory,
+    this.accessory,
   });
 
+  Future<void> exportAccessoryJson() async {
+    await _exportAccessoriesAsJSON([accessory!]);
+  }
+
+  Future<void> exportHashedAdvertisementKey() async {
+    final advertisementKey = await accessory!.getHashedAdvertisementKey();
+    await SharePlus.instance.share(ShareParams(text: advertisementKey));
+  }
+
+  Future<void> exportAdvertisementKey() async {
+    final advertisementKey = await accessory!.getAdvertisementKey();
+    await SharePlus.instance.share(ShareParams(text: advertisementKey));
+  }
+
+  Future<void> exportPrivateKey() async {
+    final privateKey = await accessory!.getPrivateKey();
+    await SharePlus.instance.share(ShareParams(text: privateKey));
+  }
+
   /// Shows the export options for the [accessory].
-  void showKeyExportSheet(BuildContext context, Accessory accessory) {
+  void showKeyExportSheet(BuildContext outerContext) {
     showModalBottomSheet(
-        context: context,
+        context: outerContext,
         builder: (BuildContext context) {
+          final l10n = AppLocalizations.of(context);
           return SafeArea(
             child: ListView(
               physics: const NeverScrollableScrollPhysics(),
               shrinkWrap: true,
               children: [
-                ListTile(
-                  trailing: IconButton(
-                    onPressed: () {
-                      _showKeyExplanationAlert(context);
+                if (accessory == null)
+                  ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: Text(l10n.exportAllAccessoriesJson),
+                    onTap: () async {
+                      final accessories =
+                          Provider.of<AccessoryRegistry>(context, listen: false)
+                              .accessories;
+                      await _exportAccessoriesAsJSON(accessories);
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
                     },
-                    icon: const Icon(Icons.info),
                   ),
-                ),
-                ListTile(
-                  title: const Text('Export All Accessories (JSON)'),
-                  onTap: () async {
-                    var accessories =
-                        Provider.of<AccessoryRegistry>(context, listen: false)
-                            .accessories;
-                    await _exportAccessoriesAsJSON(accessories);
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                ListTile(
-                  title: const Text('Export Accessory (JSON)'),
-                  onTap: () async {
-                    await _exportAccessoriesAsJSON([accessory]);
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                ListTile(
-                  title: const Text('Export Hashed Advertisement Key (Base64)'),
-                  onTap: () async {
-                    var advertisementKey =
-                        await accessory.getHashedAdvertisementKey();
-                    SharePlus.instance
-                        .share(ShareParams(text: advertisementKey));
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                ListTile(
-                  title: const Text('Export Advertisement Key (Base64)'),
-                  onTap: () async {
-                    var advertisementKey =
-                        await accessory.getAdvertisementKey();
-                    SharePlus.instance
-                        .share(ShareParams(text: advertisementKey));
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                ListTile(
-                  title: const Text('Export Private Key (Base64)'),
-                  onTap: () async {
-                    var privateKey = await accessory.getPrivateKey();
-                    SharePlus.instance.share(ShareParams(text: privateKey));
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
+                if (accessory != null) ...[
+                  ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: Text(l10n.exportAccessoryJson),
+                    onTap: () async {
+                      await exportAccessoryJson();
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.key_outlined),
+                    title: Text(l10n.exportHashedAdvertisementKey),
+                    onTap: () async {
+                      await exportHashedAdvertisementKey();
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.bluetooth),
+                    title: Text(l10n.exportAdvertisementKey),
+                    onTap: () async {
+                      await exportAdvertisementKey();
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.lock_outline),
+                    title: Text(l10n.exportPrivateKey),
+                    onTap: () async {
+                      await exportPrivateKey();
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                  ),
+                ],
               ],
             ),
           );
@@ -158,51 +172,14 @@ class ItemExportMenu extends StatelessWidget {
     }
   }
 
-  /// Show an explanation how the different key types are used.
-  Future<void> _showKeyExplanationAlert(BuildContext context) async {
-    return showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Key Overview'),
-          content: const SingleChildScrollView(
-            child: ListBody(
-              children: <Widget>[
-                Text('Private Key:',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('Secret key used for location report decryption.'),
-                Text('Advertisement Key:',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('Shortened public key sent out over Bluetooth.'),
-                Text('Hashed Advertisement Key:',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('Used to retrieve location reports from the server'),
-                Text('Accessory:',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('A file containing all information about the accessory.'),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Close'),
-              onPressed: () {
-                Navigator.of(context, rootNavigator: true).pop();
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return IconButton(
+      tooltip: AppLocalizations.of(context).accessoryActions,
       onPressed: () {
-        showKeyExportSheet(context, accessory);
+        showKeyExportSheet(context);
       },
-      icon: const Icon(Icons.open_in_new),
+      icon: const Icon(Icons.more_vert),
     );
   }
 }

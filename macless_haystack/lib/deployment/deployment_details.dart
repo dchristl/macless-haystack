@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class DeploymentDetails extends StatefulWidget {
   /// The steps required to deploy on this target.
@@ -37,8 +38,9 @@ class _DeploymentDetailsState extends State<DeploymentDetails> {
         child: Stepper(
           currentStep: _index,
           controlsBuilder: (BuildContext context, ControlsDetails details) {
-            String continueText =
-                _index < stepCount - 1 ? 'CONTINUE' : 'FINISH';
+            String continueText = _index < stepCount - 1
+                ? AppLocalizations.of(context).stepContinue
+                : AppLocalizations.of(context).finish;
             return Row(
               children: <Widget>[
                 ElevatedButton(
@@ -51,7 +53,7 @@ class _DeploymentDetailsState extends State<DeploymentDetails> {
                 if (_index > 0)
                   TextButton(
                     onPressed: details.onStepCancel,
-                    child: const Text('BACK'),
+                    child: Text(AppLocalizations.of(context).back),
                   ),
               ],
             );
@@ -70,8 +72,7 @@ class _DeploymentDetailsState extends State<DeploymentDetails> {
           onStepContinue: () {
             // Continue button clicked
             if (_index == stepCount - 1) {
-              // TODO: Mark accessory as deployed
-              // Deployment finished
+              // Deployment is complete; close the detail and deployment pages.
               Navigator.pop(context);
               Navigator.pop(context);
             } else {

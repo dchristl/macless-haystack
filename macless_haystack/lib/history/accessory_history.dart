@@ -5,6 +5,7 @@ import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/history/days_selection_slider.dart';
 import 'package:macless_haystack/history/location_popup.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 import 'dart:math';
 
@@ -29,7 +30,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
   late MapController _mapController;
 
   bool showPopup = false;
-  Pair<dynamic, dynamic>? popupEntry;
+  LocationHistoryEntry? popupEntry;
 
   int numberOfDays = 7;
   bool isLineLayerVisible = true;
@@ -47,7 +48,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
 
   @override
   Widget build(BuildContext context) {
-    List<Pair<dynamic, dynamic>> filteredEntries = filterHistoryEntries();
+    List<LocationHistoryEntry> filteredEntries = filterHistoryEntries();
     var historyLength = filteredEntries.length;
     List<Polyline> polylines = [];
 
@@ -80,7 +81,8 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
         title: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              "${widget.accessory.name} (${filteredEntries.length} history reports)",
+              AppLocalizations.of(context).historyReports(
+                  widget.accessory.name, filteredEntries.length),
             )),
       ),
       body: SafeArea(
@@ -89,128 +91,152 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
             Flexible(
               flex: 3,
               fit: FlexFit.tight,
-              child: FlutterMap(
-                key: ValueKey(MediaQuery.of(context).orientation),
-                mapController: _mapController,
-                options: MapOptions(
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  initialCenter: const LatLng(51.1657, 10.4515),
-                  maxZoom: 18.0,
-                  minZoom: 2.0,
-                  initialZoom: 13.0,
-                  onMapReady: mapReadyInit,
-                  interactionOptions: const InteractionOptions(
-                      enableMultiFingerGestureRace: true,
-                      flags: InteractiveFlag.pinchZoom |
-                          InteractiveFlag.drag |
-                          InteractiveFlag.doubleTapZoom |
-                          InteractiveFlag.scrollWheelZoom |
-                          InteractiveFlag.flingAnimation |
-                          InteractiveFlag.pinchMove |
-                          InteractiveFlag.pinchZoom),
-                  onTap: (_, __) {
-                    setState(() {
-                      showPopup = false;
-                      popupEntry = null;
-                    });
-                  },
-                ),
+              child: Stack(
                 children: [
-                  TileLayer(
-                      tileProvider: NetworkTileProvider(),
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'de.dchristl.headlesshaystack',
-                      tileBuilder: (context, child, tile) {
-                        var isDark =
-                            (Theme.of(context).brightness == Brightness.dark);
-                        return isDark
-                            ? ColorFiltered(
-                                colorFilter: const ColorFilter.matrix([
-                                  -1,
-                                  0,
-                                  0,
-                                  0,
-                                  255,
-                                  0,
-                                  -1,
-                                  0,
-                                  0,
-                                  255,
-                                  0,
-                                  0,
-                                  -1,
-                                  0,
-                                  255,
-                                  0,
-                                  0,
-                                  0,
-                                  1,
-                                  0,
-                                ]),
-                                child: child,
-                              )
-                            : child;
-                      }),
-                  // The line connecting the locations chronologically
-                  PolylineLayer(
-                    polylines: polylines,
-                  ),
-                  // The markers for the historic locations
-                  MarkerLayer(
-                    markers: filteredEntries
-                        .map((entry) => Marker(
-                              point: entry.location,
-                              child: GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    showPopup = true;
-                                    popupEntry = entry;
-                                  });
-                                },
-                                child: Icon(
-                                  Icons.circle,
-                                  size: isPointLayerVisible
-                                      ? calculateSize(entry)
-                                      : 0,
-                                  color: entry == popupEntry
-                                      ? Colors.red
-                                      : Theme.of(context)
-                                              .tabBarTheme
-                                              .indicatorColor ??
-                                          Theme.of(context).colorScheme.primary,
-                                ),
-                              ),
-                            ))
-                        .toList(),
-                  ),
-                  // Displays the tooltip if active
-                  MarkerLayer(
-                    markers: [
-                      if (showPopup)
-                        LocationPopup(
-                            location: popupEntry!.location,
-                            time: popupEntry!.start,
-                            end: popupEntry!.end,
-                            ctx: context),
-                    ],
-                  ),
-                  ToggleButtons(
-                    isSelected: visibility,
-                    onPressed: (int index) {
-                      setState(() {
-                        visibility[index] = !visibility[index];
-                        isLineLayerVisible = visibility[0];
-                        isPointLayerVisible = visibility[1];
-                        showPopup = false;
-                        popupEntry = null;
-                      });
-                    },
+                  FlutterMap(
+                    key: ValueKey(MediaQuery.of(context).orientation),
+                    mapController: _mapController,
+                    options: MapOptions(
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      initialCenter: const LatLng(51.1657, 10.4515),
+                      maxZoom: 18.0,
+                      minZoom: 2.0,
+                      initialZoom: 13.0,
+                      onMapReady: mapReadyInit,
+                      interactionOptions: const InteractionOptions(
+                          enableMultiFingerGestureRace: true,
+                          flags: InteractiveFlag.pinchZoom |
+                              InteractiveFlag.drag |
+                              InteractiveFlag.doubleTapZoom |
+                              InteractiveFlag.scrollWheelZoom |
+                              InteractiveFlag.flingAnimation |
+                              InteractiveFlag.pinchMove |
+                              InteractiveFlag.pinchZoom),
+                      onTap: (_, __) {
+                        setState(() {
+                          showPopup = false;
+                          popupEntry = null;
+                        });
+                      },
+                    ),
                     children: [
-                      Icon(Icons.timeline),
-                      Icon(Icons.scatter_plot_rounded),
+                      TileLayer(
+                          tileProvider: NetworkTileProvider(),
+                          urlTemplate:
+                              'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'de.dchristl.headlesshaystack',
+                          tileBuilder: (context, child, tile) {
+                            var isDark = (Theme.of(context).brightness ==
+                                Brightness.dark);
+                            return isDark
+                                ? ColorFiltered(
+                                    colorFilter: const ColorFilter.matrix([
+                                      -1,
+                                      0,
+                                      0,
+                                      0,
+                                      255,
+                                      0,
+                                      -1,
+                                      0,
+                                      0,
+                                      255,
+                                      0,
+                                      0,
+                                      -1,
+                                      0,
+                                      255,
+                                      0,
+                                      0,
+                                      0,
+                                      1,
+                                      0,
+                                    ]),
+                                    child: child,
+                                  )
+                                : child;
+                          }),
+                      // The line connecting the locations chronologically
+                      PolylineLayer(
+                        polylines: polylines,
+                      ),
+                      // The markers for the historic locations
+                      MarkerLayer(
+                        markers: filteredEntries
+                            .map((entry) => Marker(
+                                  point: entry.location,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        showPopup = true;
+                                        popupEntry = entry;
+                                      });
+                                    },
+                                    child: Icon(
+                                      Icons.circle,
+                                      size: isPointLayerVisible
+                                          ? calculateSize(entry)
+                                          : 0,
+                                      color: entry == popupEntry
+                                          ? Colors.red
+                                          : Theme.of(context)
+                                                  .tabBarTheme
+                                                  .indicatorColor ??
+                                              Theme.of(context)
+                                                  .colorScheme
+                                                  .primary,
+                                    ),
+                                  ),
+                                ))
+                            .toList(),
+                      ),
+                      // Displays the tooltip if active
+                      MarkerLayer(
+                        markers: [
+                          if (showPopup)
+                            LocationPopup(
+                                location: popupEntry!.location,
+                                time: popupEntry!.start,
+                                end: popupEntry!.end,
+                                ctx: context),
+                        ],
+                      ),
                     ],
-                  )
+                  ),
+                  Positioned(
+                    right: 12,
+                    bottom: 12,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FloatingActionButton.small(
+                          heroTag: null,
+                          onPressed: () {
+                            setState(() {
+                              isLineLayerVisible = !isLineLayerVisible;
+                              visibility[0] = isLineLayerVisible;
+                              showPopup = false;
+                              popupEntry = null;
+                            });
+                          },
+                          child: const Icon(Icons.timeline),
+                        ),
+                        const SizedBox(height: 8),
+                        FloatingActionButton.small(
+                          heroTag: null,
+                          onPressed: () {
+                            setState(() {
+                              isPointLayerVisible = !isPointLayerVisible;
+                              visibility[1] = isPointLayerVisible;
+                              showPopup = false;
+                              popupEntry = null;
+                            });
+                          },
+                          child: const Icon(Icons.scatter_plot_rounded),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -237,14 +263,14 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
     );
   }
 
-  double calculateSize(Pair<dynamic, dynamic> entry) {
+  double calculateSize(LocationHistoryEntry entry) {
     //Point gets larger every 6 hours
     var d = (entry.end.difference(entry.start).inHours / 6).floor() + 1;
     return min(d * 10, 40); // 4 steps is enough
   }
 
   void mapReady() {
-    List<Pair<dynamic, dynamic>> filteredEntries = filterHistoryEntries();
+    List<LocationHistoryEntry> filteredEntries = filterHistoryEntries();
     if (filteredEntries.isNotEmpty) {
       var historicLocations =
           filteredEntries.map((entry) => entry.location).toList();
@@ -259,7 +285,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
     });
   }
 
-  List<Pair<dynamic, dynamic>> filterHistoryEntries() {
+  List<LocationHistoryEntry> filterHistoryEntries() {
     var now = DateTime.now();
     var filteredEntries = widget.accessory
         .getSortedLocationHistory()

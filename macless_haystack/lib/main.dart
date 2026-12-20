@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:macless_haystack/dashboard/dashboard.dart';
+import 'package:macless_haystack/demo/demo_data.dart';
 import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/location/location_model.dart';
@@ -7,29 +8,100 @@ import 'package:macless_haystack/preferences/user_preferences_model.dart';
 import 'package:macless_haystack/splashscreen.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Settings.init();
   await initializeDateFormatting();
-  runApp(const MyApp());
+  final userPreferences = await UserPreferences.create();
+  final locationModel = LocationModel(
+    geocodingEnabled: Settings.getValue<bool>(
+          geocodingEnabledKey,
+          defaultValue: false,
+        ) ??
+        false,
+  );
+  final accessoryRegistry = AccessoryRegistry(locationModel: locationModel);
+  await accessoryRegistry.loadAccessories();
+  if (isDemoMode) {
+    accessoryRegistry
+        .setDemoAccessories(await DemoData.createAccessories(locationModel));
+  }
+  runApp(MyApp(
+    userPreferences: userPreferences,
+    accessoryRegistry: accessoryRegistry,
+    locationModel: locationModel,
+    locale: _demoLocale,
+    themeMode: _demoThemeMode,
+  ));
+}
+
+const _demoLocaleName =
+    String.fromEnvironment('MACLESS_DEMO_LOCALE', defaultValue: '');
+const _demoThemeName =
+    String.fromEnvironment('MACLESS_DEMO_THEME', defaultValue: '');
+
+Locale? get _demoLocale {
+  if (!isDemoMode) {
+    return null;
+  }
+  switch (_demoLocaleName) {
+    case 'de':
+      return const Locale('de');
+    case 'en':
+      return const Locale('en');
+    default:
+      return null;
+  }
+}
+
+ThemeMode get _demoThemeMode {
+  if (!isDemoMode) {
+    return ThemeMode.system;
+  }
+  switch (_demoThemeName) {
+    case 'light':
+      return ThemeMode.light;
+    case 'dark':
+      return ThemeMode.dark;
+    default:
+      return ThemeMode.system;
+  }
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final UserPreferences userPreferences;
+  final AccessoryRegistry accessoryRegistry;
+  final LocationModel locationModel;
+  final Locale? locale;
+  final ThemeMode themeMode;
+
+  const MyApp({
+    super.key,
+    required this.userPreferences,
+    required this.accessoryRegistry,
+    required this.locationModel,
+    this.locale,
+    this.themeMode = ThemeMode.system,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (ctx) => AccessoryRegistry()),
-        ChangeNotifierProvider(create: (ctx) => UserPreferences()),
-        ChangeNotifierProvider(create: (ctx) => LocationModel()),
+        ChangeNotifierProvider.value(value: accessoryRegistry),
+        ChangeNotifierProvider.value(value: userPreferences),
+        ChangeNotifierProvider.value(value: locationModel),
       ],
       child: MaterialApp(
-        title: 'Macless Haystack',
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: locale,
         theme: ThemeData(primarySwatch: Colors.blue),
         darkTheme: ThemeData.dark(),
+        themeMode: themeMode,
         home: const AppLayout(),
       ),
     );
@@ -45,20 +117,6 @@ class AppLayout extends StatefulWidget {
 
 class _AppLayoutState extends State<AppLayout> {
   @override
-  initState() {
-    super.initState();
-
-    var accessoryRegistry =
-        Provider.of<AccessoryRegistry>(context, listen: false);
-    accessoryRegistry.loadAccessories();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
   void didChangeDependencies() {
     // Precache logo for faster load times (e.g. on the splash screen)
     precacheImage(const AssetImage('assets/OpenHaystackIcon.png'), context);
@@ -67,9 +125,13 @@ class _AppLayoutState extends State<AppLayout> {
 
   @override
   Widget build(BuildContext context) {
-    bool isInitialized = context.watch<UserPreferences>().initialized;
-    bool isLoading = context.watch<AccessoryRegistry>().loading;
-    if (!isInitialized || isLoading) {
+    final accessoryRegistry = context.watch<AccessoryRegistry>();
+    if (accessoryRegistry.storageError != null) {
+      return Center(
+        child: Text(AppLocalizations.of(context).couldNotLoadAccessories),
+      );
+    }
+    if (accessoryRegistry.loading) {
       return const Splashscreen();
     }
 

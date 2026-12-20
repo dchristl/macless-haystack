@@ -6,6 +6,8 @@ import 'package:macless_haystack/accessory/accessory_icon_selector.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/item_management/accessory_name_input.dart';
+import 'package:macless_haystack/item_management/item_export.dart';
+import 'package:macless_haystack/l10n/app_localizations.dart';
 
 class AccessoryDetail extends StatefulWidget {
   final Accessory accessory;
@@ -45,6 +47,13 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.accessory.name),
+        actions: [
+          IconButton(
+            tooltip: AppLocalizations.of(context).accessoryActions,
+            icon: const Icon(Icons.more_vert),
+            onPressed: _showActionSheet,
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Form(
@@ -84,6 +93,7 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
                                 setState(() {
                                   newAccessory.setIcon(selectedIcon);
                                 });
+                                _saveChanges();
                                 if (context.mounted) {
                                   // Show color selection only when icon is selected
                                   Color? selectedColor =
@@ -94,6 +104,7 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
                                     setState(() {
                                       newAccessory.color = selectedColor;
                                     });
+                                    _saveChanges();
                                   }
                                 }
                               }
@@ -115,87 +126,124 @@ class _AccessoryDetailState extends State<AccessoryDetail> {
                   setState(() {
                     newAccessory.name = value;
                   });
+                  _saveChanges();
                 },
               ),
               SwitchListTile(
                 value: newAccessory.isActive,
-                title: const Text('Is Active'),
+                title: Text(AppLocalizations.of(context).isActive),
                 onChanged: (checked) {
                   setState(() {
                     newAccessory.isActive = checked;
                   });
+                  _saveChanges();
                 },
-              ),
-              ListTile(
-                title: OutlinedButton(
-                  onPressed: _formKey.currentState == null ||
-                          !_formKey.currentState!.validate()
-                      ? null
-                      : () {
-                          if (_formKey.currentState != null &&
-                              _formKey.currentState!.validate()) {
-                            // Update accessory with changed values
-                            var accessoryRegistry =
-                                Provider.of<AccessoryRegistry>(context,
-                                    listen: false);
-                            accessoryRegistry.editAccessory(
-                                widget.accessory, newAccessory);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Changes saved!'),
-                              ),
-                            );
-                          }
-                        },
-                  child: const Text('Save'),
-                ),
-              ),
-              ListTile(
-                title: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
-                  ),
-                  onPressed: () {
-                    // Update accessory with changed values
-                    var accessoryRegistry =
-                        Provider.of<AccessoryRegistry>(context, listen: false);
-                    accessoryRegistry.deleteData(widget.accessory);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content:
-                            Text('All current and historical data deleted'),
-                      ),
-                    );
-                  },
-                  child: const Text('Reset Accessory'),
-                ),
-              ),
-              ListTile(
-                title: ElevatedButton(
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStateProperty.resolveWith<Color?>(
-                      (Set<WidgetState> states) {
-                        return Theme.of(context).colorScheme.error;
-                      },
-                    ),
-                  ),
-                  child: const Text(
-                    'Delete Accessory',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                  onPressed: () {
-                    // Delete accessory
-                    var accessoryRegistry =
-                        Provider.of<AccessoryRegistry>(context, listen: false);
-                    accessoryRegistry.removeAccessory(widget.accessory);
-                    Navigator.pop(context);
-                  },
-                ),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _resetAccessory() async {
+    final accessoryRegistry =
+        Provider.of<AccessoryRegistry>(context, listen: false);
+    await accessoryRegistry.deleteData(widget.accessory);
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).allAccessoryDataDeleted),
+      ),
+    );
+  }
+
+  Future<void> _saveChanges() async {
+    if (_formKey.currentState?.validate() != true) {
+      return;
+    }
+    final accessoryRegistry =
+        Provider.of<AccessoryRegistry>(context, listen: false);
+    await accessoryRegistry.editAccessory(widget.accessory, newAccessory);
+  }
+
+  void _showActionSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.file_upload_outlined),
+              title: Text(AppLocalizations.of(context).exportAccessoryJson),
+              onTap: () async {
+                final exportMenu = ItemExportMenu(accessory: widget.accessory);
+                Navigator.pop(context);
+                await exportMenu.exportAccessoryJson();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.key_outlined),
+              title: Text(
+                  AppLocalizations.of(context).exportHashedAdvertisementKey),
+              onTap: () async {
+                final exportMenu = ItemExportMenu(accessory: widget.accessory);
+                Navigator.pop(context);
+                await exportMenu.exportHashedAdvertisementKey();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.bluetooth),
+              title: Text(AppLocalizations.of(context).exportAdvertisementKey),
+              onTap: () async {
+                final exportMenu = ItemExportMenu(accessory: widget.accessory);
+                Navigator.pop(context);
+                await exportMenu.exportAdvertisementKey();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: Text(AppLocalizations.of(context).exportPrivateKey),
+              onTap: () async {
+                final exportMenu = ItemExportMenu(accessory: widget.accessory);
+                Navigator.pop(context);
+                await exportMenu.exportPrivateKey();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.restore),
+              title: Text(AppLocalizations.of(context).resetAccessory),
+              onTap: () async {
+                Navigator.pop(context);
+                await _resetAccessory();
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(AppLocalizations.of(context).deleteAccessory),
+              onTap: () async {
+                Navigator.pop(context);
+                await _deleteAccessory();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteAccessory() async {
+    final accessoryRegistry =
+        Provider.of<AccessoryRegistry>(context, listen: false);
+    await accessoryRegistry.removeAccessory(widget.accessory);
+    if (mounted) {
+      Navigator.pop(context);
+    }
   }
 }
