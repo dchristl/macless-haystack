@@ -1,10 +1,11 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:maps_launcher/maps_launcher.dart';
 import 'package:provider/provider.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:macless_haystack/accessory/accessory_list_item.dart';
 import 'package:macless_haystack/accessory/accessory_list_item_placeholder.dart';
 import 'package:macless_haystack/accessory/accessory_detail.dart';
@@ -16,6 +17,21 @@ import 'package:macless_haystack/l10n/app_localizations.dart';
 
 import '../callbacks.dart';
 import 'accessory_model.dart';
+
+Uri _createMapUri(double latitude, double longitude, String label) {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    return Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': '$latitude,$longitude',
+    });
+  }
+
+  return Uri(
+    scheme: 'geo',
+    host: 'ul',
+    queryParameters: {'q': '$latitude,$longitude($label)'},
+  );
+}
 
 class AccessoryList extends StatefulWidget {
   final LoadLocationUpdatesCallback loadLocationUpdates;
@@ -173,10 +189,14 @@ class _AccessoryListState extends State<AccessoryList> {
                                   if (accessory.lastLocation != null &&
                                       accessory.isActive) {
                                     var loc = accessory.lastLocation!;
-                                    await MapsLauncher.launchCoordinates(
+                                    await launchUrl(
+                                      _createMapUri(
                                         loc.latitude,
                                         loc.longitude,
-                                        accessory.name);
+                                        accessory.name,
+                                      ),
+                                      mode: LaunchMode.externalApplication,
+                                    );
                                   }
                                 },
                                 backgroundColor: actionColor,

@@ -151,19 +151,14 @@ class AccessoryListItemState extends State<AccessoryListItem> {
   }
 
   String _formatPlacemark(Placemark place, AppLocalizations l10n) {
-    final street = [
-      place.street,
-      place.subThoroughfare,
-    ].where(_hasText).join(' ');
+    final locality = _hasText(place.locality) ? place.locality! : null;
+    final countryDiffers = widget.herePlace != null &&
+        _hasText(place.country) &&
+        widget.herePlace!.country != place.country;
+    final region = countryDiffers ? place.country : place.administrativeArea;
     final parts = <String>[
-      if (_hasText(place.name) && place.name != place.street) place.name!,
-      if (street.isNotEmpty) street,
-      if (_hasText(place.subLocality)) place.subLocality!,
-      if (_hasText(place.locality)) place.locality!,
-      if (_hasText(place.postalCode)) place.postalCode!,
-      if (_hasText(place.subAdministrativeArea)) place.subAdministrativeArea!,
-      if (_hasText(place.administrativeArea)) place.administrativeArea!,
-      if (_hasText(place.country)) place.country!,
+      if (locality != null) locality,
+      if (_hasText(region)) region!,
     ];
     return parts.isEmpty ? l10n.locationUnavailable : parts.join(', ');
   }
