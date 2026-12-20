@@ -149,7 +149,7 @@ class LocationModel extends ChangeNotifier {
 
   /// Returns the address for a given geolocation (latitude & longitude).
   ///
-  /// Uses Photon on the web and the platform geocoder elsewhere.
+  /// Uses Photon on platforms without a native geocoder.
   Future<geocode.Placemark?> getAddress(LatLng? location) async {
     if (location == null || !_geocodingEnabled) {
       return null;
@@ -157,18 +157,24 @@ class LocationModel extends ChangeNotifier {
     double lat = location.latitude;
     double lng = location.longitude;
 
-    if (kIsWeb) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       return _getPhotonAddress(lat, lng);
     }
 
     try {
-      final placemarks =
-          await geocode.Geocoding().placemarkFromCoordinates(lat, lng);
+      final geocoding = geocode.Geocoding();
+      if (!await geocoding.isPresent()) {
+        return await _getPhotonAddress(lat, lng);
+      }
+      final placemarks = await geocoding.placemarkFromCoordinates(lat, lng);
+      if (placemarks.isEmpty) {
+        return await _getPhotonAddress(lat, lng);
+      }
       return placemarks.first;
     } on MissingPluginException {
-      return null;
+      return await _getPhotonAddress(lat, lng);
     } on PlatformException {
-      return null;
+      return await _getPhotonAddress(lat, lng);
     }
   }
 

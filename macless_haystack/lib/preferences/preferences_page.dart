@@ -236,6 +236,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
 
   Widget getGeocodingTile() {
     final l10n = AppLocalizations.of(context);
+    final usesPhoton = kIsWeb || defaultTargetPlatform == TargetPlatform.linux;
     final description = defaultTargetPlatform == TargetPlatform.android
         ? l10n.geocodingDescriptionAndroid
         : l10n.geocodingDescriptionSystem;
@@ -246,7 +247,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
           ) ??
           false,
       title: Text(l10n.enableGeocoding),
-      subtitle: kIsWeb
+      subtitle: usesPhoton
           ? Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
