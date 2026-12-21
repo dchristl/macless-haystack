@@ -113608,7 +113608,7 @@ p=p.c
 p.toString
 s=A.aX(p,B.P,s)
 s.toString
-return A.bNE("Version: 3.1.0-DEV\nCommit: ef60601e0be7053a484da559000be90f2b96a03d\nBranch: dev",A.a([r,A.bjw("https://www.buymeacoffee.com/dchristl",s.gxP())],t.p),o)},
+return A.bNE("Version: 3.2.0-DEV\nCommit: d4b628618e674bb20cd37b38522d3294df7dd07a\nBranch: dev",A.a([r,A.bjw("https://www.buymeacoffee.com/dchristl",s.gxP())],t.p),o)},
 $S:0}
 A.b2C.prototype={
 $1(a){return this.afV(a)},
