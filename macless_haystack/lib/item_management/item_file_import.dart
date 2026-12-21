@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_dto.dart';
+import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/accessory_icon_model.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:macless_haystack/accessory/accessory_registry.dart';
@@ -121,20 +122,10 @@ class _ItemFileImportState extends State<ItemFileImport> {
   /// Import a specific [accessory] by converting the DTO to the internal representation.
   Future<void> _importAccessory(
       AccessoryRegistry registry, AccessoryDTO accessoryDTO) async {
-    Color color = Colors.grey;
-    if (accessoryDTO.colorComponents.length == 4) {
-      var colors = accessoryDTO.colorComponents;
-      int red = (colors[0] * 255).round();
-      int green = (colors[1] * 255).round();
-      int blue = (colors[2] * 255).round();
-      double opacity = colors[3];
-      color = Color.fromRGBO(red, green, blue, opacity);
-    }
-
-    String icon = 'mappin';
-    if (AccessoryIconModel.icons.contains(accessoryDTO.icon)) {
-      icon = accessoryDTO.icon;
-    }
+    Color color = _colorFromComponents(accessoryDTO.colorComponents);
+    String icon = AccessoryIconModel.icons.contains(accessoryDTO.icon)
+        ? accessoryDTO.icon
+        : 'mappin';
 
     List<String> additionalPublicKeys = await Stream.fromIterable(
             accessoryDTO.additionalKeys as List)
@@ -201,15 +192,31 @@ class _ItemFileImportState extends State<ItemFileImport> {
                       ExpansionPanel(
                         headerBuilder:
                             (BuildContext context, bool isExpanded) => ListTile(
-                          leading: Checkbox(
-                              value: selected?[idx] ?? false,
-                              onChanged: (newState) {
-                                if (newState != null) {
-                                  setState(() {
-                                    selected?[idx] = newState;
-                                  });
-                                }
-                              }),
+                          leading: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Checkbox(
+                                  value: selected?[idx] ?? false,
+                                  onChanged: (newState) {
+                                    if (newState != null) {
+                                      setState(() {
+                                        selected?[idx] = newState;
+                                      });
+                                    }
+                                  }),
+                              const SizedBox(width: 8),
+                              AccessoryIcon(
+                                icon: AccessoryIconModel.mapIcon(
+                                      accessory.icon,
+                                    ) ??
+                                    Icons.place,
+                                color: _colorFromComponents(
+                                  accessory.colorComponents,
+                                ),
+                                size: 24,
+                              ),
+                            ],
+                          ),
                           title: Text(accessory.name),
                         ),
                         body: Padding(
@@ -249,6 +256,18 @@ class _ItemFileImportState extends State<ItemFileImport> {
         ),
       ),
     );
+  }
+
+  Color _colorFromComponents(List<double> components) {
+    if (components.length != 4) {
+      return Colors.grey;
+    }
+
+    int red = (components[0] * 255).round();
+    int green = (components[1] * 255).round();
+    int blue = (components[2] * 255).round();
+    double opacity = components[3];
+    return Color.fromRGBO(red, green, blue, opacity);
   }
 
   /// Display a key-value property.

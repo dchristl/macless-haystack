@@ -6,6 +6,7 @@ class AccessoryIcon extends StatelessWidget {
 
   /// The color of the surrounding ring.
   final Color color;
+  final Color? iconColor;
 
   /// The size of the icon.
   final double size;
@@ -17,6 +18,7 @@ class AccessoryIcon extends StatelessWidget {
     super.key,
     this.icon = Icons.help,
     this.color = Colors.grey,
+    this.iconColor,
     this.size = 24,
   });
 
@@ -33,7 +35,7 @@ class AccessoryIcon extends StatelessWidget {
         child: Icon(
           icon,
           size: size,
-          color: Theme.of(context).colorScheme.onSurface,
+          color: iconColor ?? Theme.of(context).colorScheme.onSurface,
         ),
       ),
     );

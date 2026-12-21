@@ -1,11 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 
-import 'package:provider/provider.dart';
 import 'package:macless_haystack/accessory/accessory_list.dart';
-import 'package:macless_haystack/accessory/accessory_registry.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
-import 'package:macless_haystack/location/location_model.dart';
 import 'package:macless_haystack/map/map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -38,40 +35,35 @@ class _AccessoryMapListVerticalState extends State<AccessoryMapListVertical> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<AccessoryRegistry, LocationModel>(
-      builder: (BuildContext context, AccessoryRegistry accessoryRegistry,
-          LocationModel locationModel, Widget? child) {
-        return Column(
-          children: [
-            Flexible(
-              fit: FlexFit.tight,
-              child: AccessoryMap(
-                mapController: _mapController,
-                selectedAccessory: _selectedAccessory,
-                onAccessorySelected: (accessory) {
-                  setState(() {
-                    _selectedAccessory = accessory;
-                  });
-                },
-              ),
-            ),
-            Flexible(
-              fit: FlexFit.tight,
-              child: AccessoryList(
-                loadLocationUpdates: widget.loadLocationUpdates,
-                saveOrderUpdatesCallback: widget.saveOrderUpdatesCallback,
-                centerOnPoint: _centerPoint,
-                selectedAccessory: _selectedAccessory,
-                onAccessorySelected: (accessory) {
-                  setState(() {
-                    _selectedAccessory = accessory;
-                  });
-                },
-              ),
-            ),
-          ],
-        );
-      },
+    return Column(
+      children: [
+        Flexible(
+          fit: FlexFit.tight,
+          child: AccessoryMap(
+            mapController: _mapController,
+            selectedAccessory: _selectedAccessory,
+            onAccessorySelected: (accessory) {
+              setState(() {
+                _selectedAccessory = accessory;
+              });
+            },
+          ),
+        ),
+        Flexible(
+          fit: FlexFit.tight,
+          child: AccessoryList(
+            loadLocationUpdates: widget.loadLocationUpdates,
+            saveOrderUpdatesCallback: widget.saveOrderUpdatesCallback,
+            centerOnPoint: _centerPoint,
+            selectedAccessory: _selectedAccessory,
+            onAccessorySelected: (accessory) {
+              setState(() {
+                _selectedAccessory = accessory;
+              });
+            },
+          ),
+        ),
+      ],
     );
   }
 }
