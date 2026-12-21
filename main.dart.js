@@ -111935,8 +111935,8 @@ A.aRv.prototype={
 $3(a,b,c){return A.N(a).ax.a===B.aj?new A.GR(B.BT,b,null):b},
 $S:281}
 A.aRw.prototype={
-$1(a){var s=null,r=Math.min((B.f.f8(B.d.c5(a.c.hr(a.b).a,36e8)/6)+1)*10,40),q=this.a,p=q.x,o=q.a.c.gmn()
-return new A.il(s,a.a,A.eY(A.fE(s,new A.a8n(new A.pR(o,a===q.f?B.xM:q.a.c.f,r,s),p,!0,!0,!0,!1,!1,!1,s),B.ag,!1,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,new A.aRs(q,a),s,s,s,s,s,s,s,s,s),s,s),50,50,B.R,s)},
+$1(a){var s=null,r=Math.min((B.f.f8(B.d.c5(a.c.hr(a.b).a,36e8)/6)+1)*10,40),q=r*1.5,p=this.a,o=p.x,n=p.a.c.gmn()
+return new A.il(s,a.a,A.eY(A.fE(s,new A.a8n(new A.pR(n,a===p.f?B.xM:p.a.c.f,r,s),o,!0,!0,!0,!1,!1,!1,s),B.ag,!1,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,new A.aRs(p,a),s,s,s,s,s,s,s,s,s),s,s),q,q,B.R,s)},
 $S:690}
 A.aRs.prototype={
 $0(){var s=this.a
@@ -113608,7 +113608,7 @@ p=p.c
 p.toString
 s=A.aX(p,B.P,s)
 s.toString
-return A.bNE("Version: 3.1.0-DEV\nCommit: 7b07e9606daf4626df9b790195cf7f97888449ed\nBranch: dev",A.a([r,A.bjw("https://www.buymeacoffee.com/dchristl",s.gxP())],t.p),o)},
+return A.bNE("Version: 3.1.0-DEV\nCommit: 53a94ffcb5fb8ac238172614b6c9011a0284f532\nBranch: dev",A.a([r,A.bjw("https://www.buymeacoffee.com/dchristl",s.gxP())],t.p),o)},
 $S:0}
 A.b2C.prototype={
 $1(a){return this.afV(a)},
