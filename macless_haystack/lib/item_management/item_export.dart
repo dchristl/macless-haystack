@@ -135,9 +135,9 @@ class ItemExportMenu extends StatelessWidget {
       exportAccessories.add(AccessoryDTO(
           id: int.tryParse(accessory.id) ?? 0,
           colorComponents: [
-            accessory.color.r / 255,
-            accessory.color.g / 255,
-            accessory.color.b / 255,
+            accessory.color.r,
+            accessory.color.g,
+            accessory.color.b,
             accessory.color.a,
           ],
           name: accessory.name,
