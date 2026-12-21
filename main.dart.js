@@ -112069,7 +112069,7 @@ return A.r(o.afY(),$async$wT)
 case 5:m=c
 l=A.x4(o.a,null)
 if(l==null)l=0
-g.push(new A.jt(l,A.a([o.f.gnx()/255,o.f.gmD()/255,o.f.gmY()/255,o.f.gmW()],p),o.c,n,o.e,o.r,m))
+g.push(new A.jt(l,A.a([o.f.gnx(),o.f.gmD(),o.f.gmY(),o.f.gmW()],p),o.c,n,o.e,o.r,m))
 s=2
 break
 case 3:k=A.bea(g,null,"  ")
@@ -113608,7 +113608,7 @@ p=p.c
 p.toString
 s=A.aX(p,B.P,s)
 s.toString
-return A.bNE("Version: 3.1.0-DEV\nCommit: 53a94ffcb5fb8ac238172614b6c9011a0284f532\nBranch: dev",A.a([r,A.bjw("https://www.buymeacoffee.com/dchristl",s.gxP())],t.p),o)},
+return A.bNE("Version: 3.1.0-DEV\nCommit: ef60601e0be7053a484da559000be90f2b96a03d\nBranch: dev",A.a([r,A.bjw("https://www.buymeacoffee.com/dchristl",s.gxP())],t.p),o)},
 $S:0}
 A.b2C.prototype={
 $1(a){return this.afV(a)},
