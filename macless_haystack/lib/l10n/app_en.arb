@@ -26,6 +26,8 @@
   "noLocationData": "No location data yet. Refresh to fetch the latest reports.",
   "fitAllAccessories": "Fit all accessories",
   "fitAllAccessoriesOnMap": "Fit all accessories on map",
+  "fitAllHistoryLocations": "Show all filtered locations",
+  "fitAllHistoryLocationsOnMap": "Show all filtered locations on map",
   "showAccessory": "Show {name}",
   "@showAccessory": {
     "placeholders": {

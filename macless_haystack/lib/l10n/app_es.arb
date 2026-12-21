@@ -14,6 +14,8 @@
   "noLocationData": "Aún no hay datos de ubicación. Actualiza para obtener los informes más recientes.",
   "fitAllAccessories": "Mostrar todos los accesorios",
   "fitAllAccessoriesOnMap": "Mostrar todos los accesorios en el mapa",
+  "fitAllHistoryLocations": "Mostrar todas las ubicaciones filtradas",
+  "fitAllHistoryLocationsOnMap": "Mostrar todas las ubicaciones filtradas en el mapa",
   "showAccessory": "Mostrar {name}",
   "swipeForActions": "Desliza un dispositivo a izquierda o derecha para ver las acciones",
   "noAccessories": "Aún no hay accesorios",

@@ -187,6 +187,18 @@ abstract class AppLocalizations {
   /// **'Fit all accessories on map'**
   String get fitAllAccessoriesOnMap;
 
+  /// No description provided for @fitAllHistoryLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all filtered locations'**
+  String get fitAllHistoryLocations;
+
+  /// No description provided for @fitAllHistoryLocationsOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all filtered locations on map'**
+  String get fitAllHistoryLocationsOnMap;
+
   /// No description provided for @showAccessory.
   ///
   /// In en, this message translates to:

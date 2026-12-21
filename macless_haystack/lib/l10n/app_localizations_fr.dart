@@ -59,6 +59,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher tous les accessoires sur la carte';
 
   @override
+  String get fitAllHistoryLocations => 'Afficher toutes les positions filtrées';
+
+  @override
+  String get fitAllHistoryLocationsOnMap =>
+      'Afficher toutes les positions filtrées sur la carte';
+
+  @override
   String showAccessory(String name) {
     return 'Afficher $name';
   }

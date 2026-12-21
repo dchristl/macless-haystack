@@ -58,6 +58,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fitAllAccessoriesOnMap => 'Fit all accessories on map';
 
   @override
+  String get fitAllHistoryLocations => 'Show all filtered locations';
+
+  @override
+  String get fitAllHistoryLocationsOnMap =>
+      'Show all filtered locations on map';
+
+  @override
   String showAccessory(String name) {
     return 'Show $name';
   }

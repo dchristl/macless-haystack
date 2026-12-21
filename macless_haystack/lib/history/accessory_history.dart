@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:logger/logger.dart';
+import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/history/days_selection_slider.dart';
@@ -49,14 +50,8 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
   @override
   Widget build(BuildContext context) {
     List<LocationHistoryEntry> filteredEntries = filterHistoryEntries();
-    var historyLength = filteredEntries.length;
+    final l10n = AppLocalizations.of(context);
     List<Polyline> polylines = [];
-
-    if (historyLength > 255) {
-      historyLength = 255;
-    }
-    int delta = (255 ~/ max(1, (historyLength - 1))).ceil();
-    var blue = delta;
 
     for (int i = 0; i < filteredEntries.length - 1; i++) {
       var entry = filteredEntries[i];
@@ -69,10 +64,9 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
         polylines.add(Polyline(
           points: points,
           strokeWidth: 4,
-          color: Color.fromRGBO(33, 150, blue, 1),
+          color: widget.accessory.color,
         ));
       }
-      blue += min(delta.toInt(), 255);
     }
     // Filter for the locations after the specified cutoff date (now - number of days)
     var visibility = [isLineLayerVisible, isPointLayerVisible];
@@ -162,33 +156,38 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                       ),
                       // The markers for the historic locations
                       MarkerLayer(
-                        markers: filteredEntries
-                            .map((entry) => Marker(
-                                  point: entry.location,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        showPopup = true;
-                                        popupEntry = entry;
-                                      });
-                                    },
-                                    child: Icon(
-                                      Icons.circle,
-                                      size: isPointLayerVisible
-                                          ? calculateSize(entry)
-                                          : 0,
-                                      color: entry == popupEntry
-                                          ? Colors.red
-                                          : Theme.of(context)
-                                                  .tabBarTheme
-                                                  .indicatorColor ??
-                                              Theme.of(context)
-                                                  .colorScheme
-                                                  .primary,
-                                    ),
+                        markers: filteredEntries.map((entry) {
+                          final iconSize = calculateSize(entry);
+                          return Marker(
+                            point: entry.location,
+                            width: 50,
+                            height: 50,
+                            alignment: Alignment.center,
+                            child: Center(
+                              child: GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    showPopup = true;
+                                    popupEntry = entry;
+                                  });
+                                },
+                                child: Visibility(
+                                  visible: isPointLayerVisible,
+                                  maintainSize: true,
+                                  maintainAnimation: true,
+                                  maintainState: true,
+                                  child: AccessoryIcon(
+                                    icon: widget.accessory.icon,
+                                    color: entry == popupEntry
+                                        ? Colors.red
+                                        : widget.accessory.color,
+                                    size: iconSize,
                                   ),
-                                ))
-                            .toList(),
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ),
                       // Displays the tooltip if active
                       MarkerLayer(
@@ -234,6 +233,17 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                           },
                           child: const Icon(Icons.scatter_plot_rounded),
                         ),
+                        const SizedBox(height: 8),
+                        Semantics(
+                          button: true,
+                          label: l10n.fitAllHistoryLocationsOnMap,
+                          child: FloatingActionButton.small(
+                            heroTag: null,
+                            tooltip: l10n.fitAllHistoryLocations,
+                            onPressed: mapReady,
+                            child: const Icon(Icons.zoom_out_map),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -275,7 +285,10 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
       var historicLocations =
           filteredEntries.map((entry) => entry.location).toList();
       var bounds = LatLngBounds.fromPoints(historicLocations);
-      _mapController.fitCamera(CameraFit.bounds(bounds: bounds));
+      _mapController.fitCamera(CameraFit.bounds(
+        bounds: bounds,
+        padding: const EdgeInsets.all(64),
+      ));
     }
   }
 

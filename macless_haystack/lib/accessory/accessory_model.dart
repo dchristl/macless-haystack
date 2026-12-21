@@ -335,7 +335,8 @@ class Accessory {
           closest.end = closest.start;
         }
       } else {
-        logger.w('Location entry skipped because it conflicts with existing history');
+        logger.w(
+            'Location entry skipped because it conflicts with existing history');
       }
     } else {
       logger.d('Closest not found. Adding to list.');

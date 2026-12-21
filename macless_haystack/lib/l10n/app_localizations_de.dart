@@ -59,6 +59,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alle Zubehörteile auf der Karte anzeigen';
 
   @override
+  String get fitAllHistoryLocations => 'Alle gefilterten Positionen anzeigen';
+
+  @override
+  String get fitAllHistoryLocationsOnMap =>
+      'Alle gefilterten Positionen auf der Karte anzeigen';
+
+  @override
   String showAccessory(String name) {
     return '$name anzeigen';
   }

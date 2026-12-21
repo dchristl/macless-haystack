@@ -69,8 +69,6 @@ class FindMyLocationReport {
   /// decryption because they are no longer needed.
   Future<void> decrypt() async {
     {
-      await Future.delayed(const Duration(
-          milliseconds: 1)); //Is needed otherwise is executed synchron
       final encryptedResult = result;
       if (isEncrypted() && encryptedResult != null) {
         FindMyReport report = FindMyReport(

@@ -58,6 +58,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fitAllAccessoriesOnMap => 'Mostrar todos os acessórios no mapa';
 
   @override
+  String get fitAllHistoryLocations =>
+      'Mostrar todas as localizações filtradas';
+
+  @override
+  String get fitAllHistoryLocationsOnMap =>
+      'Mostrar todas as localizações filtradas no mapa';
+
+  @override
   String showAccessory(String name) {
     return 'Mostrar $name';
   }
