@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
+import 'package:logger/logger.dart';
 import 'package:macless_haystack/dashboard/dashboard.dart';
 import 'package:macless_haystack/demo/demo_data.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +14,7 @@ import 'package:macless_haystack/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  Logger.level = kDebugMode ? Level.debug : Level.info;
   await Settings.init();
   await initializeDateFormatting();
   final userPreferences = await UserPreferences.create();

@@ -18,7 +18,7 @@ DEVICE_ID = uuid.uuid4()
 
 
 def generate_headers():
-    logger.debug("Requesting legacy Anisette headers from %s", mh_config.getAnisetteServer())
+    logger.debug("Requesting legacy Anisette headers")
     with requests.get(mh_config.getAnisetteServer(), timeout=5) as response:
         response.raise_for_status()
         values = response.json()

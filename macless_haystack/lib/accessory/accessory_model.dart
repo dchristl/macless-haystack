@@ -268,8 +268,7 @@ class Accessory {
 
   void addLocationHistoryEntry(FindMyLocationReport report) {
     var reportDate = report.timestamp!;
-    logger.d(
-        'Adding report with timestamp $reportDate and ${report.longitude} - ${report.latitude}');
+    logger.d('Adding location history entry');
 
     LocationHistoryEntry? closest;
     //Find the closest history report by time
@@ -300,8 +299,7 @@ class Accessory {
     }
 
     if (closest != null) {
-      logger.d(
-          'Found closest with ts ${closest.start} - ${closest.end} and ${closest.location.longitude} - ${closest.location.latitude}');
+      logger.d('Found closest location history entry');
       bool latIsClose =
           (closest.location.latitude - report.latitude!).abs() <= 0.001;
       bool lonIsClose =
@@ -337,8 +335,7 @@ class Accessory {
           closest.end = closest.start;
         }
       } else {
-        logger.w(
-            'New entry at $reportDate (Lon: ${report.location.longitude}, Lat: ${report.location.latitude}) will be skipped, because we have already an entry at other location. (Lon: ${closest.location.longitude}, Lat: ${closest.location.latitude})');
+        logger.w('Location entry skipped because it conflicts with existing history');
       }
     } else {
       logger.d('Closest not found. Adding to list.');

@@ -66,11 +66,14 @@ def getEndpointPass():
 
 
 def getLogLevel():
-    logLevel = config.get('Settings', 'loglevel', fallback='INFO')
-    return logging.getLevelName(logLevel)
+    logLevel = config.get('Settings', 'loglevel', fallback='INFO').strip().upper()
+    level = getattr(logging, logLevel, None)
+    if isinstance(level, int):
+        return level
+    return logging.INFO
 
 
 logging.basicConfig(level=getLogLevel(),
-                    format='%(asctime)s - %(levelname)s - %(message)s')
+                    format='%(asctime)s %(levelname)s %(name)s: %(message)s')
 # Suppress http-log
 logging.getLogger('urllib3').setLevel(logging.INFO)

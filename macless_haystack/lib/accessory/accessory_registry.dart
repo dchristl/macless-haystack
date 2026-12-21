@@ -132,8 +132,7 @@ class AccessoryRegistry extends ChangeNotifier {
       var accessory = accessories[i];
       var reports = reportsForAccessories.elementAt(i);
       out += reports.length;
-      logger.i(
-          '${reports.length} reports fetched for ${accessory.hashedPublicKey} in total');
+      logger.i('${reports.length} reports fetched for accessory');
 
       if (reports.where((element) => !element.isEncrypted()).isNotEmpty) {
         var lastReport =
@@ -241,7 +240,7 @@ class AccessoryRegistry extends ChangeNotifier {
       var currHash = reports[i].hash;
       if (!accessory.containsHash(currHash)) {
         accessory.addDecryptedHash(currHash);
-        logger.d('Decrypting report $i of ${reports.length} with id $currHash');
+        logger.d('Decrypting report ${i + 1} of ${reports.length}');
         reportsToDecrypt.add(reports[i]);
       } else {
         count++;
@@ -296,8 +295,7 @@ class AccessoryRegistry extends ChangeNotifier {
       if (report.longitude!.abs() <= 180 && report.latitude!.abs() <= 90) {
         accessory.addLocationHistoryEntry(report);
       } else {
-        logger.d(
-            'Report skipped, because of anomaly data (lat: ${report.latitude}, lon: ${report.longitude}, acc: ${report.accuracy})');
+        logger.d('Report skipped because coordinates are outside valid ranges');
       }
     }
     await _storeAccessories();

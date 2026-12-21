@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives.ciphers import Cipher
 
 from endpoint import mh_config
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 
 
 def sha256(data):
@@ -38,6 +38,5 @@ def getAuth(regenerate=False):
 
 
 def registerDevice():
-
-    logger.info(f'Trying to register new device.')
+    logger.info("Trying to register a new device")
     getAuth(regenerate=True)

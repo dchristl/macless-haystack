@@ -105,8 +105,7 @@ class LocationModel extends ChangeNotifier {
   /// Additionally updates the current address information to match
   /// the new location.
   void _updateLocation(LocationData locationData) {
-    logger.d(
-        'Location here: ${locationData.latitude}, ${locationData.longitude}');
+    logger.d('Current location updated');
     here = LatLng(locationData.latitude, locationData.longitude);
     initialLocationSet = true;
     getAddress(here).then((value) {

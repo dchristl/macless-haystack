@@ -18,7 +18,8 @@ import requests
 import mh_config
 from register import apple_cryptography, legacy_anisette, macos_findmy
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
+http_logger = logging.getLogger("endpoint.http")
 
 
 def get_git_info():
@@ -102,6 +103,9 @@ class ServerHandler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(self.request_timeout)
 
+    def log_message(self, format, *args):
+        http_logger.debug("%s", format % args)
+
     def addCORSHeaders(self):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
@@ -171,13 +175,14 @@ class ServerHandler(BaseHTTPRequestHandler):
 
         post_body = self.rfile.read(content_len)
 
-        logger.debug('Getting with post: ' + str(post_body))
         body = json.loads(post_body)
-        if "days" in body:
-            days = body['days']
-        else:
-            days = 7
-        logger.debug('Querying for ' + str(days) + ' days')
+        days = body.get("days", 7)
+        ids = body.get("ids") or []
+        logger.debug(
+            "Find My request received: days=%d accessory_ids=%d",
+            days,
+            len(ids),
+        )
         unixEpoch = int(time.time())
         startdate = unixEpoch - (60 * 60 * 24 * days)
 
@@ -197,10 +202,9 @@ class ServerHandler(BaseHTTPRequestHandler):
             ) as r:
                 r.raise_for_status()
 
-            logger.debug('Return from fetch service:')
-            logger.debug(r.content.decode())
             result = json.loads(r.content.decode())
             results = result['results']
+            logger.debug("Find My service returned %d reports", len(results))
 
             newResults = OrderedDict()
 
@@ -226,8 +230,8 @@ class ServerHandler(BaseHTTPRequestHandler):
             self.send_response(504)
             self.addCORSHeaders()
             self.end_headers()
-        except Exception as e:
-            logger.error(f"Unknown error occurred {e}", exc_info=True)
+        except Exception as error:
+            logger.exception("Unhandled error while processing Find My request: %s", error)
             self.send_response(501)
             self.addCORSHeaders()
             self.end_headers()
@@ -262,11 +266,11 @@ if __name__ == "__main__":
     adi_auth = os.path.exists(mh_config.getConfigFile())
     legacy_auth = os.path.exists(mh_config.getLegacyConfigFile())
     if adi_auth:
-        logging.info("Using macOS CoreADI authentication")
+        logger.info("Using macOS CoreADI authentication")
     elif legacy_auth:
-        logging.info("Using legacy auth.json with legacy Anisette headers")
+        logger.info("Using legacy auth.json with legacy Anisette headers")
     else:
-        logging.info("No auth-token found; registering with macOS CoreADI")
+        logger.info("No auth-token found; registering with macOS CoreADI")
         apple_cryptography.registerDevice()
 
     Handler = ServerHandler
