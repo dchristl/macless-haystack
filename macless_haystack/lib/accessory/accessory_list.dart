@@ -103,6 +103,9 @@ class _AccessoryListState extends State<AccessoryList> {
         if (accessories.isEmpty) {
           return const NoAccessoriesPlaceholder();
         }
+        final firstInactiveIndex =
+            accessories.indexWhere((accessory) => !accessory.isActive);
+
         // Use pull to refresh method
         return Column(
           children: [
@@ -127,8 +130,9 @@ class _AccessoryListState extends State<AccessoryList> {
               child: SlidableAutoCloseBehavior(
                 child: Scrollbar(
                   controller: _scrollController,
-                  child: ReorderableListView(
+                  child: ReorderableListView.builder(
                     scrollController: _scrollController,
+                    itemCount: accessories.length,
                     buildDefaultDragHandles: false,
                     onReorderItem: (int oldIndex, int newIndex) {
                       List<Accessory> copiedList = List.from(accessories);
@@ -138,9 +142,8 @@ class _AccessoryListState extends State<AccessoryList> {
                         widget.saveOrderUpdatesCallback(copiedList);
                       });
                     },
-                    children: accessories.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final accessory = entry.value;
+                    itemBuilder: (context, index) {
+                      final accessory = accessories[index];
                       final actionColor = Theme.of(context).colorScheme.primary;
                       final actionForegroundColor =
                           Theme.of(context).colorScheme.onPrimary;
@@ -264,9 +267,7 @@ class _AccessoryListState extends State<AccessoryList> {
                             ),
                             herePlace: locationModel.herePlace,
                             showInactiveDivider: !accessory.isActive &&
-                                accessories.indexOf(accessory) ==
-                                    accessories
-                                        .indexWhere((item) => !item.isActive),
+                                index == firstInactiveIndex,
                             onTap: () {
                               widget.onAccessorySelected?.call(accessory);
                               if (accessory.isActive) {
@@ -284,7 +285,7 @@ class _AccessoryListState extends State<AccessoryList> {
                           );
                         }),
                       );
-                    }).toList(),
+                    },
                   ),
                 ),
               ),

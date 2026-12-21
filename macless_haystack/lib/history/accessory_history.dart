@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:logger/logger.dart';
 import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
@@ -32,6 +33,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
 
   bool showPopup = false;
   LocationHistoryEntry? popupEntry;
+  Future<Placemark?>? popupAddress;
 
   int numberOfDays = 7;
   bool isLineLayerVisible = true;
@@ -156,11 +158,21 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                       ),
                       // The markers for the historic locations
                       MarkerLayer(
-                        markers: filteredEntries.map((entry) {
+                        markers: filteredEntries.asMap().entries.map((item) {
+                          final index = item.key;
+                          final entry = item.value;
                           final iconSize = calculateSize(entry);
                           // AccessoryIcon also adds padding and a border, so its
                           // rendered size is 1.5 times the icon size.
                           final markerSize = iconSize * 1.5;
+                          final isLatest = index == filteredEntries.length - 1;
+                          final isOldest =
+                              index == 0 && filteredEntries.length > 1;
+                          final markerColor = entry == popupEntry
+                              ? Colors.red
+                              : isOldest
+                                  ? _complementaryColor(widget.accessory.color)
+                                  : widget.accessory.color;
                           return Marker(
                             point: entry.location,
                             width: markerSize,
@@ -172,6 +184,10 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                                   setState(() {
                                     showPopup = true;
                                     popupEntry = entry;
+                                    popupAddress = widget
+                                            .accessory.locationModel
+                                            ?.getAddress(entry.location) ??
+                                        Future.value(null);
                                   });
                                 },
                                 child: Visibility(
@@ -181,9 +197,12 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                                   maintainState: true,
                                   child: AccessoryIcon(
                                     icon: widget.accessory.icon,
-                                    color: entry == popupEntry
-                                        ? Colors.red
-                                        : widget.accessory.color,
+                                    color: markerColor,
+                                    iconColor: entry == popupEntry ||
+                                            isLatest ||
+                                            isOldest
+                                        ? markerColor
+                                        : null,
                                     size: iconSize,
                                   ),
                                 ),
@@ -200,7 +219,11 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                                 location: popupEntry!.location,
                                 time: popupEntry!.start,
                                 end: popupEntry!.end,
-                                ctx: context),
+                                ctx: context,
+                                address: popupAddress ?? Future.value(null),
+                                geocodingEnabled: widget.accessory.locationModel
+                                        ?.geocodingEnabled ??
+                                    false),
                         ],
                       ),
                     ],
@@ -280,6 +303,14 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
     //Point gets larger every 6 hours
     var d = (entry.end.difference(entry.start).inHours / 6).floor() + 1;
     return min(d * 10, 40); // 4 steps is enough
+  }
+
+  Color _complementaryColor(Color color) {
+    final hsl = HSLColor.fromColor(color);
+    if (hsl.saturation < 0.01) {
+      return color.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    }
+    return hsl.withHue((hsl.hue + 180) % 360).toColor();
   }
 
   void mapReady() {
