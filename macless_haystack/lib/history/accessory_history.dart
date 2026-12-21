@@ -158,10 +158,13 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                       MarkerLayer(
                         markers: filteredEntries.map((entry) {
                           final iconSize = calculateSize(entry);
+                          // AccessoryIcon also adds padding and a border, so its
+                          // rendered size is 1.5 times the icon size.
+                          final markerSize = iconSize * 1.5;
                           return Marker(
                             point: entry.location,
-                            width: 50,
-                            height: 50,
+                            width: markerSize,
+                            height: markerSize,
                             alignment: Alignment.center,
                             child: Center(
                               child: GestureDetector(
