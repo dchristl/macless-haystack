@@ -1,8 +1,8 @@
 ## Macless Haystack Firmware for ESP32
 
 This project contains a battery-optimized proof-of-concept firmware for
-Espressif ESP32 chips with BLE support, such as ESP32-WROOM, ESP32-WROVER or
-ESP32-S3. ESP32-S2, ESP32-C3 and ESP32-C6 are not targets of this build.
+Espressif ESP32 chips with BLE support, including ESP32-WROOM, ESP32-WROVER,
+ESP32-S3 and ESP32-C3. ESP32-S2 and ESP32-C6 are not targets of this build.
 After flashing our firmware, the device sends out Bluetooth Low Energy advertisements such that it can be found by [Apple's Find My network](https://developer.apple.com/find-my/).
 This firmware consumes slightly more power when more than 1 key is used. The controller wakes up every 30 minutes and switches the key.
 
@@ -15,7 +15,13 @@ This firmware consumes slightly more power when more than 1 key is used. The con
 
 - Download and unpack the firmware
 - Copy your previously generated PREFIX_keyfile in the same folder 
-- For ESP32-S3 builds with PlatformIO, use the `esp32-s3-devkitc-1` environment:
+- For ESP32-C3 DevKitM-1 builds with PlatformIO, use the `esp32-c3-devkitm-1` environment:
+
+```bash
+pio run -e esp32-c3-devkitm-1
+```
+
+- For ESP32-S3 builds, use the `esp32-s3-devkitc-1` environment:
 
 ```bash
 pio run -e esp32-s3-devkitc-1

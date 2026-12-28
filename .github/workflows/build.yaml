@@ -250,11 +250,13 @@ jobs:
       - name: Build ESP32 firmware
         run: |
           pio pkg list --project-dir firmware/ESP32/
-          pio run -d firmware/ESP32/ -e esp32dev -e esp32-s3-devkitc-1
+          pio run -d firmware/ESP32/ -e esp32dev -e esp32-s3-devkitc-1 -e esp32-c3-devkitm-1
           cd firmware/ESP32/.pio/build/esp32dev/
           zip -r esp32-firmware.zip firmware.bin partitions.bin bootloader.bin
           cd ../esp32-s3-devkitc-1/
           zip -r esp32-s3-firmware.zip firmware.bin partitions.bin bootloader.bin
+          cd ../esp32-c3-devkitm-1/
+          zip -r esp32-c3-firmware.zip firmware.bin partitions.bin bootloader.bin
       - name: Upload ESP32 firmware
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -273,6 +275,15 @@ jobs:
             firmware/ESP32/.pio/build/esp32-s3-devkitc-1/partitions.bin
             firmware/ESP32/.pio/build/esp32-s3-devkitc-1/bootloader.bin
             firmware/ESP32/.pio/build/esp32-s3-devkitc-1/esp32-s3-firmware.zip
+      - name: Upload ESP32-C3 firmware
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: esp32-c3-firmware
+          path: |
+            firmware/ESP32/.pio/build/esp32-c3-devkitm-1/firmware.bin
+            firmware/ESP32/.pio/build/esp32-c3-devkitm-1/partitions.bin
+            firmware/ESP32/.pio/build/esp32-c3-devkitm-1/bootloader.bin
+            firmware/ESP32/.pio/build/esp32-c3-devkitm-1/esp32-c3-firmware.zip
 
   release:
     needs: [prepare, docker, flutter, nrf5x, esp32]
@@ -300,6 +311,11 @@ jobs:
         with:
           name: esp32-s3-firmware
           path: artifacts/esp32-s3
+      - name: Download ESP32-C3 artifact
+        uses: actions/download-artifact@v7.0.0
+        with:
+          name: esp32-c3-firmware
+          path: artifacts/esp32-c3
       - name: Delete old drafts
         uses: hugo19941994/delete-draft-releases@v3.0.0
         env:
@@ -323,5 +339,6 @@ jobs:
             generate_keys.py
             artifacts/esp32/esp32-firmware.zip
             artifacts/esp32-s3/esp32-s3-firmware.zip
+            artifacts/esp32-c3/esp32-c3-firmware.zip
             artifacts/nrf5x/*.bin
             artifacts/android/android-application.apk
