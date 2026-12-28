@@ -11,25 +11,18 @@ This firmware consumes slightly more power when more than 1 key is used. The con
 - [Esptool](https://docs.espressif.com/projects/esptool/en/latest/esp32/installation.html) installed *or*
 - [Espressif's Flash Download Tools](https://www.espressif.com/en/support/download/other-tools) installed if you prefer a graphical way
 
-### Deploy the firmware
+### Flash a prebuilt release
 
-- Download and unpack the firmware
-- Copy your previously generated PREFIX_keyfile in the same folder 
-- For ESP32-C3 DevKitM-1 builds with PlatformIO, use the `esp32-c3-devkitm-1` environment:
-
-```bash
-pio run -e esp32-c3-devkitm-1
-```
-
-- For ESP32-S3 builds, use the `esp32-s3-devkitc-1` environment:
+- Download and unpack the firmware ZIP for your board from the
+  [latest release](https://github.com/dchristl/macless-haystack/releases/latest).
+- Copy your generated `PREFIX_keyfile` into the folder with the three firmware
+  binaries. The key file is flashed separately at `0x110000`.
+- Connect the board and flash from that folder. Replace `PREFIX_keyfile` with
+  your actual key file name:
 
 ```bash
-pio run -e esp32-s3-devkitc-1
-```
-
-```bash
-esptool.py write_flash 0x1000  bootloader.bin \
-                0x8000  partitions.bin \
+esptool.py write_flash 0x1000 bootloader.bin \
+                0x8000 partitions.bin \
                 0x10000 firmware.bin \
                 0x110000 PREFIX_keyfile
 ```
@@ -39,6 +32,27 @@ If any problem occurs, erase flash manually before flashing:
 ```bash
 esptool.py erase_flash
 ```
+
+### Build from source with PlatformIO
+
+Install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html),
+then run the command from the repository root. Choose the environment matching
+your board:
+
+```bash
+pio run -d firmware/ESP32/ -e esp32dev
+pio run -d firmware/ESP32/ -e esp32-s3-devkitc-1
+pio run -d firmware/ESP32/ -e esp32-c3-devkitm-1
+```
+
+The build files are written under
+`firmware/ESP32/.pio/build/<environment>/`. They include `bootloader.bin`,
+`partitions.bin`, and `firmware.bin`; flash these together with your key file
+using the command above. Supported environments are `esp32dev` (ESP32),
+`esp32-s3-devkitc-1` (ESP32-S3), and `esp32-c3-devkitm-1` (ESP32-C3).
+
+For boards outside these targets, check the board's flash size and
+compatibility before flashing.
 
 > [!NOTE]
 > You might need to reset your device after flashing before it starts sending
