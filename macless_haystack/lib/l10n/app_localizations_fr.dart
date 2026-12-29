@@ -540,4 +540,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get geocodingRateLimitExceeded => 'Limite de requêtes Photon dépassée';
+
+  @override
+  String get historyOrder => 'N°';
+
+  @override
+  String get duration => 'Durée';
+
+  @override
+  String get location => 'Lieu';
+
+  @override
+  String get until => 'à';
 }

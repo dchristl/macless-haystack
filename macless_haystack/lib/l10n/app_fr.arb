@@ -154,5 +154,9 @@
   "geocodingDescriptionAndroid": "Les coordonnées sont envoyées au géocodeur système Android.",
   "geocodingDescriptionSystem": "Les coordonnées sont envoyées au géocodeur système.",
   "geocodingEnableHint": "La recherche d’adresse est désactivée dans les paramètres",
-  "geocodingRateLimitExceeded": "Limite de requêtes Photon dépassée"
+  "geocodingRateLimitExceeded": "Limite de requêtes Photon dépassée",
+  "historyOrder": "N°",
+  "duration": "Durée",
+  "location": "Lieu",
+  "until": "à"
 }

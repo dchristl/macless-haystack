@@ -1032,6 +1032,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photon request limit exceeded'**
   String get geocodingRateLimitExceeded;
+
+  /// No description provided for @historyOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'No.'**
+  String get historyOrder;
+
+  /// No description provided for @duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get duration;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @until.
+  ///
+  /// In en, this message translates to:
+  /// **'to'**
+  String get until;
 }
 
 class _AppLocalizationsDelegate

@@ -6,7 +6,6 @@ import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/history/days_selection_slider.dart';
-import 'package:macless_haystack/history/location_popup.dart';
 import 'package:macless_haystack/l10n/app_localizations.dart';
 
 import 'dart:math';
@@ -31,9 +30,8 @@ class AccessoryHistory extends StatefulWidget {
 class _AccessoryHistoryState extends State<AccessoryHistory> {
   late MapController _mapController;
 
-  bool showPopup = false;
-  LocationHistoryEntry? popupEntry;
-  Future<Placemark?>? popupAddress;
+  LocationHistoryEntry? selectedEntry;
+  final Map<LocationHistoryEntry, Future<Placemark?>> _historyAddresses = {};
 
   int numberOfDays = 7;
   bool isLineLayerVisible = true;
@@ -52,6 +50,11 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
   @override
   Widget build(BuildContext context) {
     List<LocationHistoryEntry> filteredEntries = filterHistoryEntries();
+    final markerEntries =
+        filteredEntries.where((entry) => entry != selectedEntry).toList();
+    if (selectedEntry != null && filteredEntries.contains(selectedEntry)) {
+      markerEntries.add(selectedEntry!);
+    }
     final l10n = AppLocalizations.of(context);
     List<Polyline> polylines = [];
 
@@ -65,8 +68,9 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
       if (isLineLayerVisible) {
         polylines.add(Polyline(
           points: points,
-          strokeWidth: 4,
-          color: widget.accessory.color,
+          strokeWidth: 2,
+          color: widget.accessory.color.withValues(alpha: 0.72),
+          pattern: const StrokePattern.dotted(spacingFactor: 2.2),
         ));
       }
     }
@@ -110,8 +114,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                               InteractiveFlag.pinchZoom),
                       onTap: (_, __) {
                         setState(() {
-                          showPopup = false;
-                          popupEntry = null;
+                          selectedEntry = null;
                         });
                       },
                     ),
@@ -158,21 +161,10 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                       ),
                       // The markers for the historic locations
                       MarkerLayer(
-                        markers: filteredEntries.asMap().entries.map((item) {
-                          final index = item.key;
-                          final entry = item.value;
-                          final iconSize = calculateSize(entry);
-                          // AccessoryIcon also adds padding and a border, so its
-                          // rendered size is 1.5 times the icon size.
-                          final markerSize = iconSize * 1.5;
-                          final isLatest = index == filteredEntries.length - 1;
-                          final isOldest =
-                              index == 0 && filteredEntries.length > 1;
-                          final markerColor = entry == popupEntry
-                              ? Colors.red
-                              : isOldest
-                                  ? _complementaryColor(widget.accessory.color)
-                                  : widget.accessory.color;
+                        markers: markerEntries.map((entry) {
+                          final isSelected = entry == selectedEntry;
+                          const iconSize = 24.0;
+                          const markerSize = iconSize * 1.5;
                           return Marker(
                             point: entry.location,
                             width: markerSize,
@@ -181,14 +173,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                             child: Center(
                               child: GestureDetector(
                                 onTap: () {
-                                  setState(() {
-                                    showPopup = true;
-                                    popupEntry = entry;
-                                    popupAddress = widget
-                                            .accessory.locationModel
-                                            ?.getAddress(entry.location) ??
-                                        Future.value(null);
-                                  });
+                                  _selectHistoryEntry(entry);
                                 },
                                 child: Visibility(
                                   visible: isPointLayerVisible,
@@ -197,12 +182,9 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                                   maintainState: true,
                                   child: AccessoryIcon(
                                     icon: widget.accessory.icon,
-                                    color: markerColor,
-                                    iconColor: entry == popupEntry ||
-                                            isLatest ||
-                                            isOldest
-                                        ? markerColor
-                                        : null,
+                                    color: isSelected
+                                        ? Theme.of(context).colorScheme.primary
+                                        : widget.accessory.color,
                                     size: iconSize,
                                   ),
                                 ),
@@ -210,21 +192,6 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                             ),
                           );
                         }).toList(),
-                      ),
-                      // Displays the tooltip if active
-                      MarkerLayer(
-                        markers: [
-                          if (showPopup)
-                            LocationPopup(
-                                location: popupEntry!.location,
-                                time: popupEntry!.start,
-                                end: popupEntry!.end,
-                                ctx: context,
-                                address: popupAddress ?? Future.value(null),
-                                geocodingEnabled: widget.accessory.locationModel
-                                        ?.geocodingEnabled ??
-                                    false),
-                        ],
                       ),
                     ],
                   ),
@@ -240,8 +207,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                             setState(() {
                               isLineLayerVisible = !isLineLayerVisible;
                               visibility[0] = isLineLayerVisible;
-                              showPopup = false;
-                              popupEntry = null;
+                              selectedEntry = null;
                             });
                           },
                           child: const Icon(Icons.timeline),
@@ -253,8 +219,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                             setState(() {
                               isPointLayerVisible = !isPointLayerVisible;
                               visibility[1] = isPointLayerVisible;
-                              showPopup = false;
-                              popupEntry = null;
+                              selectedEntry = null;
                             });
                           },
                           child: const Icon(Icons.scatter_plot_rounded),
@@ -283,8 +248,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                 numberOfDays: numberOfDays.toDouble(),
                 onChanged: (double newValue) {
                   setState(() {
-                    showPopup = false;
-                    popupEntry = null;
+                    selectedEntry = null;
                     numberOfDays = newValue.toInt();
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       mapReady();
@@ -293,24 +257,161 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                 },
               ),
             ),
+            Expanded(
+              flex: 2,
+              child: _historyTable(context, filteredEntries),
+            ),
           ],
         ),
       ),
     );
   }
 
-  double calculateSize(LocationHistoryEntry entry) {
-    //Point gets larger every 6 hours
-    var d = (entry.end.difference(entry.start).inHours / 6).floor() + 1;
-    return min(d * 10, 40); // 4 steps is enough
+  Widget _historyTable(
+      BuildContext context, List<LocationHistoryEntry> entries) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    if (entries.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Text(
+            '${l10n.history} · ${entries.length}',
+            style: theme.textTheme.titleSmall,
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(10, 2, 10, 8),
+            itemCount: entries.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 4),
+            itemBuilder: (context, index) {
+              final entry = entries[index];
+              final selected = entry == selectedEntry;
+              final duration = entry.end.difference(entry.start);
+              final durationLabel = duration.inHours > 0
+                  ? '${duration.inHours} h ${duration.inMinutes.remainder(60).toString().padLeft(2, '0')} min'
+                  : '${duration.inMinutes} min';
+              final materialLocalizations = MaterialLocalizations.of(context);
+              final startDate =
+                  materialLocalizations.formatShortDate(entry.start);
+              final endDate = materialLocalizations.formatShortDate(entry.end);
+              final startTime = materialLocalizations.formatTimeOfDay(
+                TimeOfDay.fromDateTime(entry.start),
+              );
+              final endTime = materialLocalizations.formatTimeOfDay(
+                TimeOfDay.fromDateTime(entry.end),
+              );
+              final when = startDate == endDate
+                  ? '$startDate · $startTime ${l10n.until} $endTime'
+                  : '$startDate $startTime ${l10n.until} $endDate $endTime';
+              return Card(
+                margin: EdgeInsets.zero,
+                color: selected ? theme.colorScheme.secondaryContainer : null,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => _selectHistoryEntry(entry),
+                  child: ListTile(
+                    dense: true,
+                    visualDensity: const VisualDensity(vertical: -1),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                    leading: CircleAvatar(
+                      radius: 16,
+                      backgroundColor: widget.accessory.color.withValues(
+                        alpha: selected ? 0.22 : 0.12,
+                      ),
+                      child: Text(
+                        '${index + 1}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: widget.accessory.color,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    title: FutureBuilder<Placemark?>(
+                      future:
+                          widget.accessory.locationModel?.geocodingEnabled ==
+                                  true
+                              ? _addressFor(entry)
+                              : null,
+                      builder: (context, snapshot) => Text(
+                        snapshot.data == null
+                            ? _coordinatesFor(entry)
+                            : _formatAddress(snapshot.data!),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                    subtitle: Text(when, style: theme.textTheme.bodySmall),
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        durationLabel,
+                        style: theme.textTheme.labelMedium,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 
-  Color _complementaryColor(Color color) {
-    final hsl = HSLColor.fromColor(color);
-    if (hsl.saturation < 0.01) {
-      return color.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+  void _selectHistoryEntry(LocationHistoryEntry entry) {
+    setState(() {
+      selectedEntry = entry;
+    });
+  }
+
+  Future<Placemark?> _addressFor(LocationHistoryEntry entry) {
+    return _historyAddresses.putIfAbsent(
+      entry,
+      () =>
+          widget.accessory.locationModel?.getAddress(entry.location) ??
+          Future.value(null),
+    );
+  }
+
+  String _coordinatesFor(LocationHistoryEntry entry) =>
+      '${entry.location.latitude.toStringAsFixed(4)}, '
+      '${entry.location.longitude.toStringAsFixed(4)}';
+
+  String _formatAddress(Placemark place) {
+    final parts = <String>[];
+    void add(String? value) {
+      final trimmed = value?.trim();
+      if (trimmed != null &&
+          trimmed.isNotEmpty &&
+          !parts.any((part) => part.toLowerCase() == trimmed.toLowerCase())) {
+        parts.add(trimmed);
+      }
     }
-    return hsl.withHue((hsl.hue + 180) % 360).toColor();
+
+    add(place.name);
+    final street = [place.subThoroughfare, place.thoroughfare]
+        .where((part) => part != null && part.trim().isNotEmpty)
+        .join(' ');
+    add(street);
+    add(place.subLocality);
+    add(place.postalCode);
+    add(place.locality);
+    add(place.subAdministrativeArea);
+    add(place.administrativeArea);
+    add(place.country);
+    return parts.join(', ');
   }
 
   void mapReady() {

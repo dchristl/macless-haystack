@@ -154,5 +154,9 @@
   "geocodingDescriptionAndroid": "Le coordinate vengono inviate al geocoder di sistema Android.",
   "geocodingDescriptionSystem": "Le coordinate vengono inviate al geocoder di sistema.",
   "geocodingEnableHint": "La ricerca degli indirizzi è disattivata nelle impostazioni",
-  "geocodingRateLimitExceeded": "Limite di richieste Photon superato"
+  "geocodingRateLimitExceeded": "Limite di richieste Photon superato",
+  "historyOrder": "N.",
+  "duration": "Durata",
+  "location": "Luogo",
+  "until": "fino alle"
 }

@@ -154,5 +154,9 @@
   "geocodingDescriptionAndroid": "Koordinaten werden an den Android-System-Geocoder übertragen.",
   "geocodingDescriptionSystem": "Koordinaten werden an den System-Geocoder übertragen.",
   "geocodingEnableHint": "Adressauflösung in den Einstellungen deaktiviert",
-  "geocodingRateLimitExceeded": "Photon-Anfragelimit überschritten"
+  "geocodingRateLimitExceeded": "Photon-Anfragelimit überschritten",
+  "historyOrder": "Nr.",
+  "duration": "Dauer",
+  "location": "Ort",
+  "until": "bis"
 }

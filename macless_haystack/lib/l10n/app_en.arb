@@ -224,4 +224,8 @@
   ,"geocodingDescriptionSystem": "Coordinates are sent to the system geocoder."
   ,"geocodingEnableHint": "Address lookup is disabled in Settings"
   ,"geocodingRateLimitExceeded": "Photon request limit exceeded"
+  ,"historyOrder": "No."
+  ,"duration": "Duration"
+  ,"location": "Location"
+  ,"until": "to"
 }
