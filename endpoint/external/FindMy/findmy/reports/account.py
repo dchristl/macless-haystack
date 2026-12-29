@@ -131,6 +131,7 @@ _ACCOUNTSD_BUNDLE = "com.apple.AOSKit/282 (com.apple.accountsd/113)"
 _ICLOUD_HELPER = "com.apple.iCloudHelper/282"
 
 _GSA_USER_AGENT = "akd/1.0 CFNetwork/978.0.7 Darwin/18.7.0"
+_GSA_APP_NAME = "Xcode"
 """
 The user agent Grand Slam authentication is performed under.
 
@@ -1656,6 +1657,7 @@ class AsyncAppleAccount(BaseAppleAccount):
             {
                 "User-Agent": "Xcode",
                 "Accept-Language": "en-us",
+                "X-Apple-Client-App-Name": _GSA_APP_NAME,
                 "X-Apple-Identity-Token": identity_token,
             },
         )
@@ -1676,15 +1678,17 @@ class AsyncAppleAccount(BaseAppleAccount):
         return r.text()
 
     async def _gsa_request(self, parameters: dict[str, Any]) -> dict[str, Any]:
+        cpd = await self._anisette.get_cpd(
+            self._uid,
+            self._devid,
+        )
+        cpd["capp"] = _GSA_APP_NAME
         body = {
             "Header": {
                 "Version": "1.0.1",
             },
             "Request": {
-                "cpd": await self._anisette.get_cpd(
-                    self._uid,
-                    self._devid,
-                ),
+                "cpd": cpd,
                 **parameters,
             },
         }
@@ -1722,6 +1726,7 @@ class AsyncAppleAccount(BaseAppleAccount):
             # 1.7.6); the same block took out SideStore, Macless Haystack, OpenBubbles
             # and this library. See OpenTagViewer#168, #176, #181.
             "X-MMe-Client-Info": self._anisette.client_akd,
+            "X-Apple-Client-App-Name": _GSA_APP_NAME,
         }
 
         resp = await self._http.post(

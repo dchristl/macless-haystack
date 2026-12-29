@@ -42,7 +42,7 @@ def getUser():
 
 
 def getPass():
-    return config.get('Settings', 'appleid_pass', fallback=None)
+    return config.get('Settings', 'appleid_pass', fallback=None, raw=True)
 
 
 def getConfigFile():
