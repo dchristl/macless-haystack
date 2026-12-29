@@ -4,6 +4,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:logger/logger.dart';
 import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
+import 'package:macless_haystack/demo/demo_data.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:macless_haystack/history/days_selection_slider.dart';
 import 'package:macless_haystack/l10n/app_localizations.dart';
@@ -43,8 +44,9 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
     _mapController = MapController();
 
     DateTime latest = widget.accessory.latestHistoryEntry();
-    numberOfDays =
-        min(DateTime.now().difference(latest).inDays + 1, numberOfDays);
+    numberOfDays = isDemoMode
+        ? 7
+        : min(DateTime.now().difference(latest).inDays + 1, numberOfDays);
   }
 
   @override

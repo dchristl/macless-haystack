@@ -162,9 +162,9 @@ class DemoData {
           id: spec.id,
           name: spec.name,
           hashedPublicKey: keyPair.hashedPublicKey,
-          datePublished: spec.datePublished,
+          datePublished: history.last.end,
           isActive: spec.isActive,
-          lastLocation: spec.lastLocation,
+          lastLocation: history.last.location,
           icon: spec.icon,
           color: spec.color,
           additionalKeys: const [],
@@ -180,8 +180,8 @@ class DemoData {
 
   /// Builds the complete deterministic history for [spec].
   ///
-  /// San Francisco uses several city locations to render multiple map markers
-  /// and lines. Other fixtures use their base locations for the generated reports.
+  /// Each fixture gets twenty recent reports spread across nearby locations.
+  /// A few reports represent longer stays so marker sizes and durations vary.
   static List<LocationHistoryEntry> historyFor(DemoAccessorySpec spec) {
     final history = spec.history
         .map(
@@ -192,27 +192,63 @@ class DemoData {
           ),
         )
         .toList();
-    final generatedLocations = spec.id == 'demo-1'
-        ? const [
-            LatLng(37.7749, -122.4194),
-            LatLng(37.7879, -122.4074),
-            LatLng(37.7599, -122.4148),
-            LatLng(37.8024, -122.4058),
-            LatLng(37.7694, -122.4862),
-            LatLng(37.7596, -122.4350),
-            LatLng(37.7813, -122.4167),
-            LatLng(37.7955, -122.3937),
-            LatLng(37.7489, -122.4156),
-          ]
-        : spec.history.map((entry) => entry.location).toList();
-    for (var index = 0; index < 9; index++) {
+    final generatedLocations = switch (spec.id) {
+      'demo-1' => const [
+          LatLng(37.7749, -122.4194),
+          LatLng(37.7879, -122.4074),
+          LatLng(37.7599, -122.4148),
+          LatLng(37.8024, -122.4058),
+          LatLng(37.7694, -122.4862),
+          LatLng(37.7596, -122.4350),
+          LatLng(37.7813, -122.4167),
+          LatLng(37.7955, -122.3937),
+          LatLng(37.7489, -122.4156),
+        ],
+      'demo-2' => const [
+          LatLng(40.7128, -74.0060),
+          LatLng(40.7580, -73.9855),
+          LatLng(40.7061, -74.0087),
+          LatLng(40.7308, -73.9973),
+          LatLng(40.7527, -73.9772),
+          LatLng(40.7214, -73.9990),
+          LatLng(40.7829, -73.9654),
+          LatLng(40.6892, -74.0445),
+          LatLng(40.7411, -73.9897),
+        ],
+      'demo-3' => const [
+          LatLng(30.2672, -97.7431),
+          LatLng(30.2849, -97.7341),
+          LatLng(30.2500, -97.7500),
+          LatLng(30.2711, -97.7526),
+          LatLng(30.2600, -97.7390),
+          LatLng(30.2940, -97.7410),
+          LatLng(30.2420, -97.7690),
+          LatLng(30.2780, -97.7210),
+          LatLng(30.2550, -97.7270),
+        ],
+      _ => const [
+          LatLng(47.6062, -122.3321),
+          LatLng(47.6205, -122.3493),
+          LatLng(47.6095, -122.3422),
+          LatLng(47.6301, -122.3425),
+          LatLng(47.5988, -122.3340),
+          LatLng(47.6129, -122.3450),
+          LatLng(47.6253, -122.3222),
+          LatLng(47.5810, -122.3160),
+          LatLng(47.6687, -122.3860),
+        ],
+    };
+    final latestStart = DateTime.now().subtract(const Duration(days: 6));
+    const longerStays = <int, int>{2: 7, 7: 10, 14: 6, 18: 8};
+    for (var index = 0; index < 20; index++) {
       final location = generatedLocations[index % generatedLocations.length];
-      final start = DateTime(2026, 12, 8).add(Duration(hours: index * 12));
+      final start = latestStart.subtract(Duration(hours: 19 - index));
+      final stayHours = longerStays[index] ?? 1;
       history.add(
         LocationHistoryEntry(
           location,
           start,
-          start.add(const Duration(hours: 6)),
+          start.add(Duration(hours: stayHours)),
         ),
       );
     }
