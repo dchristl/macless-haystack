@@ -82,7 +82,7 @@ and [nrf5x-base](https://github.com/lab11/nrf5x-base).
 
 <details><summary>Android app</summary>
 
-![Dashboard](images/history_mobile.png)
+![History (Android)](images/history_mobile.png)
 ![Accessories](images/accessories_mobile.png)
 ![Settings](images/settings_mobile.png)
 
@@ -90,8 +90,8 @@ and [nrf5x-base](https://github.com/lab11/nrf5x-base).
 
 <details><summary>Website</summary>
 
-![Dashboard](images/history_web.png)
-![Dashboard](images/history_web_light.png)
+![History (dark theme)](images/history_web.png)
+![History (light theme)](images/history_web_light.png)
 ![Accessories](images/accessories_web.png)
 ![Settings](images/settings_web.png)
 

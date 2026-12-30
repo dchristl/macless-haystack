@@ -26,13 +26,16 @@ class _DaysSelectionSliderState extends State<DaysSelectionSlider> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(12.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Center(
             child: Text(
               AppLocalizations.of(context).howManyDaysBack,
-              style: TextStyle(fontSize: 20),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
           Row(
