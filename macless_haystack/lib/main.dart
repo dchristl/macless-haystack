@@ -101,6 +101,16 @@ class MyApp extends StatelessWidget {
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        localeListResolutionCallback: (locales, supportedLocales) {
+          for (final locale in locales ?? const <Locale>[]) {
+            for (final supportedLocale in supportedLocales) {
+              if (supportedLocale.languageCode == locale.languageCode) {
+                return supportedLocale;
+              }
+            }
+          }
+          return const Locale('en');
+        },
         locale: locale,
         theme: ThemeData(primarySwatch: Colors.blue),
         darkTheme: ThemeData.dark(),
